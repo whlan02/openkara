@@ -52,7 +52,9 @@ local network as the computer. This decision does not add a cloud relay.
   scanning the QR code.
 - The token is in the URL fragment. The browser does not send the fragment in
   HTTP requests, so the token does not go into request lines or logs. The page
-  script reads the fragment. It sends the token as the first WebSocket message.
+  script reads the fragment. It sends the token in the first WebSocket message,
+  a `hello` text message that also gives the protocol version and the sample
+  rate.
 - The server closes a WebSocket that does not send the correct token within
   five seconds. The server compares tokens in constant time.
 - A "New QR code" button makes a new token at any time. It closes all current
@@ -66,8 +68,8 @@ local network as the computer. This decision does not add a cloud relay.
   `noiseSuppression` and `autoGainControl` set to `false`. Voice processing for
   calls damages singing.
 - An `AudioWorklet` reads mono float samples. The page converts them to 16-bit
-  PCM. It sends one binary message per 256 samples. The first message after
-  the token gives the sample rate.
+  PCM. It sends one binary message per 256 samples after the server answers
+  `ready`.
 - The page does not use Opus. Raw 16-bit PCM at 48 kHz is about 96 KB/s. A LAN
   carries this easily. An Opus codec adds a dependency and more latency.
 - The server writes the samples into the existing `MicBus`. The output

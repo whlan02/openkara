@@ -176,8 +176,15 @@ export function createTauriMock(data: any): TauriMockResult {
   let transportGeneration = 0;
   let rotationState = { ...data.rotationState };
   let settingsSnapshot = { ...data.settings };
+  let mockPhoneToken = 1;
+  const mockPhoneState = () => ({
+    urls: [`https://192.168.1.20:38475/#mock-token-${mockPhoneToken}`],
+    connected: false,
+  });
   let microphoneSnapshot = {
     enabled: false,
+    source: "device" as "device" | "phone",
+    phone: null as { urls: string[]; connected: boolean } | null,
     device_id: null as string | null,
     gain: 1,
     reverb: 0.3,
@@ -1471,8 +1478,34 @@ export function createTauriMock(data: any): TauriMockResult {
       microphoneSnapshot = {
         ...microphoneSnapshot,
         enabled,
-        active_device_name: enabled ? "Mock Microphone" : null,
+        active_device_name:
+          enabled && microphoneSnapshot.source === "device"
+            ? "Mock Microphone"
+            : null,
+        phone:
+          enabled && microphoneSnapshot.source === "phone"
+            ? mockPhoneState()
+            : null,
       };
+      return microphoneSnapshot;
+    },
+    set_microphone_source: (args: any) => {
+      const source = args?.source === "phone" ? "phone" : "device";
+      const enabled = microphoneSnapshot.enabled;
+      microphoneSnapshot = {
+        ...microphoneSnapshot,
+        source,
+        active_device_name:
+          enabled && source === "device" ? "Mock Microphone" : null,
+        phone: enabled && source === "phone" ? mockPhoneState() : null,
+      };
+      return microphoneSnapshot;
+    },
+    renew_phone_microphone_link: () => {
+      mockPhoneToken += 1;
+      if (microphoneSnapshot.phone) {
+        microphoneSnapshot = { ...microphoneSnapshot, phone: mockPhoneState() };
+      }
       return microphoneSnapshot;
     },
     set_microphone_device: (args: any) => {

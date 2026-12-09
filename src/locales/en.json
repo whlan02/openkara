@@ -831,7 +831,19 @@
       "systemDefault": "System default microphone",
       "volume": "Mic volume",
       "reverb": "Reverb",
-      "hint": "To sing into your phone, install a phone-as-microphone app and pick the virtual microphone it adds. Keep the mic away from the speakers to avoid feedback."
+      "source": "Microphone source",
+      "sourceDevice": "Computer microphone",
+      "sourcePhone": "Phone (scan a QR code)",
+      "phoneOff": "Turn on the microphone to show the QR code.",
+      "phoneScan": "Scan with the phone camera. The phone and this computer must be on the same Wi-Fi.",
+      "phoneWaiting": "Waiting for a phone…",
+      "phoneConnected": "Phone connected",
+      "phoneAddress": "Network address",
+      "phoneRenew": "New QR code",
+      "phoneRenewHint": "A new QR code disconnects the current phone.",
+      "phoneCertHint": "The phone browser will say the connection is not private. This is expected: OpenKara uses its own certificate. Tap Advanced, then continue to the page.",
+      "phoneNetworkHint": "If the phone cannot open the page, allow OpenKara through the firewall on private networks. Guest and public Wi-Fi often block this; use a phone hotspot instead.",
+      "hint": "Keep the mic away from the speakers to avoid feedback."
     },
     "language": {
       "label": "Language"

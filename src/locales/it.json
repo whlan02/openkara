@@ -684,7 +684,19 @@
       "systemDefault": "Microfono predefinito di sistema",
       "volume": "Volume microfono",
       "reverb": "Riverbero",
-      "hint": "Per cantare con il telefono, installa un'app che lo trasforma in microfono per PC e scegli qui il microfono virtuale. Tieni il microfono lontano dagli altoparlanti per evitare il larsen."
+      "source": "Sorgente del microfono",
+      "sourceDevice": "Microfono del computer",
+      "sourcePhone": "Telefono (scansiona un codice QR)",
+      "phoneOff": "Attiva il microfono per mostrare il codice QR.",
+      "phoneScan": "Scansiona con la fotocamera del telefono. Il telefono e questo computer devono essere sulla stessa Wi-Fi.",
+      "phoneWaiting": "In attesa di un telefono…",
+      "phoneConnected": "Telefono connesso",
+      "phoneAddress": "Indirizzo di rete",
+      "phoneRenew": "Nuovo codice QR",
+      "phoneRenewHint": "Un nuovo codice QR disconnette il telefono attuale.",
+      "phoneCertHint": "Il browser del telefono dirà che la connessione non è privata. È normale: OpenKara usa un proprio certificato. Tocca Avanzate e prosegui alla pagina.",
+      "phoneNetworkHint": "Se il telefono non apre la pagina, consenti OpenKara nel firewall per le reti private. Le Wi-Fi ospiti e pubbliche spesso lo bloccano; usa l’hotspot del telefono.",
+      "hint": "Tieni il microfono lontano dagli altoparlanti per evitare il feedback."
     },
     "language": {
       "label": "Lingua"

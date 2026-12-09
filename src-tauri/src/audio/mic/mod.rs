@@ -7,7 +7,7 @@ mod mixer;
 mod reverb;
 mod ring;
 
-use std::sync::atomic::{AtomicBool, AtomicU32, Ordering};
+use std::sync::atomic::{AtomicBool, AtomicU32, AtomicU64, Ordering};
 use std::sync::LazyLock;
 
 pub use input::{list_input_devices, MicInput, MicInputDevice};
@@ -17,9 +17,32 @@ use ring::MicRing;
 const RING_CAPACITY: usize = 1 << 16;
 pub const MAX_GAIN: f32 = 2.0;
 
+/// Jitter buffer bounds for one input source, in milliseconds.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct Latency {
+    pub target_ms: u32,
+    pub max_ms: u32,
+}
+
+impl Latency {
+    pub const WIRED: Latency = Latency {
+        target_ms: 15,
+        max_ms: 60,
+    };
+    /// Wi-Fi jitter and TCP head-of-line blocking need more room (ADR 0053).
+    pub const NETWORK: Latency = Latency {
+        target_ms: 40,
+        max_ms: 150,
+    };
+}
+
 pub struct MicBus {
     ring: MicRing,
     input_rate: AtomicU32,
+    owner: AtomicU64,
+    next_owner: AtomicU64,
+    target_ms: AtomicU32,
+    max_ms: AtomicU32,
     enabled: AtomicBool,
     gain_bits: AtomicU32,
     reverb_bits: AtomicU32,
@@ -31,6 +54,10 @@ impl MicBus {
         Self {
             ring: MicRing::with_capacity_pow2(RING_CAPACITY),
             input_rate: AtomicU32::new(0),
+            owner: AtomicU64::new(0),
+            next_owner: AtomicU64::new(1),
+            target_ms: AtomicU32::new(Latency::WIRED.target_ms),
+            max_ms: AtomicU32::new(Latency::WIRED.max_ms),
             enabled: AtomicBool::new(false),
             gain_bits: AtomicU32::new(1.0f32.to_bits()),
             reverb_bits: AtomicU32::new(0.3f32.to_bits()),
@@ -78,22 +105,42 @@ impl MicBus {
         f32::from_bits(self.reverb_bits.load(Ordering::Acquire))
     }
 
-    pub(crate) fn attach_input(&self, sample_rate: u32) {
+    /// Makes the caller the only producer of the ring. Returns an owner id;
+    /// pushes and detaches from any older owner are ignored after this.
+    pub(crate) fn attach_input(&self, sample_rate: u32, latency: Latency) -> u64 {
+        let owner = self.next_owner.fetch_add(1, Ordering::AcqRel);
+        self.owner.store(owner, Ordering::Release);
+        self.target_ms.store(latency.target_ms, Ordering::Release);
+        self.max_ms.store(latency.max_ms, Ordering::Release);
         self.reset_requested.store(true, Ordering::Release);
         self.input_rate.store(sample_rate, Ordering::Release);
+        owner
     }
 
-    pub(crate) fn detach_input(&self) {
-        self.input_rate.store(0, Ordering::Release);
-        self.reset_requested.store(true, Ordering::Release);
+    pub(crate) fn detach_input(&self, owner: u64) {
+        if self
+            .owner
+            .compare_exchange(owner, 0, Ordering::AcqRel, Ordering::Acquire)
+            .is_ok()
+        {
+            self.input_rate.store(0, Ordering::Release);
+            self.reset_requested.store(true, Ordering::Release);
+        }
     }
 
     pub(crate) fn input_rate(&self) -> u32 {
         self.input_rate.load(Ordering::Acquire)
     }
 
-    pub(crate) fn push_input(&self, samples: impl IntoIterator<Item = f32>) {
-        if self.enabled() {
+    pub(crate) fn latency(&self) -> Latency {
+        Latency {
+            target_ms: self.target_ms.load(Ordering::Acquire),
+            max_ms: self.max_ms.load(Ordering::Acquire),
+        }
+    }
+
+    pub(crate) fn push_input(&self, owner: u64, samples: impl IntoIterator<Item = f32>) {
+        if self.enabled() && self.owner.load(Ordering::Acquire) == owner {
             self.ring.push(samples);
         }
     }

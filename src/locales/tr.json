@@ -683,7 +683,19 @@
       "systemDefault": "Sistem varsayılan mikrofonu",
       "volume": "Mikrofon sesi",
       "reverb": "Yankı",
-      "hint": "Telefona söylemek için telefonu PC mikrofonuna çeviren bir uygulama kur ve burada sanal mikrofonu seç. Geri beslemeyi önlemek için mikrofonu hoparlörlerden uzak tut."
+      "source": "Mikrofon kaynağı",
+      "sourceDevice": "Bilgisayar mikrofonu",
+      "sourcePhone": "Telefon (QR kodu tara)",
+      "phoneOff": "QR kodunu görmek için mikrofonu açın.",
+      "phoneScan": "Telefon kamerasıyla tarayın. Telefon ve bu bilgisayar aynı Wi-Fi ağında olmalı.",
+      "phoneWaiting": "Telefon bekleniyor…",
+      "phoneConnected": "Telefon bağlandı",
+      "phoneAddress": "Ağ adresi",
+      "phoneRenew": "Yeni QR kodu",
+      "phoneRenewHint": "Yeni QR kodu mevcut telefonun bağlantısını keser.",
+      "phoneCertHint": "Telefon tarayıcısı bağlantının gizli olmadığını söyleyecek. Bu normaldir: OpenKara kendi sertifikasını kullanır. Gelişmiş'e dokunun, ardından sayfaya devam edin.",
+      "phoneNetworkHint": "Telefon sayfayı açamıyorsa güvenlik duvarında özel ağlar için OpenKara'ya izin verin. Misafir ve herkese açık Wi-Fi ağları bunu sıkça engeller; telefonun erişim noktasını kullanın.",
+      "hint": "Geri beslemeyi önlemek için mikrofonu hoparlörlerden uzak tutun."
     },
     "language": {
       "label": "Dil"

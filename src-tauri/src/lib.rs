@@ -28,6 +28,7 @@ pub mod lyrics;
 pub mod media_g;
 pub mod metadata;
 pub mod perf;
+pub mod phone_mic;
 mod platform_capabilities;
 pub mod release_evidence;
 pub mod remote;
@@ -312,6 +313,8 @@ pub fn run() {
             commands::microphone::set_microphone_enabled,
             commands::microphone::set_microphone_device,
             commands::microphone::set_microphone_levels,
+            commands::microphone::set_microphone_source,
+            commands::microphone::renew_phone_microphone_link,
             commands::settings::set_crossfade_enabled,
             commands::settings::set_crossfade_duration_ms,
             commands::settings::set_library_sort_mode,

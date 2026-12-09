@@ -122,6 +122,13 @@ rquickjs = { version = "0.15.0", features = ["futures", "allocator"], optional =
 regex-lite = "0.1"
 unicode-normalization = "0.1"
 flate2 = "1.1.10"
+# Phone Microphone LAN server (ADR 0053).
+futures-util = { version = "0.3.34", default-features = false, features = ["sink", "std"] }
+httparse = "1.10.1"
+if-addrs = "0.16.0"
+rcgen = { version = "0.14.12", default-features = false, features = ["ring"] }
+tokio-rustls = { version = "0.26.6", default-features = false, features = ["ring", "tls12"] }
+tokio-tungstenite = { version = "0.30.0", default-features = false, features = ["handshake"] }
 tar = "0.4"
 time = { version = "0.3.55", features = ["parsing"] }
 tokio = { version = "1.54.1", features = ["sync", "rt", "macros", "process", "io-util", "time", "net"] }

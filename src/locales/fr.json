@@ -684,7 +684,19 @@
       "systemDefault": "Microphone par défaut du système",
       "volume": "Volume du micro",
       "reverb": "Réverbération",
-      "hint": "Pour chanter dans ton téléphone, installe une app qui en fait un micro pour PC et choisis ici le micro virtuel. Éloigne le micro des haut-parleurs pour éviter l’effet Larsen."
+      "source": "Source du micro",
+      "sourceDevice": "Micro de l’ordinateur",
+      "sourcePhone": "Téléphone (scanner un QR code)",
+      "phoneOff": "Activez le micro pour afficher le QR code.",
+      "phoneScan": "Scannez avec l’appareil photo du téléphone. Le téléphone et cet ordinateur doivent être sur le même Wi-Fi.",
+      "phoneWaiting": "En attente d’un téléphone…",
+      "phoneConnected": "Téléphone connecté",
+      "phoneAddress": "Adresse réseau",
+      "phoneRenew": "Nouveau QR code",
+      "phoneRenewHint": "Un nouveau QR code déconnecte le téléphone actuel.",
+      "phoneCertHint": "Le navigateur du téléphone indiquera que la connexion n’est pas privée. C’est normal : OpenKara utilise son propre certificat. Touchez « Paramètres avancés », puis continuez vers la page.",
+      "phoneNetworkHint": "Si le téléphone n’ouvre pas la page, autorisez OpenKara dans le pare-feu pour les réseaux privés. Les Wi-Fi invités et publics bloquent souvent cela ; utilisez plutôt un partage de connexion.",
+      "hint": "Éloignez le micro des haut-parleurs pour éviter l’effet Larsen."
     },
     "language": {
       "label": "Langue"

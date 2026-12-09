@@ -683,7 +683,19 @@
       "systemDefault": "Mikrofon bawaan sistem",
       "volume": "Volume mikrofon",
       "reverb": "Gema",
-      "hint": "Untuk bernyanyi lewat ponsel, pasang aplikasi yang menjadikan ponsel mikrofon PC lalu pilih mikrofon virtualnya di sini. Jauhkan mikrofon dari speaker agar tidak berdengung."
+      "source": "Sumber mikrofon",
+      "sourceDevice": "Mikrofon komputer",
+      "sourcePhone": "Ponsel (pindai kode QR)",
+      "phoneOff": "Nyalakan mikrofon untuk menampilkan kode QR.",
+      "phoneScan": "Pindai dengan kamera ponsel. Ponsel dan komputer ini harus berada di Wi-Fi yang sama.",
+      "phoneWaiting": "Menunggu ponsel…",
+      "phoneConnected": "Ponsel terhubung",
+      "phoneAddress": "Alamat jaringan",
+      "phoneRenew": "Kode QR baru",
+      "phoneRenewHint": "Kode QR baru memutus ponsel yang sedang terhubung.",
+      "phoneCertHint": "Browser ponsel akan menyebut koneksi tidak pribadi. Ini wajar: OpenKara memakai sertifikatnya sendiri. Ketuk Lanjutan, lalu lanjutkan ke halaman.",
+      "phoneNetworkHint": "Jika ponsel tidak bisa membuka halaman, izinkan OpenKara di firewall untuk jaringan pribadi. Wi-Fi tamu dan publik sering memblokirnya; gunakan hotspot ponsel.",
+      "hint": "Jauhkan mikrofon dari speaker agar tidak berdenging."
     },
     "language": {
       "label": "Bahasa"

@@ -3,6 +3,7 @@ import type {
   AirPlayRoutePickerBounds,
   AppSettings,
   MicrophoneState,
+  MicSource,
   AudioPeakSnapshot,
   CacheUsage,
   CoverArtBytes,
@@ -254,6 +255,8 @@ export interface MicrophoneBackend {
   setEnabled(enabled: boolean): Promise<MicrophoneState>;
   setDevice(deviceId: string | null): Promise<MicrophoneState>;
   setLevels(gain: number, reverb: number): Promise<MicrophoneState>;
+  setSource(source: MicSource): Promise<MicrophoneState>;
+  renewPhoneLink(): Promise<MicrophoneState>;
 }
 
 export interface SettingsBackend {

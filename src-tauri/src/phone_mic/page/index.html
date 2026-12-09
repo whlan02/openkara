@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="dark light" />
+    <title>OpenKara Mic</title>
+    <style>
+      :root { font-family: system-ui, -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif; }
+      body { margin: 0; min-height: 100vh; display: flex; align-items: center; justify-content: center;
+        background: #111318; color: #f2f2f5; text-align: center; }
+      main { width: min(420px, 90vw); }
+      h1 { font-size: 22px; font-weight: 600; margin: 0 0 8px; }
+      #status { min-height: 3em; font-size: 15px; color: #b8bac4; margin: 0 0 28px; }
+      #status.error { color: #ff7b7b; }
+      #status.live { color: #6ee7a8; }
+      #toggle { width: 180px; height: 180px; border-radius: 50%; border: 0; font-size: 20px; font-weight: 600;
+        color: #fff; background: #e0457b; box-shadow: 0 8px 30px rgba(224, 69, 123, 0.35); }
+      #toggle.live { background: #2f3340; box-shadow: none; }
+      #toggle:disabled { opacity: 0.5; }
+      #meter { height: 6px; margin: 28px auto 0; width: 70%; background: #2a2d38; border-radius: 3px; overflow: hidden; }
+      #level { height: 100%; width: 0; background: #6ee7a8; transition: width 80ms linear; }
+      #hint { margin-top: 24px; font-size: 13px; color: #8a8d99; }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1 id="title">OpenKara</h1>
+      <p id="status"></p>
+      <button id="toggle" type="button"></button>
+      <div id="meter"><div id="level"></div></div>
+      <p id="hint"></p>
+    </main>
+    <script src="/app.js"></script>
+  </body>
+</html>

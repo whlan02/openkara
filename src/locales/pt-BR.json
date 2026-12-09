@@ -684,7 +684,19 @@
       "systemDefault": "Microfone padrão do sistema",
       "volume": "Volume do microfone",
       "reverb": "Reverberação",
-      "hint": "Para cantar no celular, instale um app que transforma o celular em microfone do PC e escolha aqui o microfone virtual. Mantenha o microfone longe dos alto-falantes para evitar microfonia."
+      "source": "Fonte do microfone",
+      "sourceDevice": "Microfone do computador",
+      "sourcePhone": "Celular (escanear código QR)",
+      "phoneOff": "Ative o microfone para mostrar o código QR.",
+      "phoneScan": "Escaneie com a câmera do celular. O celular e este computador precisam estar na mesma Wi-Fi.",
+      "phoneWaiting": "Aguardando um celular…",
+      "phoneConnected": "Celular conectado",
+      "phoneAddress": "Endereço de rede",
+      "phoneRenew": "Novo código QR",
+      "phoneRenewHint": "Um novo código QR desconecta o celular atual.",
+      "phoneCertHint": "O navegador do celular vai dizer que a conexão não é particular. Isso é esperado: o OpenKara usa um certificado próprio. Toque em Avançado e continue para a página.",
+      "phoneNetworkHint": "Se o celular não abrir a página, permita o OpenKara no firewall para redes privadas. Wi-Fi de visitantes e públicas costumam bloquear isso; use o roteador do celular.",
+      "hint": "Mantenha o microfone longe das caixas de som para evitar microfonia."
     },
     "language": {
       "label": "Idioma"

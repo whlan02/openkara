@@ -1,17 +1,28 @@
 use crate::audio::mic::{list_input_devices, MicBus, MicInput, MicInputDevice, MAX_GAIN};
 use crate::commands::error::{internal_error, CommandResult};
+use crate::phone_mic::{self, PhoneServer};
 use serde::{Deserialize, Serialize};
 use std::path::{Path, PathBuf};
 use std::sync::{LazyLock, Mutex};
 use tauri::{AppHandle, Manager};
 
 const SETTINGS_FILE: &str = "microphone.json";
+const PHONE_CERT_FILE: &str = "phone-microphone-cert.json";
+
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "lowercase")]
+pub enum MicSource {
+    #[default]
+    Device,
+    Phone,
+}
 
 /// Saved between launches. The monitor itself always starts off so the app
 /// never opens a microphone (or starts feeding back) without a click.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(default)]
 struct SavedMicrophone {
+    source: MicSource,
     device_id: Option<String>,
     gain: f32,
     reverb: f32,
@@ -20,6 +31,7 @@ struct SavedMicrophone {
 impl Default for SavedMicrophone {
     fn default() -> Self {
         Self {
+            source: MicSource::Device,
             device_id: None,
             gain: 1.0,
             reverb: 0.3,
@@ -35,9 +47,19 @@ struct Session {
     error: Option<String>,
 }
 
+/// Present while the phone server runs. `urls` hold the pairing token in
+/// the fragment, one per LAN address, best guess first.
+#[derive(Debug, Serialize)]
+pub struct PhoneMicrophoneState {
+    pub urls: Vec<String>,
+    pub connected: bool,
+}
+
 #[derive(Debug, Serialize)]
 pub struct MicrophoneState {
     pub enabled: bool,
+    pub source: MicSource,
+    pub phone: Option<PhoneMicrophoneState>,
     pub device_id: Option<String>,
     pub gain: f32,
     pub reverb: f32,
@@ -48,6 +70,7 @@ pub struct MicrophoneState {
 }
 
 static INPUT: LazyLock<MicInput> = LazyLock::new(MicInput::default);
+static PHONE: LazyLock<PhoneServer> = LazyLock::new(PhoneServer::default);
 static SESSION: LazyLock<Mutex<Session>> = LazyLock::new(|| Mutex::new(Session::default()));
 
 fn settings_path(app_handle: &AppHandle) -> CommandResult<PathBuf> {
@@ -95,10 +118,25 @@ fn with_session<T>(
     Ok(snapshot(&session))
 }
 
+fn phone_state() -> Option<PhoneMicrophoneState> {
+    let link = PHONE.link()?;
+    let token = phone_mic::current_token();
+    Some(PhoneMicrophoneState {
+        urls: link
+            .addresses
+            .iter()
+            .map(|address| format!("https://{address}:{}/#{token}", link.port))
+            .collect(),
+        connected: phone_mic::phone_connected(),
+    })
+}
+
 fn snapshot(session: &Session) -> MicrophoneState {
     let bus = MicBus::global();
     MicrophoneState {
         enabled: bus.enabled(),
+        source: session.saved.source,
+        phone: phone_state(),
         device_id: session.saved.device_id.clone(),
         gain: bus.gain(),
         reverb: bus.reverb(),
@@ -109,10 +147,22 @@ fn snapshot(session: &Session) -> MicrophoneState {
     }
 }
 
-fn start_monitor(session: &mut Session) {
-    match INPUT.open(session.saved.device_id.clone()) {
+fn start_monitor(session: &mut Session, settings_path: &Path) {
+    let started = match session.saved.source {
+        MicSource::Device => {
+            PHONE.stop();
+            INPUT.open(session.saved.device_id.clone()).map(Some)
+        }
+        MicSource::Phone => {
+            INPUT.close();
+            PHONE
+                .start(&settings_path.with_file_name(PHONE_CERT_FILE))
+                .map(|_| None)
+        }
+    };
+    match started {
         Ok(name) => {
-            session.active_device_name = Some(name);
+            session.active_device_name = name;
             session.error = None;
             MicBus::global().set_enabled(true);
         }
@@ -126,6 +176,7 @@ fn start_monitor(session: &mut Session) {
 fn stop_monitor(session: &mut Session) {
     MicBus::global().set_enabled(false);
     INPUT.close();
+    PHONE.stop();
     session.active_device_name = None;
     session.error = None;
 }
@@ -140,9 +191,9 @@ pub async fn set_microphone_enabled(
     app_handle: AppHandle,
     enabled: bool,
 ) -> CommandResult<MicrophoneState> {
-    with_session(&app_handle, |session, _| {
+    with_session(&app_handle, |session, path| {
         if enabled {
-            start_monitor(session);
+            start_monitor(session, path);
         } else {
             stop_monitor(session);
         }
@@ -158,9 +209,33 @@ pub async fn set_microphone_device(
     with_session(&app_handle, |session, path| {
         session.saved.device_id = device_id;
         store_saved(path, &session.saved)?;
-        if MicBus::global().enabled() {
-            start_monitor(session);
+        if MicBus::global().enabled() && session.saved.source == MicSource::Device {
+            start_monitor(session, path);
         }
+        Ok(())
+    })
+}
+
+#[tauri::command]
+pub async fn set_microphone_source(
+    app_handle: AppHandle,
+    source: MicSource,
+) -> CommandResult<MicrophoneState> {
+    with_session(&app_handle, |session, path| {
+        session.saved.source = source;
+        store_saved(path, &session.saved)?;
+        if MicBus::global().enabled() {
+            start_monitor(session, path);
+        }
+        Ok(())
+    })
+}
+
+/// New QR code: a new pairing token, and every phone has to scan again.
+#[tauri::command]
+pub async fn renew_phone_microphone_link(app_handle: AppHandle) -> CommandResult<MicrophoneState> {
+    with_session(&app_handle, |_, _| {
+        phone_mic::renew_token();
         Ok(())
     })
 }
@@ -183,7 +258,7 @@ pub async fn set_microphone_levels(
 
 #[cfg(test)]
 mod tests {
-    use super::{load_saved, store_saved, SavedMicrophone};
+    use super::{load_saved, store_saved, MicSource, SavedMicrophone};
 
     #[test]
     fn saved_settings_round_trip_and_default_when_missing() {
@@ -191,6 +266,7 @@ mod tests {
         let path = dir.path().join("nested").join("microphone.json");
         assert_eq!(load_saved(&path), SavedMicrophone::default());
         let saved = SavedMicrophone {
+            source: MicSource::Phone,
             device_id: Some("wasapi:mic".to_owned()),
             gain: 1.5,
             reverb: 0.6,

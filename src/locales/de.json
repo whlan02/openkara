@@ -683,7 +683,19 @@
       "systemDefault": "Standardmikrofon des Systems",
       "volume": "Mikrofonlautstärke",
       "reverb": "Hall",
-      "hint": "Um ins Handy zu singen, installiere eine App, die das Handy zum PC-Mikrofon macht, und wähle hier das virtuelle Mikrofon. Halte das Mikrofon von den Lautsprechern fern, um Rückkopplungen zu vermeiden."
+      "source": "Mikrofonquelle",
+      "sourceDevice": "Computermikrofon",
+      "sourcePhone": "Smartphone (QR-Code scannen)",
+      "phoneOff": "Schalte das Mikrofon ein, um den QR-Code anzuzeigen.",
+      "phoneScan": "Mit der Smartphone-Kamera scannen. Smartphone und Computer müssen im selben WLAN sein.",
+      "phoneWaiting": "Warte auf ein Smartphone…",
+      "phoneConnected": "Smartphone verbunden",
+      "phoneAddress": "Netzwerkadresse",
+      "phoneRenew": "Neuer QR-Code",
+      "phoneRenewHint": "Ein neuer QR-Code trennt das aktuelle Smartphone.",
+      "phoneCertHint": "Der Browser des Smartphones meldet, dass die Verbindung nicht privat ist. Das ist normal: OpenKara nutzt ein eigenes Zertifikat. Tippe auf „Erweitert“ und fahre dann fort.",
+      "phoneNetworkHint": "Wenn sich die Seite nicht öffnet, erlaube OpenKara in der Firewall für private Netzwerke. Gast- und öffentliche WLANs blockieren das oft; nutze dann einen Smartphone-Hotspot.",
+      "hint": "Halte das Mikrofon von den Lautsprechern fern, um Rückkopplungen zu vermeiden."
     },
     "language": {
       "label": "Sprache"

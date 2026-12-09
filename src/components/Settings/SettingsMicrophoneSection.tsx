@@ -1,10 +1,12 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useBackend } from "@/lib/backend";
-import type { MicrophoneState } from "@/types/ipc";
+import type { MicrophoneState, MicSource } from "@/types/ipc";
+import { SettingsPhoneMicrophonePanel } from "./SettingsPhoneMicrophonePanel";
 import { SettingsSectionCard } from "./SettingsSectionCard";
 
 const LEVELS_DEBOUNCE_MS = 75;
+const PHONE_POLL_MS = 2000;
 const DEFAULT_DEVICE = "";
 
 const selectClassName =
@@ -40,6 +42,17 @@ function useMicrophoneState() {
       setBusy(false);
     }
   }, []);
+
+  const polling = state?.enabled === true && state.source === "phone";
+  useEffect(() => {
+    if (!polling) {
+      return;
+    }
+    const timer = setInterval(() => {
+      void microphone.getState().then(setState);
+    }, PHONE_POLL_MS);
+    return () => clearInterval(timer);
+  }, [microphone, polling]);
 
   return { microphone, state, setState, busy, run };
 }
@@ -128,7 +141,9 @@ export function SettingsMicrophoneSection() {
           >
             {t("settings.microphone.openFailed", { error: state.error })}
           </p>
-        ) : enabled && state?.active_device_name ? (
+        ) : enabled &&
+          state?.source === "device" &&
+          state.active_device_name ? (
           <p className="text-[11px] text-[var(--color-text-dim)]">
             {t("settings.microphone.active", {
               device: state.active_device_name,
@@ -138,33 +153,68 @@ export function SettingsMicrophoneSection() {
 
         <div className="space-y-2 border-t border-[var(--color-border)] pt-4">
           <label
-            htmlFor="settings-microphone-device"
+            htmlFor="settings-microphone-source"
             className="text-[12px] font-medium text-[var(--color-text-dim)]"
           >
-            {t("settings.microphone.device")}
+            {t("settings.microphone.source")}
           </label>
           <select
-            id="settings-microphone-device"
+            id="settings-microphone-source"
             className={selectClassName}
-            value={state?.device_id ?? DEFAULT_DEVICE}
+            value={state?.source ?? "device"}
             disabled={state === null || busy}
             onChange={(event) => {
-              const value = event.target.value;
-              void run(() =>
-                microphone.setDevice(value === DEFAULT_DEVICE ? null : value),
-              );
+              const value = event.target.value as MicSource;
+              void run(() => microphone.setSource(value));
             }}
           >
-            <option value={DEFAULT_DEVICE}>
-              {t("settings.microphone.systemDefault")}
+            <option value="device">
+              {t("settings.microphone.sourceDevice")}
             </option>
-            {state?.devices.map((device) => (
-              <option key={device.id} value={device.id}>
-                {device.name}
-              </option>
-            ))}
+            <option value="phone">
+              {t("settings.microphone.sourcePhone")}
+            </option>
           </select>
         </div>
+
+        {state?.source === "phone" ? (
+          <SettingsPhoneMicrophonePanel
+            state={state}
+            busy={busy}
+            selectClassName={selectClassName}
+            onRenew={() => void run(() => microphone.renewPhoneLink())}
+          />
+        ) : (
+          <div className="space-y-2">
+            <label
+              htmlFor="settings-microphone-device"
+              className="text-[12px] font-medium text-[var(--color-text-dim)]"
+            >
+              {t("settings.microphone.device")}
+            </label>
+            <select
+              id="settings-microphone-device"
+              className={selectClassName}
+              value={state?.device_id ?? DEFAULT_DEVICE}
+              disabled={state === null || busy}
+              onChange={(event) => {
+                const value = event.target.value;
+                void run(() =>
+                  microphone.setDevice(value === DEFAULT_DEVICE ? null : value),
+                );
+              }}
+            >
+              <option value={DEFAULT_DEVICE}>
+                {t("settings.microphone.systemDefault")}
+              </option>
+              {state?.devices.map((device) => (
+                <option key={device.id} value={device.id}>
+                  {device.name}
+                </option>
+              ))}
+            </select>
+          </div>
+        )}
 
         <LevelSlider
           id="settings-microphone-gain"

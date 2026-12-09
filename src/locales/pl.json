@@ -685,7 +685,19 @@
       "systemDefault": "Domyślny mikrofon systemu",
       "volume": "Głośność mikrofonu",
       "reverb": "Pogłos",
-      "hint": "Aby śpiewać do telefonu, zainstaluj aplikację, która robi z niego mikrofon do PC, i wybierz tu wirtualny mikrofon. Trzymaj mikrofon z dala od głośników, aby uniknąć sprzężenia."
+      "source": "Źródło mikrofonu",
+      "sourceDevice": "Mikrofon komputera",
+      "sourcePhone": "Telefon (zeskanuj kod QR)",
+      "phoneOff": "Włącz mikrofon, aby zobaczyć kod QR.",
+      "phoneScan": "Zeskanuj aparatem telefonu. Telefon i ten komputer muszą być w tej samej sieci Wi-Fi.",
+      "phoneWaiting": "Czekam na telefon…",
+      "phoneConnected": "Telefon połączony",
+      "phoneAddress": "Adres sieciowy",
+      "phoneRenew": "Nowy kod QR",
+      "phoneRenewHint": "Nowy kod QR rozłącza bieżący telefon.",
+      "phoneCertHint": "Przeglądarka telefonu ostrzeże, że połączenie nie jest prywatne. To normalne: OpenKara używa własnego certyfikatu. Stuknij Zaawansowane, a potem przejdź do strony.",
+      "phoneNetworkHint": "Jeśli telefon nie otwiera strony, zezwól OpenKara w zaporze dla sieci prywatnych. Sieci Wi-Fi dla gości i publiczne często to blokują; użyj hotspotu w telefonie.",
+      "hint": "Trzymaj mikrofon z dala od głośników, aby uniknąć sprzężenia."
     },
     "language": {
       "label": "Język"

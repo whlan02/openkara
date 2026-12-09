@@ -1,4 +1,4 @@
-use super::MicBus;
+use super::{Latency, MicBus};
 use cpal::traits::{DeviceTrait, HostTrait, StreamTrait};
 use cpal::{
     BufferSize, DeviceId, Sample, SampleFormat, SizedSample, Stream, StreamConfig,
@@ -93,6 +93,13 @@ impl MicInput {
 struct OpenStream {
     _stream: Stream,
     lost: Arc<AtomicBool>,
+    owner: u64,
+}
+
+impl Drop for OpenStream {
+    fn drop(&mut self) {
+        MicBus::global().detach_input(self.owner);
+    }
 }
 
 fn spawn_input_thread() -> mpsc::Sender<Command> {
@@ -111,7 +118,6 @@ fn run_input_thread(receiver: mpsc::Receiver<Command>) {
         match receiver.recv_timeout(POLL_INTERVAL) {
             Ok(Command::Open { device_id, reply }) => {
                 drop(current.take());
-                MicBus::global().detach_input();
                 let result = open_stream(device_id.clone());
                 let reply_value = match result {
                     Ok((stream, name)) => {
@@ -126,7 +132,6 @@ fn run_input_thread(receiver: mpsc::Receiver<Command>) {
             Ok(Command::Close) => {
                 drop(current.take());
                 wanted = None;
-                MicBus::global().detach_input();
             }
             Err(mpsc::RecvTimeoutError::Timeout) => {
                 reopen_if_lost(&mut current, wanted.as_ref());
@@ -134,7 +139,6 @@ fn run_input_thread(receiver: mpsc::Receiver<Command>) {
             Err(mpsc::RecvTimeoutError::Disconnected) => break,
         }
     }
-    MicBus::global().detach_input();
 }
 
 fn reopen_if_lost(current: &mut Option<OpenStream>, wanted: Option<&Option<String>>) {
@@ -149,7 +153,6 @@ fn reopen_if_lost(current: &mut Option<OpenStream>, wanted: Option<&Option<Strin
     }
     if current.take().is_some() {
         tracing::warn!("microphone input went away; reopening");
-        MicBus::global().detach_input();
     }
     match open_stream(device_id.clone()) {
         Ok((stream, _)) => *current = Some(stream),
@@ -180,21 +183,33 @@ fn open_stream(device_id: Option<String>) -> Result<(OpenStream, String), String
         config.buffer_size = BufferSize::Fixed(PREFERRED_BUFFER_FRAMES.clamp(*min, *max));
     }
     let lost = Arc::new(AtomicBool::new(false));
-    let stream =
-        build_for_format(&device, supported.sample_format(), config, &lost).or_else(|_| {
+    let bus = MicBus::global();
+    let owner = bus.attach_input(config.sample_rate, Latency::WIRED);
+    let started = build_for_format(&device, supported.sample_format(), config, &lost, owner)
+        .or_else(|_| {
             let mut fallback = config;
             fallback.buffer_size = BufferSize::Default;
-            build_for_format(&device, supported.sample_format(), fallback, &lost)
-        })?;
-    stream
-        .play()
-        .map_err(|e| format!("failed to start microphone: {e}"))?;
-    MicBus::global().attach_input(config.sample_rate);
+            build_for_format(&device, supported.sample_format(), fallback, &lost, owner)
+        })
+        .and_then(|stream| {
+            stream
+                .play()
+                .map_err(|e| format!("failed to start microphone: {e}"))?;
+            Ok(stream)
+        });
+    let stream = match started {
+        Ok(stream) => stream,
+        Err(error) => {
+            bus.detach_input(owner);
+            return Err(error);
+        }
+    };
     tracing::info!("microphone open: {name} at {} Hz", config.sample_rate);
     Ok((
         OpenStream {
             _stream: stream,
             lost,
+            owner,
         },
         name,
     ))
@@ -205,12 +220,13 @@ fn build_for_format(
     format: SampleFormat,
     config: StreamConfig,
     lost: &Arc<AtomicBool>,
+    owner: u64,
 ) -> Result<Stream, String> {
     match format {
-        SampleFormat::F32 => build_stream::<f32>(device, config, lost.clone()),
-        SampleFormat::I16 => build_stream::<i16>(device, config, lost.clone()),
-        SampleFormat::I32 => build_stream::<i32>(device, config, lost.clone()),
-        SampleFormat::U16 => build_stream::<u16>(device, config, lost.clone()),
+        SampleFormat::F32 => build_stream::<f32>(device, config, lost.clone(), owner),
+        SampleFormat::I16 => build_stream::<i16>(device, config, lost.clone(), owner),
+        SampleFormat::I32 => build_stream::<i32>(device, config, lost.clone(), owner),
+        SampleFormat::U16 => build_stream::<u16>(device, config, lost.clone(), owner),
         other => Err(format!("unsupported microphone sample format: {other:?}")),
     }
 }
@@ -219,6 +235,7 @@ fn build_stream<T>(
     device: &cpal::Device,
     config: StreamConfig,
     lost: Arc<AtomicBool>,
+    owner: u64,
 ) -> Result<Stream, String>
 where
     T: SizedSample + Sample,
@@ -231,6 +248,7 @@ where
             config,
             move |data: &[T], _info| {
                 MicBus::global().push_input(
+                    owner,
                     data.chunks_exact(channels).map(|frame| {
                         frame.iter().map(|&s| s.to_sample::<f32>()).sum::<f32>() * scale
                     }),

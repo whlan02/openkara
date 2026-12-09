@@ -633,8 +633,17 @@ export interface MicInputDevice {
   is_default: boolean;
 }
 
+export type MicSource = "device" | "phone";
+
+export interface PhoneMicrophoneState {
+  urls: string[];
+  connected: boolean;
+}
+
 export interface MicrophoneState {
   enabled: boolean;
+  source: MicSource;
+  phone: PhoneMicrophoneState | null;
   device_id: string | null;
   gain: number;
   reverb: number;

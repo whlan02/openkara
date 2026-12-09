@@ -683,7 +683,19 @@
       "systemDefault": "Micro mặc định của hệ thống",
       "volume": "Âm lượng micro",
       "reverb": "Tiếng vang",
-      "hint": "Để hát qua điện thoại, hãy cài ứng dụng biến điện thoại thành micro cho PC rồi chọn micro ảo ở đây. Để micro xa loa để tránh hú."
+      "source": "Nguồn micrô",
+      "sourceDevice": "Micrô máy tính",
+      "sourcePhone": "Điện thoại (quét mã QR)",
+      "phoneOff": "Bật micrô để hiện mã QR.",
+      "phoneScan": "Quét bằng camera điện thoại. Điện thoại và máy tính này phải dùng cùng một Wi-Fi.",
+      "phoneWaiting": "Đang chờ điện thoại…",
+      "phoneConnected": "Đã kết nối điện thoại",
+      "phoneAddress": "Địa chỉ mạng",
+      "phoneRenew": "Mã QR mới",
+      "phoneRenewHint": "Mã QR mới sẽ ngắt điện thoại hiện tại.",
+      "phoneCertHint": "Trình duyệt điện thoại sẽ báo kết nối không riêng tư. Điều này là bình thường: OpenKara dùng chứng chỉ riêng. Nhấn Nâng cao rồi tiếp tục vào trang.",
+      "phoneNetworkHint": "Nếu điện thoại không mở được trang, hãy cho phép OpenKara qua tường lửa trên mạng riêng. Wi-Fi khách và công cộng thường chặn việc này; hãy dùng điểm phát sóng của điện thoại.",
+      "hint": "Để micrô xa loa để tránh hú."
     },
     "language": {
       "label": "Ngôn ngữ"

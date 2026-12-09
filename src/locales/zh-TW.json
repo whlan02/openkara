@@ -687,7 +687,19 @@
       "systemDefault": "系統預設麥克風",
       "volume": "麥克風音量",
       "reverb": "殘響",
-      "hint": "想用手機當麥克風：在手機上安裝「手機當電腦麥克風」的應用程式，然後在這裡選擇它產生的虛擬麥克風。讓麥克風遠離喇叭，避免嘯叫。"
+      "source": "麥克風來源",
+      "sourceDevice": "電腦麥克風",
+      "sourcePhone": "手機（掃 QR 碼）",
+      "phoneOff": "開啟麥克風後會顯示 QR 碼。",
+      "phoneScan": "用手機相機掃碼。手機和這台電腦要連同一個 Wi-Fi。",
+      "phoneWaiting": "等待手機連線…",
+      "phoneConnected": "手機已連線",
+      "phoneAddress": "網路位址",
+      "phoneRenew": "換新 QR 碼",
+      "phoneRenewHint": "換新 QR 碼會中斷目前的手機。",
+      "phoneCertHint": "手機瀏覽器會提示連線不是私人連線，這是正常的：OpenKara 使用自己的憑證。點「進階」，再繼續前往即可。",
+      "phoneNetworkHint": "如果手機打不開頁面，請在防火牆中允許 OpenKara 使用私人網路。訪客與公共 Wi-Fi 常會阻擋裝置互連，可改用手機熱點。",
+      "hint": "麥克風離喇叭遠一點，避免嘯叫。"
     },
     "language": {
       "label": "語言"

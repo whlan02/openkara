@@ -1,10 +1,7 @@
 use super::reverb::Reverb;
 use super::ring::MicRing;
-use super::MicBus;
+use super::{Latency, MicBus};
 use crate::audio::eq::soft_limit;
-
-const TARGET_LATENCY_MS: u32 = 15;
-const MAX_LATENCY_MS: u32 = 60;
 
 /// Output-callback side of the microphone path. Owned by the realtime
 /// closure; every buffer it touches is allocated in `new`.
@@ -47,7 +44,7 @@ impl MicMixer {
         self.active = true;
 
         let ring = bus.ring();
-        self.bound_latency(ring, input_rate);
+        self.bound_latency(ring, input_rate, bus.latency());
         let step = f64::from(input_rate) / f64::from(self.output_rate);
         let gain = bus.gain();
         let wet_amount = bus.reverb();
@@ -72,9 +69,9 @@ impl MicMixer {
         }
     }
 
-    fn bound_latency(&mut self, ring: &MicRing, input_rate: u32) {
-        let target = (input_rate * TARGET_LATENCY_MS / 1000) as usize;
-        let max = (input_rate * MAX_LATENCY_MS / 1000) as usize;
+    fn bound_latency(&mut self, ring: &MicRing, input_rate: u32, latency: Latency) {
+        let target = (u64::from(input_rate) * u64::from(latency.target_ms) / 1000) as usize;
+        let max = (u64::from(input_rate) * u64::from(latency.max_ms) / 1000) as usize;
         let available = ring.available();
         if !self.primed && available >= target {
             self.primed = true;
@@ -108,21 +105,27 @@ impl MicMixer {
 #[cfg(test)]
 mod tests {
     use super::MicMixer;
-    use crate::audio::mic::MicBus;
+    use crate::audio::mic::{Latency, MicBus};
+
+    const OWNER: u64 = 1;
 
     fn bus_with_input(rate: u32) -> MicBus {
+        bus_with_latency(rate, Latency::WIRED)
+    }
+
+    fn bus_with_latency(rate: u32, latency: Latency) -> MicBus {
         let bus = MicBus::new();
         bus.set_enabled(true);
         bus.set_reverb(0.0);
-        bus.attach_input(rate);
+        assert_eq!(bus.attach_input(rate, latency), OWNER);
         bus
     }
 
     #[test]
     fn disabled_bus_leaves_music_untouched() {
         let bus = MicBus::new();
-        bus.attach_input(48_000);
-        bus.push_input([0.5; 4_800]);
+        bus.attach_input(48_000, Latency::WIRED);
+        bus.push_input(OWNER, [0.5; 4_800]);
         let mut mixer = MicMixer::new(48_000);
         let mut output = vec![0.1f32; 256];
         mixer.mix_into(&bus, &mut output, 2);
@@ -135,7 +138,7 @@ mod tests {
         let mut mixer = MicMixer::new(48_000);
         let mut output = vec![0.0f32; 4];
         mixer.mix_into(&bus, &mut output, 2);
-        bus.push_input([0.25; 2_000]);
+        bus.push_input(OWNER, [0.25; 2_000]);
         let mut output = vec![0.0f32; 512];
         mixer.mix_into(&bus, &mut output, 2);
         let tail = &output[256..];
@@ -148,7 +151,7 @@ mod tests {
         let bus = bus_with_input(48_000);
         let mut mixer = MicMixer::new(48_000);
         mixer.mix_into(&bus, &mut [0.0; 2], 2);
-        bus.push_input([0.5; 100]);
+        bus.push_input(OWNER, [0.5; 100]);
         let mut output = vec![0.0f32; 64];
         mixer.mix_into(&bus, &mut output, 2);
         assert!(output.iter().all(|&s| s == 0.0));
@@ -159,7 +162,7 @@ mod tests {
         let bus = bus_with_input(48_000);
         let mut mixer = MicMixer::new(48_000);
         mixer.mix_into(&bus, &mut [0.0; 2], 2);
-        bus.push_input([0.1; 20_000]);
+        bus.push_input(OWNER, [0.1; 20_000]);
         mixer.mix_into(&bus, &mut [0.0; 2], 2);
         assert!(bus.ring().available() <= 48_000 * 15 / 1000);
     }
@@ -170,7 +173,7 @@ mod tests {
         bus.set_gain(2.0);
         let mut mixer = MicMixer::new(48_000);
         mixer.mix_into(&bus, &mut [0.0; 2], 2);
-        bus.push_input([0.9; 4_000]);
+        bus.push_input(OWNER, [0.9; 4_000]);
         let mut output = vec![0.9f32; 1_024];
         mixer.mix_into(&bus, &mut output, 2);
         assert!(output.iter().all(|s| s.is_finite() && s.abs() <= 1.0));
@@ -181,10 +184,37 @@ mod tests {
         let bus = bus_with_input(16_000);
         let mut mixer = MicMixer::new(48_000);
         mixer.mix_into(&bus, &mut [0.0; 1], 1);
-        bus.push_input([0.2; 900]);
+        bus.push_input(OWNER, [0.2; 900]);
         let mut output = vec![0.0f32; 600];
         mixer.mix_into(&bus, &mut output, 1);
         let consumed = 900 - bus.ring().available();
         assert!((195..=210).contains(&consumed), "consumed {consumed}");
+    }
+
+    #[test]
+    fn network_source_keeps_a_larger_backlog() {
+        let bus = bus_with_latency(48_000, Latency::NETWORK);
+        let mut mixer = MicMixer::new(48_000);
+        mixer.mix_into(&bus, &mut [0.0; 2], 2);
+        bus.push_input(OWNER, [0.1; 4_000]);
+        mixer.mix_into(&bus, &mut [0.0; 2], 2);
+        assert!(bus.ring().available() > 48_000 * 15 / 1000);
+        bus.push_input(OWNER, [0.1; 20_000]);
+        mixer.mix_into(&bus, &mut [0.0; 2], 2);
+        assert!(bus.ring().available() <= 48_000 * 40 / 1000);
+    }
+
+    #[test]
+    fn only_the_current_owner_can_push_or_detach() {
+        let bus = bus_with_input(48_000);
+        let second = bus.attach_input(48_000, Latency::NETWORK);
+        bus.push_input(OWNER, [0.5; 100]);
+        assert_eq!(bus.ring().available(), 0);
+        bus.detach_input(OWNER);
+        assert_eq!(bus.input_rate(), 48_000);
+        bus.push_input(second, [0.5; 100]);
+        assert_eq!(bus.ring().available(), 100);
+        bus.detach_input(second);
+        assert_eq!(bus.input_rate(), 0);
     }
 }
