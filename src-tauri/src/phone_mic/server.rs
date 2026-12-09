@@ -6,6 +6,7 @@ use std::net::{Ipv4Addr, TcpListener as StdTcpListener};
 use std::path::Path;
 use std::sync::{Arc, Mutex};
 use std::time::Duration;
+use tokio::io::AsyncWriteExt;
 use tokio::net::{TcpListener, TcpStream};
 use tokio::sync::watch;
 use tokio_rustls::rustls::{self, ServerConfig};
@@ -160,20 +161,103 @@ async fn serve(
     let route = tokio::time::timeout(HANDSHAKE_TIMEOUT, http::read_route(&mut tls))
         .await
         .map_err(|_| "request timed out".to_owned())??;
-    match route {
-        Route::Asset { content_type, body } => http::write_asset(&mut tls, content_type, body)
-            .await
-            .map_err(|e| e.to_string()),
-        Route::NotFound => http::write_not_found(&mut tls)
-            .await
-            .map_err(|e| e.to_string()),
+    let written = match route {
+        Route::Asset { content_type, body } => {
+            http::write_asset(&mut tls, content_type, body).await
+        }
+        Route::NotFound => http::write_not_found(&mut tls).await,
         Route::WebSocket { key } => {
             http::write_upgrade(&mut tls, &key)
                 .await
                 .map_err(|e| e.to_string())?;
             tracing::info!("phone microphone socket opened");
             session::run(tls, stopped, pairing::subscribe()).await;
-            Ok(())
+            return Ok(());
         }
+    };
+    written.map_err(|e| e.to_string())?;
+    tls.shutdown().await.map_err(|e| e.to_string())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::{PhoneServer, PhoneUser};
+    use crate::phone_mic::{pairing, remote};
+    use futures_util::{SinkExt, StreamExt};
+    use std::sync::Arc;
+    use tokio::io::{AsyncReadExt, AsyncWriteExt};
+    use tokio::net::TcpStream;
+    use tokio_rustls::rustls::pki_types::ServerName;
+    use tokio_rustls::rustls::{self, ClientConfig, RootCertStore};
+    use tokio_rustls::TlsConnector;
+    use tokio_tungstenite::tungstenite::Message;
+
+    fn connector(cert_path: &std::path::Path) -> TlsConnector {
+        let text = std::fs::read_to_string(cert_path).expect("cert file");
+        let stored: serde_json::Value = serde_json::from_str(&text).expect("cert json");
+        let der = base64::Engine::decode(
+            &base64::engine::general_purpose::STANDARD,
+            stored["cert_der"].as_str().expect("cert der"),
+        )
+        .expect("base64");
+        let mut roots = RootCertStore::empty();
+        roots.add(der.into()).expect("root");
+        let provider = Arc::new(rustls::crypto::ring::default_provider());
+        let config = ClientConfig::builder_with_provider(provider)
+            .with_safe_default_protocol_versions()
+            .expect("versions")
+            .with_root_certificates(roots)
+            .with_no_client_auth();
+        TlsConnector::from(Arc::new(config))
+    }
+
+    async fn open(
+        connector: &TlsConnector,
+        port: u16,
+    ) -> tokio_rustls::client::TlsStream<TcpStream> {
+        let tcp = TcpStream::connect(("127.0.0.1", port)).await.expect("tcp");
+        let name = ServerName::try_from("127.0.0.1").expect("name");
+        connector.connect(name, tcp).await.expect("tls")
+    }
+
+    #[tokio::test(flavor = "multi_thread")]
+    async fn serves_the_page_and_pairs_a_remote_over_tls() {
+        let _guard = pairing::TEST_LOCK.lock();
+        let dir = tempfile::tempdir().expect("temp dir");
+        let cert_path = dir.path().join("cert.json");
+        let server = PhoneServer::default();
+        let Ok(link) = server.start(PhoneUser::Remote, &cert_path) else {
+            return;
+        };
+        let connector = connector(&cert_path);
+
+        let mut page = open(&connector, link.port).await;
+        page.write_all(b"GET / HTTP/1.1\r\nHost: x\r\n\r\n")
+            .await
+            .expect("request");
+        page.flush().await.expect("flush");
+        let mut body = String::new();
+        page.read_to_string(&mut body).await.expect("response");
+        assert!(body.starts_with("HTTP/1.1 200"), "{body}");
+        assert!(body.contains("/app.js"));
+
+        remote::set_enabled(true);
+        let stream = open(&connector, link.port).await;
+        let url = format!("wss://127.0.0.1:{}/ws", link.port);
+        let (mut socket, _) = tokio_tungstenite::client_async(url, stream)
+            .await
+            .expect("websocket");
+        let hello = format!(
+            r#"{{"type":"hello","version":1,"token":"{}","role":"remote"}}"#,
+            pairing::current_token()
+        );
+        socket.send(Message::text(hello)).await.expect("hello");
+        let ready = socket.next().await.expect("reply").expect("message");
+        assert_eq!(
+            ready.into_text().expect("text").as_str(),
+            r#"{"type":"ready"}"#
+        );
+        remote::set_enabled(false);
+        server.stop(PhoneUser::Remote);
     }
 }

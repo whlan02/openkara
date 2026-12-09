@@ -18,6 +18,10 @@ fn new_token() -> String {
     bytes.iter().map(|byte| format!("{byte:02x}")).collect()
 }
 
+/// Tests that read or renew the shared token take this lock.
+#[cfg(test)]
+pub static TEST_LOCK: Mutex<()> = Mutex::new(());
+
 pub fn current_token() -> String {
     PAIRING
         .token
@@ -69,6 +73,7 @@ mod tests {
 
     #[test]
     fn renewing_changes_the_token_and_signals_sessions() {
+        let _guard = super::TEST_LOCK.lock();
         let mut receiver = subscribe();
         let before = current_token();
         let after = renew_token();
