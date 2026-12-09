@@ -2,6 +2,7 @@ use crate::airplay_stream::AirPlayAudioTap;
 use crate::audio::crossfade::CROSSFADE_SCRATCH_FRAMES;
 use crate::audio::eq::EqProcessor;
 use crate::audio::error::PlaybackError;
+use crate::audio::mic::{MicBus, MicMixer};
 use crate::audio::output_format::{OutputFormatSnapshot, OutputFormatState};
 use crate::audio::peaks::{PeakAccumulator, PeakRing};
 use crate::audio::playback::PlaybackController;
@@ -58,6 +59,7 @@ where
     // Separate resampler cache for the crossfade incoming lane.
     let mut crossfade_incoming_resampler_cache = ResamplerCache::new();
     let mut eq_processor = EqProcessor::new(sample_rate, channels);
+    let mut mic_mixer = MicMixer::new(sample_rate);
     let mut peak_accumulator = PeakAccumulator::new();
     let mut crossfade_scratch = vec![0.0f32; CROSSFADE_SCRATCH_FRAMES * channels];
 
@@ -103,6 +105,7 @@ where
                     &airplay_audio_tap,
                     &mut airplay_scratch,
                 );
+                mic_mixer.mix_into(MicBus::global(), &mut scratch, channels);
                 write_output_samples(
                     &scratch,
                     data,

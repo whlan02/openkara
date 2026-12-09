@@ -673,6 +673,18 @@
       "enable": "Überblendung aktivieren",
       "duration": "Dauer"
     },
+    "microphone": {
+      "label": "Mikrofon",
+      "description": "Gibt deine Live-Stimme zusammen mit der Musik über die Lautsprecher aus – wie ein Karaoke-Mikrofon.",
+      "enable": "Mikrofon einschalten",
+      "active": "Live über {{device}}",
+      "openFailed": "Mikrofon konnte nicht geöffnet werden: {{error}}",
+      "device": "Eingabegerät",
+      "systemDefault": "Standardmikrofon des Systems",
+      "volume": "Mikrofonlautstärke",
+      "reverb": "Hall",
+      "hint": "Um ins Handy zu singen, installiere eine App, die das Handy zum PC-Mikrofon macht, und wähle hier das virtuelle Mikrofon. Halte das Mikrofon von den Lautsprechern fern, um Rückkopplungen zu vermeiden."
+    },
     "language": {
       "label": "Sprache"
     },

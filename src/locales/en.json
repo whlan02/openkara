@@ -821,6 +821,18 @@
       "enable": "Enable crossfade",
       "duration": "Duration"
     },
+    "microphone": {
+      "label": "Microphone",
+      "description": "Play your live voice through the speakers on top of the music, like a KTV mic.",
+      "enable": "Turn on microphone",
+      "active": "Live from {{device}}",
+      "openFailed": "Couldn't open the microphone: {{error}}",
+      "device": "Input device",
+      "systemDefault": "System default microphone",
+      "volume": "Mic volume",
+      "reverb": "Reverb",
+      "hint": "To sing into your phone, install a phone-as-microphone app and pick the virtual microphone it adds. Keep the mic away from the speakers to avoid feedback."
+    },
     "language": {
       "label": "Language"
     },

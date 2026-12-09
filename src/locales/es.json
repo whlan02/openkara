@@ -674,6 +674,18 @@
       "enable": "Activar fundido cruzado",
       "duration": "Duración"
     },
+    "microphone": {
+      "label": "Micrófono",
+      "description": "Reproduce tu voz en directo por los altavoces junto con la música, como un micrófono de karaoke.",
+      "enable": "Activar micrófono",
+      "active": "En directo desde {{device}}",
+      "openFailed": "No se pudo abrir el micrófono: {{error}}",
+      "device": "Dispositivo de entrada",
+      "systemDefault": "Micrófono predeterminado del sistema",
+      "volume": "Volumen del micrófono",
+      "reverb": "Reverberación",
+      "hint": "Para cantar con el móvil, instala una app que lo convierta en micrófono del PC y elige aquí el micrófono virtual. Aleja el micrófono de los altavoces para evitar acoples."
+    },
     "language": {
       "label": "Idioma"
     },

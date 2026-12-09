@@ -683,6 +683,18 @@
       "enable": "启用淡入淡出",
       "duration": "时长"
     },
+    "microphone": {
+      "label": "话筒",
+      "description": "像 KTV 话筒一样，把你的实时人声和伴奏一起从音箱播放出来。",
+      "enable": "开启话筒",
+      "active": "正在使用：{{device}}",
+      "openFailed": "无法打开麦克风：{{error}}",
+      "device": "输入设备",
+      "systemDefault": "系统默认麦克风",
+      "volume": "话筒音量",
+      "reverb": "混响",
+      "hint": "想用手机当话筒：在手机上装一个“手机当电脑麦克风”的应用，然后在这里选它生成的虚拟麦克风。让话筒远离音箱，避免啸叫。"
+    },
     "language": {
       "label": "语言"
     },

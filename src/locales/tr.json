@@ -673,6 +673,18 @@
       "enable": "Çapraz geçişi etkinleştir",
       "duration": "Süre"
     },
+    "microphone": {
+      "label": "Mikrofon",
+      "description": "Canlı sesini müzikle birlikte hoparlörlerden çalar, karaoke mikrofonu gibi.",
+      "enable": "Mikrofonu aç",
+      "active": "Canlı: {{device}}",
+      "openFailed": "Mikrofon açılamadı: {{error}}",
+      "device": "Giriş aygıtı",
+      "systemDefault": "Sistem varsayılan mikrofonu",
+      "volume": "Mikrofon sesi",
+      "reverb": "Yankı",
+      "hint": "Telefona söylemek için telefonu PC mikrofonuna çeviren bir uygulama kur ve burada sanal mikrofonu seç. Geri beslemeyi önlemek için mikrofonu hoparlörlerden uzak tut."
+    },
     "language": {
       "label": "Dil"
     },

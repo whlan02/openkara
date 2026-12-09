@@ -674,6 +674,18 @@
       "enable": "Abilita dissolvenza incrociata",
       "duration": "Durata"
     },
+    "microphone": {
+      "label": "Microfono",
+      "description": "Riproduce la tua voce dal vivo dagli altoparlanti insieme alla musica, come un microfono da karaoke.",
+      "enable": "Attiva microfono",
+      "active": "Dal vivo da {{device}}",
+      "openFailed": "Impossibile aprire il microfono: {{error}}",
+      "device": "Dispositivo di ingresso",
+      "systemDefault": "Microfono predefinito di sistema",
+      "volume": "Volume microfono",
+      "reverb": "Riverbero",
+      "hint": "Per cantare con il telefono, installa un'app che lo trasforma in microfono per PC e scegli qui il microfono virtuale. Tieni il microfono lontano dagli altoparlanti per evitare il larsen."
+    },
     "language": {
       "label": "Lingua"
     },

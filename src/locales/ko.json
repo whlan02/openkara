@@ -673,6 +673,18 @@
       "enable": "크로스페이드 켜기",
       "duration": "지속 시간"
     },
+    "microphone": {
+      "label": "마이크",
+      "description": "노래방 마이크처럼 실시간 목소리를 반주와 함께 스피커로 내보냅니다.",
+      "enable": "마이크 켜기",
+      "active": "사용 중: {{device}}",
+      "openFailed": "마이크를 열 수 없습니다: {{error}}",
+      "device": "입력 장치",
+      "systemDefault": "시스템 기본 마이크",
+      "volume": "마이크 볼륨",
+      "reverb": "리버브",
+      "hint": "휴대폰을 마이크로 쓰려면 휴대폰을 PC 마이크로 만드는 앱을 설치하고 여기서 그 가상 마이크를 선택하세요. 하울링을 막으려면 마이크를 스피커에서 멀리 두세요."
+    },
     "language": {
       "label": "언어"
     },

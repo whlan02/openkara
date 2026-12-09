@@ -2,6 +2,7 @@ import type {
   AirPlayAudienceStatePayload,
   AirPlayRoutePickerBounds,
   AppSettings,
+  MicrophoneState,
   AudioPeakSnapshot,
   CacheUsage,
   CoverArtBytes,
@@ -248,6 +249,13 @@ export interface RemoteRepositoryBackend {
   getRemoteDiagnostics(): Promise<RemoteDiagnostics>;
 }
 
+export interface MicrophoneBackend {
+  getState(): Promise<MicrophoneState>;
+  setEnabled(enabled: boolean): Promise<MicrophoneState>;
+  setDevice(deviceId: string | null): Promise<MicrophoneState>;
+  setLevels(gain: number, reverb: number): Promise<MicrophoneState>;
+}
+
 export interface SettingsBackend {
   getSettings(): Promise<AppSettings>;
   getDebugInfo(): Promise<DebugInfo>;
@@ -479,6 +487,7 @@ export interface Backend {
   librarySetup: LibrarySetupBackend;
   remoteRepository: RemoteRepositoryBackend;
   settings: SettingsBackend;
+  microphone: MicrophoneBackend;
   lyrics: LyricsBackend;
   separation: SeparationBackend;
   maintenance: MaintenanceBackend;

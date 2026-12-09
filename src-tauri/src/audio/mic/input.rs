@@ -1,0 +1,251 @@
+use super::MicBus;
+use cpal::traits::{DeviceTrait, HostTrait, StreamTrait};
+use cpal::{
+    BufferSize, DeviceId, Sample, SampleFormat, SizedSample, Stream, StreamConfig,
+    SupportedBufferSize,
+};
+use serde::Serialize;
+use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::{mpsc, Arc, Mutex};
+use std::thread;
+use std::time::Duration;
+
+const PREFERRED_BUFFER_FRAMES: u32 = 256;
+const POLL_INTERVAL: Duration = Duration::from_millis(200);
+const REOPEN_INTERVAL: Duration = Duration::from_secs(1);
+
+#[derive(Debug, Clone, Serialize, PartialEq, Eq)]
+pub struct MicInputDevice {
+    pub id: String,
+    pub name: String,
+    pub is_default: bool,
+}
+
+pub fn list_input_devices() -> Vec<MicInputDevice> {
+    let host = cpal::default_host();
+    let default_id = host
+        .default_input_device()
+        .and_then(|device| device.id().ok());
+    let Ok(devices) = host.input_devices() else {
+        return Vec::new();
+    };
+    devices
+        .filter_map(|device| {
+            let id = device.id().ok()?;
+            Some(MicInputDevice {
+                name: device.to_string(),
+                is_default: default_id.as_ref() == Some(&id),
+                id: id.to_string(),
+            })
+        })
+        .collect()
+}
+
+enum Command {
+    Open {
+        device_id: Option<String>,
+        reply: mpsc::Sender<Result<String, String>>,
+    },
+    Close,
+}
+
+/// Owns the capture stream on a dedicated thread (cpal streams are not
+/// `Send` on every host) and reopens it when the device drops out.
+#[derive(Default)]
+pub struct MicInput {
+    sender: Mutex<Option<mpsc::Sender<Command>>>,
+}
+
+impl MicInput {
+    pub fn open(&self, device_id: Option<String>) -> Result<String, String> {
+        let (reply, response) = mpsc::channel();
+        self.send(Command::Open { device_id, reply })?;
+        response
+            .recv_timeout(Duration::from_secs(5))
+            .map_err(|_| "timed out opening the microphone".to_owned())?
+    }
+
+    pub fn close(&self) {
+        let _ = self.send(Command::Close);
+    }
+
+    fn send(&self, command: Command) -> Result<(), String> {
+        let mut guard = self
+            .sender
+            .lock()
+            .map_err(|_| "microphone control lock was poisoned".to_owned())?;
+        if let Some(sender) = guard.as_ref() {
+            if let Err(mpsc::SendError(command)) = sender.send(command) {
+                let sender = spawn_input_thread();
+                let result = sender.send(command).map_err(|e| e.to_string());
+                *guard = Some(sender);
+                return result;
+            }
+            return Ok(());
+        }
+        let sender = spawn_input_thread();
+        sender.send(command).map_err(|e| e.to_string())?;
+        *guard = Some(sender);
+        Ok(())
+    }
+}
+
+struct OpenStream {
+    _stream: Stream,
+    lost: Arc<AtomicBool>,
+}
+
+fn spawn_input_thread() -> mpsc::Sender<Command> {
+    let (sender, receiver) = mpsc::channel();
+    thread::Builder::new()
+        .name("openkara-mic-input".to_owned())
+        .spawn(move || run_input_thread(receiver))
+        .expect("failed to spawn microphone input thread");
+    sender
+}
+
+fn run_input_thread(receiver: mpsc::Receiver<Command>) {
+    let mut current: Option<OpenStream> = None;
+    let mut wanted: Option<Option<String>> = None;
+    loop {
+        match receiver.recv_timeout(POLL_INTERVAL) {
+            Ok(Command::Open { device_id, reply }) => {
+                drop(current.take());
+                MicBus::global().detach_input();
+                let result = open_stream(device_id.clone());
+                let reply_value = match result {
+                    Ok((stream, name)) => {
+                        current = Some(stream);
+                        Ok(name)
+                    }
+                    Err(error) => Err(error),
+                };
+                wanted = Some(device_id);
+                let _ = reply.send(reply_value);
+            }
+            Ok(Command::Close) => {
+                drop(current.take());
+                wanted = None;
+                MicBus::global().detach_input();
+            }
+            Err(mpsc::RecvTimeoutError::Timeout) => {
+                reopen_if_lost(&mut current, wanted.as_ref());
+            }
+            Err(mpsc::RecvTimeoutError::Disconnected) => break,
+        }
+    }
+    MicBus::global().detach_input();
+}
+
+fn reopen_if_lost(current: &mut Option<OpenStream>, wanted: Option<&Option<String>>) {
+    let lost = current
+        .as_ref()
+        .is_none_or(|stream| stream.lost.load(Ordering::SeqCst));
+    let Some(device_id) = wanted else {
+        return;
+    };
+    if !lost {
+        return;
+    }
+    if current.take().is_some() {
+        tracing::warn!("microphone input went away; reopening");
+        MicBus::global().detach_input();
+    }
+    match open_stream(device_id.clone()) {
+        Ok((stream, _)) => *current = Some(stream),
+        Err(_) => thread::sleep(REOPEN_INTERVAL),
+    }
+}
+
+fn open_stream(device_id: Option<String>) -> Result<(OpenStream, String), String> {
+    let host = cpal::default_host();
+    let device = match device_id.as_deref() {
+        Some(id) => {
+            let parsed: DeviceId = id
+                .parse()
+                .map_err(|e| format!("invalid microphone id: {e}"))?;
+            host.device_by_id(&parsed)
+                .ok_or_else(|| "the selected microphone is not connected".to_owned())?
+        }
+        None => host
+            .default_input_device()
+            .ok_or_else(|| "no microphone is available".to_owned())?,
+    };
+    let name = device.to_string();
+    let supported = device
+        .default_input_config()
+        .map_err(|e| format!("failed to read microphone format: {e}"))?;
+    let mut config = supported.config();
+    if let SupportedBufferSize::Range { min, max } = supported.buffer_size() {
+        config.buffer_size = BufferSize::Fixed(PREFERRED_BUFFER_FRAMES.clamp(*min, *max));
+    }
+    let lost = Arc::new(AtomicBool::new(false));
+    let stream =
+        build_for_format(&device, supported.sample_format(), config, &lost).or_else(|_| {
+            let mut fallback = config;
+            fallback.buffer_size = BufferSize::Default;
+            build_for_format(&device, supported.sample_format(), fallback, &lost)
+        })?;
+    stream
+        .play()
+        .map_err(|e| format!("failed to start microphone: {e}"))?;
+    MicBus::global().attach_input(config.sample_rate);
+    tracing::info!("microphone open: {name} at {} Hz", config.sample_rate);
+    Ok((
+        OpenStream {
+            _stream: stream,
+            lost,
+        },
+        name,
+    ))
+}
+
+fn build_for_format(
+    device: &cpal::Device,
+    format: SampleFormat,
+    config: StreamConfig,
+    lost: &Arc<AtomicBool>,
+) -> Result<Stream, String> {
+    match format {
+        SampleFormat::F32 => build_stream::<f32>(device, config, lost.clone()),
+        SampleFormat::I16 => build_stream::<i16>(device, config, lost.clone()),
+        SampleFormat::I32 => build_stream::<i32>(device, config, lost.clone()),
+        SampleFormat::U16 => build_stream::<u16>(device, config, lost.clone()),
+        other => Err(format!("unsupported microphone sample format: {other:?}")),
+    }
+}
+
+fn build_stream<T>(
+    device: &cpal::Device,
+    config: StreamConfig,
+    lost: Arc<AtomicBool>,
+) -> Result<Stream, String>
+where
+    T: SizedSample + Sample,
+    f32: cpal::FromSample<T>,
+{
+    let channels = usize::from(config.channels).max(1);
+    let scale = 1.0 / channels as f32;
+    device
+        .build_input_stream::<T, _, _>(
+            config,
+            move |data: &[T], _info| {
+                MicBus::global().push_input(
+                    data.chunks_exact(channels).map(|frame| {
+                        frame.iter().map(|&s| s.to_sample::<f32>()).sum::<f32>() * scale
+                    }),
+                );
+            },
+            move |error| {
+                tracing::warn!("microphone stream error: {error}");
+                if !matches!(
+                    error.kind(),
+                    cpal::ErrorKind::Xrun | cpal::ErrorKind::RealtimeDenied
+                ) {
+                    lost.store(true, Ordering::SeqCst);
+                }
+            },
+            None,
+        )
+        .map_err(|e| format!("failed to open microphone stream: {e}"))
+}

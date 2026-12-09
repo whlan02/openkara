@@ -627,6 +627,23 @@ export interface AppSettings {
   youtube_source_enabled: boolean;
 }
 
+export interface MicInputDevice {
+  id: string;
+  name: string;
+  is_default: boolean;
+}
+
+export interface MicrophoneState {
+  enabled: boolean;
+  device_id: string | null;
+  gain: number;
+  reverb: number;
+  max_gain: number;
+  active_device_name: string | null;
+  error: string | null;
+  devices: MicInputDevice[];
+}
+
 export interface DebugInfo {
   app_version: string;
   build_sha: string;

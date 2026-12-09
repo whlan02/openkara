@@ -673,6 +673,18 @@
       "enable": "Aktifkan crossfade",
       "duration": "Durasi"
     },
+    "microphone": {
+      "label": "Mikrofon",
+      "description": "Putar suara langsungmu lewat speaker bersama musik, seperti mikrofon karaoke.",
+      "enable": "Nyalakan mikrofon",
+      "active": "Langsung dari {{device}}",
+      "openFailed": "Tidak dapat membuka mikrofon: {{error}}",
+      "device": "Perangkat input",
+      "systemDefault": "Mikrofon bawaan sistem",
+      "volume": "Volume mikrofon",
+      "reverb": "Gema",
+      "hint": "Untuk bernyanyi lewat ponsel, pasang aplikasi yang menjadikan ponsel mikrofon PC lalu pilih mikrofon virtualnya di sini. Jauhkan mikrofon dari speaker agar tidak berdengung."
+    },
     "language": {
       "label": "Bahasa"
     },

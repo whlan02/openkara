@@ -675,6 +675,18 @@
       "enable": "Włącz płynne przejście",
       "duration": "Czas trwania"
     },
+    "microphone": {
+      "label": "Mikrofon",
+      "description": "Odtwarzaj swój głos na żywo przez głośniki razem z muzyką, jak mikrofon karaoke.",
+      "enable": "Włącz mikrofon",
+      "active": "Na żywo z {{device}}",
+      "openFailed": "Nie można otworzyć mikrofonu: {{error}}",
+      "device": "Urządzenie wejściowe",
+      "systemDefault": "Domyślny mikrofon systemu",
+      "volume": "Głośność mikrofonu",
+      "reverb": "Pogłos",
+      "hint": "Aby śpiewać do telefonu, zainstaluj aplikację, która robi z niego mikrofon do PC, i wybierz tu wirtualny mikrofon. Trzymaj mikrofon z dala od głośników, aby uniknąć sprzężenia."
+    },
     "language": {
       "label": "Język"
     },

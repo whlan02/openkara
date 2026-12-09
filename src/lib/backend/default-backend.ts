@@ -46,6 +46,7 @@ export const defaultBackend: Backend = {
   librarySetup: createNamespaceProxy("librarySetup"),
   remoteRepository: createNamespaceProxy("remoteRepository"),
   settings: createNamespaceProxy("settings"),
+  microphone: createNamespaceProxy("microphone"),
   lyrics: createNamespaceProxy("lyrics"),
   separation: createNamespaceProxy("separation"),
   maintenance: createNamespaceProxy("maintenance"),

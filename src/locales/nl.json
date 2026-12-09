@@ -673,6 +673,18 @@
       "enable": "Crossfade inschakelen",
       "duration": "Duur"
     },
+    "microphone": {
+      "label": "Microfoon",
+      "description": "Speelt je live stem samen met de muziek af via de luidsprekers, zoals een karaokemicrofoon.",
+      "enable": "Microfoon inschakelen",
+      "active": "Live via {{device}}",
+      "openFailed": "Kan de microfoon niet openen: {{error}}",
+      "device": "Invoerapparaat",
+      "systemDefault": "Standaardmicrofoon van het systeem",
+      "volume": "Microfoonvolume",
+      "reverb": "Galm",
+      "hint": "Wil je in je telefoon zingen? Installeer een app die je telefoon tot pc-microfoon maakt en kies hier de virtuele microfoon. Houd de microfoon uit de buurt van de luidsprekers om rondzingen te voorkomen."
+    },
     "language": {
       "label": "Taal"
     },

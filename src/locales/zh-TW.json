@@ -677,6 +677,18 @@
       "enable": "啟用交叉淡化",
       "duration": "持續時間"
     },
+    "microphone": {
+      "label": "麥克風",
+      "description": "像 KTV 麥克風一樣，把你的即時人聲和伴奏一起從喇叭播放出來。",
+      "enable": "開啟麥克風",
+      "active": "正在使用：{{device}}",
+      "openFailed": "無法開啟麥克風：{{error}}",
+      "device": "輸入裝置",
+      "systemDefault": "系統預設麥克風",
+      "volume": "麥克風音量",
+      "reverb": "殘響",
+      "hint": "想用手機當麥克風：在手機上安裝「手機當電腦麥克風」的應用程式，然後在這裡選擇它產生的虛擬麥克風。讓麥克風遠離喇叭，避免嘯叫。"
+    },
     "language": {
       "label": "語言"
     },

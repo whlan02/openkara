@@ -176,6 +176,16 @@ export function createTauriMock(data: any): TauriMockResult {
   let transportGeneration = 0;
   let rotationState = { ...data.rotationState };
   let settingsSnapshot = { ...data.settings };
+  let microphoneSnapshot = {
+    enabled: false,
+    device_id: null as string | null,
+    gain: 1,
+    reverb: 0.3,
+    max_gain: 2,
+    active_device_name: null as string | null,
+    error: null as string | null,
+    devices: [{ id: "mock:mic", name: "Mock Microphone", is_default: true }],
+  };
   const libraryRegistry = clone(data.libraryRegistry);
   const sourceSnapshots = ["demo-web", "demo-plugin"].map<SourceSnapshot>(
     (source_id, index) => ({
@@ -1454,6 +1464,31 @@ export function createTauriMock(data: any): TauriMockResult {
         hide_upgrade_all: (args && args.value) || false,
       };
       return settingsSnapshot;
+    },
+    get_microphone_state: () => microphoneSnapshot,
+    set_microphone_enabled: (args: any) => {
+      const enabled = !!(args && args.enabled);
+      microphoneSnapshot = {
+        ...microphoneSnapshot,
+        enabled,
+        active_device_name: enabled ? "Mock Microphone" : null,
+      };
+      return microphoneSnapshot;
+    },
+    set_microphone_device: (args: any) => {
+      microphoneSnapshot = {
+        ...microphoneSnapshot,
+        device_id: (args && args.deviceId) ?? null,
+      };
+      return microphoneSnapshot;
+    },
+    set_microphone_levels: (args: any) => {
+      microphoneSnapshot = {
+        ...microphoneSnapshot,
+        gain: Number(args?.gain ?? 1),
+        reverb: Number(args?.reverb ?? 0.3),
+      };
+      return microphoneSnapshot;
     },
     set_eq_enabled: (args: any) => {
       settingsSnapshot = {

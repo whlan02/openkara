@@ -674,6 +674,18 @@
       "enable": "Activer le fondu enchaîné",
       "duration": "Durée"
     },
+    "microphone": {
+      "label": "Microphone",
+      "description": "Diffuse ta voix en direct sur les haut-parleurs avec la musique, comme un micro de karaoké.",
+      "enable": "Activer le microphone",
+      "active": "En direct depuis {{device}}",
+      "openFailed": "Impossible d’ouvrir le microphone : {{error}}",
+      "device": "Périphérique d’entrée",
+      "systemDefault": "Microphone par défaut du système",
+      "volume": "Volume du micro",
+      "reverb": "Réverbération",
+      "hint": "Pour chanter dans ton téléphone, installe une app qui en fait un micro pour PC et choisis ici le micro virtuel. Éloigne le micro des haut-parleurs pour éviter l’effet Larsen."
+    },
     "language": {
       "label": "Langue"
     },

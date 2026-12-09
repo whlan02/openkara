@@ -673,6 +673,18 @@
       "enable": "Bật chuyển tiếp mờ dần",
       "duration": "Thời lượng"
     },
+    "microphone": {
+      "label": "Micro",
+      "description": "Phát giọng hát trực tiếp của bạn ra loa cùng nhạc, như micro karaoke.",
+      "enable": "Bật micro",
+      "active": "Đang dùng: {{device}}",
+      "openFailed": "Không mở được micro: {{error}}",
+      "device": "Thiết bị đầu vào",
+      "systemDefault": "Micro mặc định của hệ thống",
+      "volume": "Âm lượng micro",
+      "reverb": "Tiếng vang",
+      "hint": "Để hát qua điện thoại, hãy cài ứng dụng biến điện thoại thành micro cho PC rồi chọn micro ảo ở đây. Để micro xa loa để tránh hú."
+    },
     "language": {
       "label": "Ngôn ngữ"
     },

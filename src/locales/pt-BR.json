@@ -674,6 +674,18 @@
       "enable": "Ativar crossfade",
       "duration": "Duração"
     },
+    "microphone": {
+      "label": "Microfone",
+      "description": "Toca sua voz ao vivo pelos alto-falantes junto com a música, como um microfone de karaokê.",
+      "enable": "Ativar microfone",
+      "active": "Ao vivo de {{device}}",
+      "openFailed": "Não foi possível abrir o microfone: {{error}}",
+      "device": "Dispositivo de entrada",
+      "systemDefault": "Microfone padrão do sistema",
+      "volume": "Volume do microfone",
+      "reverb": "Reverberação",
+      "hint": "Para cantar no celular, instale um app que transforma o celular em microfone do PC e escolha aqui o microfone virtual. Mantenha o microfone longe dos alto-falantes para evitar microfonia."
+    },
     "language": {
       "label": "Idioma"
     },
