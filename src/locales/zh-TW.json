@@ -701,6 +701,15 @@
       "phoneNetworkHint": "如果手機打不開頁面，請在防火牆中允許 OpenKara 使用私人網路。訪客與公共 Wi-Fi 常會阻擋裝置互連，可改用手機熱點。",
       "hint": "麥克風離喇叭遠一點，避免嘯叫。"
     },
+    "phoneRemote": {
+      "label": "手機點歌台",
+      "description": "用手機瀏覽器點歌、排隊和控制播放，就像 KTV 點歌台。",
+      "enable": "允許手機連線",
+      "startFailed": "無法啟動手機點歌台：{{error}}",
+      "off": "開啟後顯示 QR 碼。結束 OpenKara 時自動關閉。",
+      "clients": "已連線手機：{{count}}",
+      "separateAfterDownload": "手機點歌下載後自動分軌"
+    },
     "language": {
       "label": "語言"
     },

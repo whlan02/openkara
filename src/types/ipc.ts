@@ -640,6 +640,19 @@ export interface PhoneMicrophoneState {
   connected: boolean;
 }
 
+export interface PhoneRemoteState {
+  enabled: boolean;
+  urls: string[];
+  clients: number;
+}
+
+export interface PhoneRemoteCommandEvent {
+  client: number;
+  id: number;
+  action: string;
+  args: unknown;
+}
+
 export interface MicrophoneState {
   enabled: boolean;
   source: MicSource;

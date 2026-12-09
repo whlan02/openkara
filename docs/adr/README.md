@@ -97,3 +97,4 @@ every other line of the old ADR untouched. Do not delete accepted records.
 - [0051 — Stream multitrack preview stems from chunked containers](./0051-stream-multitrack-preview-stems-from-chunked-containers.md)
 - [0052 — Isolate Tauri behind platform adapters](./0052-isolate-tauri-behind-platform-adapters.md)
 - [0053 — Use a phone browser as a microphone over the local network](./0053-use-a-phone-browser-as-a-microphone-over-the-local-network.md) (proposed)
+- [0054 — Control OpenKara from a phone browser](./0054-control-openkara-from-a-phone-browser.md) (proposed)

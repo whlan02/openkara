@@ -1,13 +1,12 @@
 use crate::audio::mic::{list_input_devices, MicBus, MicInput, MicInputDevice, MAX_GAIN};
 use crate::commands::error::{internal_error, CommandResult};
-use crate::phone_mic::{self, PhoneServer};
+use crate::phone_mic::{self, PhoneUser};
 use serde::{Deserialize, Serialize};
 use std::path::{Path, PathBuf};
 use std::sync::{LazyLock, Mutex};
 use tauri::{AppHandle, Manager};
 
 const SETTINGS_FILE: &str = "microphone.json";
-const PHONE_CERT_FILE: &str = "phone-microphone-cert.json";
 
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "lowercase")]
@@ -70,7 +69,6 @@ pub struct MicrophoneState {
 }
 
 static INPUT: LazyLock<MicInput> = LazyLock::new(MicInput::default);
-static PHONE: LazyLock<PhoneServer> = LazyLock::new(PhoneServer::default);
 static SESSION: LazyLock<Mutex<Session>> = LazyLock::new(|| Mutex::new(Session::default()));
 
 fn settings_path(app_handle: &AppHandle) -> CommandResult<PathBuf> {
@@ -119,14 +117,9 @@ fn with_session<T>(
 }
 
 fn phone_state() -> Option<PhoneMicrophoneState> {
-    let link = PHONE.link()?;
-    let token = phone_mic::current_token();
-    Some(PhoneMicrophoneState {
-        urls: link
-            .addresses
-            .iter()
-            .map(|address| format!("https://{address}:{}/#{token}", link.port))
-            .collect(),
+    let urls = phone_mic::phone_urls();
+    (!urls.is_empty()).then(|| PhoneMicrophoneState {
+        urls,
         connected: phone_mic::phone_connected(),
     })
 }
@@ -150,14 +143,19 @@ fn snapshot(session: &Session) -> MicrophoneState {
 fn start_monitor(session: &mut Session, settings_path: &Path) {
     let started = match session.saved.source {
         MicSource::Device => {
-            PHONE.stop();
+            stop_phone_microphone();
             INPUT.open(session.saved.device_id.clone()).map(Some)
         }
         MicSource::Phone => {
             INPUT.close();
-            PHONE
-                .start(&settings_path.with_file_name(PHONE_CERT_FILE))
-                .map(|_| None)
+            let dir = settings_path.parent().unwrap_or(settings_path);
+            let cert = phone_mic::cert_path(dir.to_path_buf());
+            phone_mic::server()
+                .start(PhoneUser::Microphone, &cert)
+                .map(|_| {
+                    phone_mic::set_mic_accepting(true);
+                    None
+                })
         }
     };
     match started {
@@ -176,9 +174,14 @@ fn start_monitor(session: &mut Session, settings_path: &Path) {
 fn stop_monitor(session: &mut Session) {
     MicBus::global().set_enabled(false);
     INPUT.close();
-    PHONE.stop();
+    stop_phone_microphone();
     session.active_device_name = None;
     session.error = None;
+}
+
+fn stop_phone_microphone() {
+    phone_mic::set_mic_accepting(false);
+    phone_mic::server().stop(PhoneUser::Microphone);
 }
 
 #[tauri::command]

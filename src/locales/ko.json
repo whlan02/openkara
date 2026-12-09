@@ -697,6 +697,15 @@
       "phoneNetworkHint": "휴대폰에서 페이지가 열리지 않으면 방화벽에서 개인 네트워크에 대해 OpenKara를 허용하세요. 게스트·공용 Wi-Fi는 기기 간 연결을 막는 경우가 많으니 휴대폰 핫스팟을 사용하세요.",
       "hint": "하울링을 막으려면 마이크를 스피커에서 멀리 두세요."
     },
+    "phoneRemote": {
+      "label": "휴대폰 리모컨",
+      "description": "휴대폰 브라우저로 노래를 고르고, 대기열을 바꾸고, 재생을 제어하세요. 노래방 리모컨처럼 쓸 수 있습니다.",
+      "enable": "휴대폰 연결 허용",
+      "startFailed": "휴대폰 리모컨을 시작하지 못했습니다: {{error}}",
+      "off": "켜면 QR 코드가 표시됩니다. OpenKara를 종료하면 꺼집니다.",
+      "clients": "연결된 휴대폰: {{count}}",
+      "separateAfterDownload": "휴대폰으로 받은 노래의 보컬 분리"
+    },
     "language": {
       "label": "언어"
     },

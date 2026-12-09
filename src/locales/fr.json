@@ -698,6 +698,15 @@
       "phoneNetworkHint": "Si le téléphone n’ouvre pas la page, autorisez OpenKara dans le pare-feu pour les réseaux privés. Les Wi-Fi invités et publics bloquent souvent cela ; utilisez plutôt un partage de connexion.",
       "hint": "Éloignez le micro des haut-parleurs pour éviter l’effet Larsen."
     },
+    "phoneRemote": {
+      "label": "Télécommande mobile",
+      "description": "Choisissez des chansons, gérez la file et contrôlez la lecture depuis le navigateur d’un téléphone, comme une télécommande de karaoké.",
+      "enable": "Autoriser les téléphones à se connecter",
+      "startFailed": "Impossible de démarrer la télécommande : {{error}}",
+      "off": "Activez cette option pour afficher le QR code. Elle se désactive quand OpenKara se ferme.",
+      "clients": "Téléphones connectés : {{count}}",
+      "separateAfterDownload": "Séparer la voix après un téléchargement depuis un téléphone"
+    },
     "language": {
       "label": "Langue"
     },

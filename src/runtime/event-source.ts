@@ -5,6 +5,7 @@ import type {
   ModelBootstrapStatusSnapshot,
   PlaybackEndedEvent,
   PlaybackErrorEvent,
+  PhoneRemoteCommandEvent,
   PlaybackPositionEvent,
   RemotePlaybackFailedEvent,
   RemotePlaybackReconnectEvent,
@@ -58,6 +59,7 @@ export interface RuntimeEventMap {
   "streaming-import-progress": StreamingImportEvent;
   "streaming-import-complete": StreamingImportCompleteEvent;
   "source-registry-link": null;
+  "phone-remote-command": PhoneRemoteCommandEvent;
 }
 
 export type RuntimeEventName = keyof RuntimeEventMap;
@@ -123,6 +125,7 @@ export function createRecordingRuntimeEventSource(): RuntimeEventSource & {
     "streaming-import-progress": new Set(),
     "streaming-import-complete": new Set(),
     "source-registry-link": new Set(),
+    "phone-remote-command": new Set(),
   };
 
   return {

@@ -697,6 +697,15 @@
       "phoneNetworkHint": "Nếu điện thoại không mở được trang, hãy cho phép OpenKara qua tường lửa trên mạng riêng. Wi-Fi khách và công cộng thường chặn việc này; hãy dùng điểm phát sóng của điện thoại.",
       "hint": "Để micrô xa loa để tránh hú."
     },
+    "phoneRemote": {
+      "label": "Điều khiển bằng điện thoại",
+      "description": "Chọn bài, sắp xếp hàng chờ và điều khiển phát nhạc từ trình duyệt điện thoại, như điều khiển karaoke.",
+      "enable": "Cho phép điện thoại kết nối",
+      "startFailed": "Không thể bật điều khiển bằng điện thoại: {{error}}",
+      "off": "Bật để hiện mã QR. Tự tắt khi thoát OpenKara.",
+      "clients": "Điện thoại đã kết nối: {{count}}",
+      "separateAfterDownload": "Tách giọng hát sau khi điện thoại tải bài"
+    },
     "language": {
       "label": "Ngôn ngữ"
     },

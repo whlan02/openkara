@@ -845,6 +845,15 @@
       "phoneNetworkHint": "If the phone cannot open the page, allow OpenKara through the firewall on private networks. Guest and public Wi-Fi often block this; use a phone hotspot instead.",
       "hint": "Keep the mic away from the speakers to avoid feedback."
     },
+    "phoneRemote": {
+      "label": "Phone Remote",
+      "description": "Pick songs, change the queue and control playback from a phone browser, like a KTV song-request remote.",
+      "enable": "Allow phones to connect",
+      "startFailed": "Couldn't start Phone Remote: {{error}}",
+      "off": "Turn this on to show the QR code. It turns off when OpenKara quits.",
+      "clients": "Phones connected: {{count}}",
+      "separateAfterDownload": "Separate vocals after a phone downloads a song"
+    },
     "language": {
       "label": "Language"
     },

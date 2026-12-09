@@ -699,6 +699,15 @@
       "phoneNetworkHint": "Jeśli telefon nie otwiera strony, zezwól OpenKara w zaporze dla sieci prywatnych. Sieci Wi-Fi dla gości i publiczne często to blokują; użyj hotspotu w telefonie.",
       "hint": "Trzymaj mikrofon z dala od głośników, aby uniknąć sprzężenia."
     },
+    "phoneRemote": {
+      "label": "Pilot w telefonie",
+      "description": "Wybieraj utwory, zmieniaj kolejkę i steruj odtwarzaniem z przeglądarki telefonu, jak pilotem karaoke.",
+      "enable": "Pozwól telefonom się łączyć",
+      "startFailed": "Nie udało się uruchomić pilota: {{error}}",
+      "off": "Włącz, aby pokazać kod QR. Wyłącza się po zamknięciu OpenKara.",
+      "clients": "Połączone telefony: {{count}}",
+      "separateAfterDownload": "Oddziel wokal po pobraniu utworu z telefonu"
+    },
     "language": {
       "label": "Język"
     },

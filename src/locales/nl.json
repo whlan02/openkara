@@ -697,6 +697,15 @@
       "phoneNetworkHint": "Als de telefoon de pagina niet opent, sta OpenKara toe in de firewall voor privénetwerken. Gast- en openbare wifi blokkeren dit vaak; gebruik dan een telefoonhotspot.",
       "hint": "Houd de microfoon uit de buurt van de luidsprekers om rondzingen te voorkomen."
     },
+    "phoneRemote": {
+      "label": "Telefoonafstandsbediening",
+      "description": "Kies nummers, wijzig de wachtrij en bedien het afspelen vanuit de browser van een telefoon, zoals een karaoke-afstandsbediening.",
+      "enable": "Telefoons laten verbinden",
+      "startFailed": "Telefoonafstandsbediening kon niet starten: {{error}}",
+      "off": "Zet dit aan om de QR-code te tonen. Het gaat uit als OpenKara stopt.",
+      "clients": "Verbonden telefoons: {{count}}",
+      "separateAfterDownload": "Zang scheiden nadat een telefoon een nummer downloadt"
+    },
     "language": {
       "label": "Taal"
     },

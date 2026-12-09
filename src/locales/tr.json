@@ -697,6 +697,15 @@
       "phoneNetworkHint": "Telefon sayfayı açamıyorsa güvenlik duvarında özel ağlar için OpenKara'ya izin verin. Misafir ve herkese açık Wi-Fi ağları bunu sıkça engeller; telefonun erişim noktasını kullanın.",
       "hint": "Geri beslemeyi önlemek için mikrofonu hoparlörlerden uzak tutun."
     },
+    "phoneRemote": {
+      "label": "Telefon kumandası",
+      "description": "Telefon tarayıcısından şarkı seçin, sırayı değiştirin ve çalmayı kontrol edin; tıpkı bir karaoke kumandası gibi.",
+      "enable": "Telefonların bağlanmasına izin ver",
+      "startFailed": "Telefon kumandası başlatılamadı: {{error}}",
+      "off": "QR kodunu göstermek için açın. OpenKara kapanınca kapanır.",
+      "clients": "Bağlı telefonlar: {{count}}",
+      "separateAfterDownload": "Telefondan indirilen şarkının vokalini ayır"
+    },
     "language": {
       "label": "Dil"
     },

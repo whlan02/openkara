@@ -707,6 +707,15 @@
       "phoneNetworkHint": "如果手机打不开页面，请在防火墙里允许 OpenKara 使用专用网络。访客和公共 Wi-Fi 常会拦截设备互连，可以改用手机热点。",
       "hint": "话筒离音箱远一点，避免啸叫。"
     },
+    "phoneRemote": {
+      "label": "手机点歌台",
+      "description": "用手机浏览器点歌、排队和控制播放，就像 KTV 点歌台。",
+      "enable": "允许手机连接",
+      "startFailed": "无法启动手机点歌台：{{error}}",
+      "off": "打开后显示二维码。退出 OpenKara 时自动关闭。",
+      "clients": "已连接手机：{{count}}",
+      "separateAfterDownload": "手机点歌下载后自动分轨"
+    },
     "language": {
       "label": "语言"
     },

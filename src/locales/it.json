@@ -698,6 +698,15 @@
       "phoneNetworkHint": "Se il telefono non apre la pagina, consenti OpenKara nel firewall per le reti private. Le Wi-Fi ospiti e pubbliche spesso lo bloccano; usa l’hotspot del telefono.",
       "hint": "Tieni il microfono lontano dagli altoparlanti per evitare il feedback."
     },
+    "phoneRemote": {
+      "label": "Telecomando dal telefono",
+      "description": "Scegli le canzoni, cambia la coda e controlla la riproduzione dal browser del telefono, come un telecomando da karaoke.",
+      "enable": "Consenti ai telefoni di connettersi",
+      "startFailed": "Impossibile avviare il telecomando: {{error}}",
+      "off": "Attivalo per mostrare il codice QR. Si spegne quando chiudi OpenKara.",
+      "clients": "Telefoni connessi: {{count}}",
+      "separateAfterDownload": "Separa la voce dopo che un telefono scarica un brano"
+    },
     "language": {
       "label": "Lingua"
     },

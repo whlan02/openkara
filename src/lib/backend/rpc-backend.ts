@@ -5,6 +5,7 @@ import { createLibrarySetupCommands } from "@/lib/tauri/library-setup";
 import { createLyricsCommands } from "@/lib/tauri/lyrics";
 import { createMaintenanceCommands } from "@/lib/tauri/maintenance";
 import { createMicrophoneCommands } from "@/lib/tauri/microphone";
+import { createPhoneRemoteCommands } from "@/lib/tauri/phone-remote";
 import { createPlaybackCommands } from "@/lib/tauri/playback";
 import { createPlaylistCommands } from "@/lib/tauri/playlist";
 import { createRemoteRepositoryCommands } from "@/lib/tauri/remote-repository";
@@ -20,6 +21,7 @@ export function createRpcBackend(invoke: InvokeCommand): Backend {
     remoteRepository: createRemoteRepositoryCommands(invoke),
     settings: createSettingsCommands(invoke),
     microphone: createMicrophoneCommands(invoke),
+    phoneRemote: createPhoneRemoteCommands(invoke),
     lyrics: createLyricsCommands(invoke),
     separation: createSeparationCommands(invoke),
     maintenance: createMaintenanceCommands(invoke),

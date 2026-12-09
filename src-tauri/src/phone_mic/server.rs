@@ -21,9 +21,17 @@ pub struct PhoneLink {
     pub addresses: Vec<Ipv4Addr>,
 }
 
+/// The features that keep the server running. It stops when none is left.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum PhoneUser {
+    Microphone = 1,
+    Remote = 2,
+}
+
 struct Running {
     shutdown: watch::Sender<bool>,
     link: PhoneLink,
+    users: u8,
 }
 
 #[derive(Default)]
@@ -32,13 +40,14 @@ pub struct PhoneServer {
 }
 
 impl PhoneServer {
-    /// Starts the server, or returns the link of the one already running.
-    pub fn start(&self, cert_path: &Path) -> Result<PhoneLink, String> {
+    /// Starts the server for `user`, or joins the one already running.
+    pub fn start(&self, user: PhoneUser, cert_path: &Path) -> Result<PhoneLink, String> {
         let mut running = self
             .running
             .lock()
-            .map_err(|_| "phone microphone lock was poisoned".to_owned())?;
-        if let Some(current) = running.as_ref() {
+            .map_err(|_| "phone server lock was poisoned".to_owned())?;
+        if let Some(current) = running.as_mut() {
+            current.users |= user as u8;
             return Ok(current.link.clone());
         }
         let addresses = lan_addresses();
@@ -58,17 +67,23 @@ impl PhoneServer {
         *running = Some(Running {
             shutdown,
             link: link.clone(),
+            users: user as u8,
         });
         Ok(link)
     }
 
-    pub fn stop(&self) {
+    pub fn stop(&self, user: PhoneUser) {
         let Ok(mut running) = self.running.lock() else {
             return;
         };
-        if let Some(current) = running.take() {
+        let Some(current) = running.as_mut() else {
+            return;
+        };
+        current.users &= !(user as u8);
+        if current.users == 0 {
             let _ = current.shutdown.send(true);
-            tracing::info!("phone microphone server stopped");
+            *running = None;
+            tracing::info!("phone server stopped");
         }
     }
 

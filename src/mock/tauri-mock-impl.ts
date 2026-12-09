@@ -181,6 +181,11 @@ export function createTauriMock(data: any): TauriMockResult {
     urls: [`https://192.168.1.20:38475/#mock-token-${mockPhoneToken}`],
     connected: false,
   });
+  let phoneRemoteSnapshot = {
+    enabled: false,
+    urls: [] as string[],
+    clients: 0,
+  };
   let microphoneSnapshot = {
     enabled: false,
     source: "device" as "device" | "phone",
@@ -1472,6 +1477,28 @@ export function createTauriMock(data: any): TauriMockResult {
       };
       return settingsSnapshot;
     },
+    get_phone_remote_state: () => phoneRemoteSnapshot,
+    set_phone_remote_enabled: (args: any) => {
+      const enabled = !!args?.enabled;
+      phoneRemoteSnapshot = {
+        enabled,
+        urls: enabled ? mockPhoneState().urls : [],
+        clients: 0,
+      };
+      return phoneRemoteSnapshot;
+    },
+    renew_phone_link: () => {
+      mockPhoneToken += 1;
+      if (phoneRemoteSnapshot.enabled) {
+        phoneRemoteSnapshot = {
+          ...phoneRemoteSnapshot,
+          urls: mockPhoneState().urls,
+        };
+      }
+      return phoneRemoteSnapshot;
+    },
+    publish_phone_remote_state: () => null,
+    reply_phone_remote: () => null,
     get_microphone_state: () => microphoneSnapshot,
     set_microphone_enabled: (args: any) => {
       const enabled = !!(args && args.enabled);

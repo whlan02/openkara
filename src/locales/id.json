@@ -697,6 +697,15 @@
       "phoneNetworkHint": "Jika ponsel tidak bisa membuka halaman, izinkan OpenKara di firewall untuk jaringan pribadi. Wi-Fi tamu dan publik sering memblokirnya; gunakan hotspot ponsel.",
       "hint": "Jauhkan mikrofon dari speaker agar tidak berdenging."
     },
+    "phoneRemote": {
+      "label": "Remote ponsel",
+      "description": "Pilih lagu, atur antrean, dan kendalikan pemutaran dari browser ponsel, seperti remote karaoke.",
+      "enable": "Izinkan ponsel terhubung",
+      "startFailed": "Tidak dapat memulai remote ponsel: {{error}}",
+      "off": "Nyalakan untuk menampilkan kode QR. Akan mati saat OpenKara ditutup.",
+      "clients": "Ponsel terhubung: {{count}}",
+      "separateAfterDownload": "Pisahkan vokal setelah ponsel mengunduh lagu"
+    },
     "language": {
       "label": "Bahasa"
     },

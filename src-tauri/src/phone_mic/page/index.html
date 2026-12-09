@@ -3,34 +3,81 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    <meta name="color-scheme" content="dark light" />
-    <title>OpenKara Mic</title>
+    <meta name="color-scheme" content="dark" />
+    <title>OpenKara</title>
     <style>
-      :root { font-family: system-ui, -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif; }
-      body { margin: 0; min-height: 100vh; display: flex; align-items: center; justify-content: center;
-        background: #111318; color: #f2f2f5; text-align: center; }
-      main { width: min(420px, 90vw); }
-      h1 { font-size: 22px; font-weight: 600; margin: 0 0 8px; }
-      #status { min-height: 3em; font-size: 15px; color: #b8bac4; margin: 0 0 28px; }
-      #status.error { color: #ff7b7b; }
-      #status.live { color: #6ee7a8; }
-      #toggle { width: 180px; height: 180px; border-radius: 50%; border: 0; font-size: 20px; font-weight: 600;
-        color: #fff; background: #e0457b; box-shadow: 0 8px 30px rgba(224, 69, 123, 0.35); }
-      #toggle.live { background: #2f3340; box-shadow: none; }
-      #toggle:disabled { opacity: 0.5; }
-      #meter { height: 6px; margin: 28px auto 0; width: 70%; background: #2a2d38; border-radius: 3px; overflow: hidden; }
-      #level { height: 100%; width: 0; background: #6ee7a8; transition: width 80ms linear; }
-      #hint { margin-top: 24px; font-size: 13px; color: #8a8d99; }
+      :root {
+        --bg: #111318; --card: #1b1e26; --line: #2a2d38; --text: #f2f2f5; --dim: #9a9daa;
+        --accent: #e0457b; --ok: #6ee7a8; --bad: #ff7b7b;
+        font-family: system-ui, -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
+      }
+      * { box-sizing: border-box; }
+      body { margin: 0; background: var(--bg); color: var(--text); font-size: 15px;
+        padding-bottom: calc(64px + env(safe-area-inset-bottom)); }
+      header { position: sticky; top: 0; z-index: 2; display: flex; align-items: center; gap: 8px;
+        padding: 12px 16px; background: var(--bg); border-bottom: 1px solid var(--line); }
+      header h1 { flex: 1; margin: 0; font-size: 17px; font-weight: 600; }
+      #dot { width: 9px; height: 9px; border-radius: 50%; background: var(--bad); }
+      #dot.on { background: var(--ok); }
+      #notice { margin: 12px 16px 0; padding: 10px 12px; border-radius: 10px; background: #3a1e26;
+        color: #ffc2cf; font-size: 13px; }
+      #notice:empty { display: none; }
+      section { display: none; padding: 16px; }
+      section.active { display: block; }
+      nav { position: fixed; left: 0; right: 0; bottom: 0; z-index: 2; display: flex;
+        background: var(--card); border-top: 1px solid var(--line); padding-bottom: env(safe-area-inset-bottom); }
+      nav button { flex: 1; height: 56px; border: 0; background: none; color: var(--dim); font-size: 13px; }
+      nav button.active { color: var(--accent); font-weight: 600; }
+      button { font: inherit; color: var(--text); }
+      .card { background: var(--card); border-radius: 14px; padding: 14px; margin-bottom: 14px; }
+      .title { font-size: 20px; font-weight: 600; margin: 0 0 4px; }
+      .sub { color: var(--dim); font-size: 13px; margin: 0; }
+      .muted { color: var(--dim); font-size: 13px; }
+      .row { display: flex; align-items: center; gap: 10px; }
+      .grow { flex: 1; min-width: 0; }
+      .ellipsis { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+      .controls { display: flex; justify-content: center; align-items: center; gap: 22px; margin: 14px 0 4px; }
+      .round { width: 54px; height: 54px; border-radius: 50%; border: 0; background: var(--line); font-size: 20px; }
+      .round.big { width: 72px; height: 72px; background: var(--accent); font-size: 26px; }
+      .pill { border: 1px solid var(--line); background: none; border-radius: 999px; padding: 7px 14px; font-size: 13px; }
+      .pill.primary { background: var(--accent); border-color: var(--accent); }
+      .pill:disabled { opacity: 0.4; }
+      .icon { width: 34px; height: 34px; border-radius: 8px; border: 0; background: var(--line); font-size: 14px; }
+      input[type="range"] { width: 100%; accent-color: var(--accent); }
+      .slider label { display: flex; justify-content: space-between; font-size: 13px; color: var(--dim); margin: 10px 0 2px; }
+      .times { display: flex; justify-content: space-between; font-size: 12px; color: var(--dim); }
+      .key { display: flex; align-items: center; justify-content: space-between; margin-top: 12px; }
+      .key span { min-width: 56px; text-align: center; font-variant-numeric: tabular-nums; }
+      #lyrics { max-height: 46vh; overflow-y: auto; text-align: center; padding: 8px 0; }
+      #lyrics p { margin: 10px 0; color: var(--dim); transition: color 0.2s, font-size 0.2s; }
+      #lyrics p.on { color: var(--text); font-size: 19px; font-weight: 600; }
+      .search { display: flex; gap: 8px; margin-bottom: 14px; }
+      .search input { flex: 1; min-width: 0; padding: 11px 12px; border-radius: 10px; border: 1px solid var(--line);
+        background: var(--card); color: var(--text); font-size: 16px; }
+      h2 { font-size: 13px; color: var(--dim); font-weight: 600; margin: 18px 0 8px; }
+      .item { display: flex; align-items: center; gap: 8px; padding: 10px 0; border-bottom: 1px solid var(--line); }
+      .item:last-child { border-bottom: 0; }
+      .badge { font-size: 11px; color: var(--dim); border: 1px solid var(--line); border-radius: 6px; padding: 1px 5px; }
+      .bad { color: var(--bad); }
+      .switch { display: flex; align-items: center; justify-content: space-between; padding: 6px 0; }
+      .switch input { width: 22px; height: 22px; accent-color: var(--accent); }
+      .seg { display: flex; gap: 8px; margin-top: 8px; }
+      .seg button { flex: 1; }
+      #sing { width: 100%; height: 64px; border: 0; border-radius: 14px; background: var(--accent);
+        font-size: 18px; font-weight: 600; margin-top: 6px; }
+      #sing.live { background: var(--line); }
+      #meter { height: 6px; margin-top: 12px; background: var(--line); border-radius: 3px; overflow: hidden; }
+      #level { height: 100%; width: 0; background: var(--ok); transition: width 80ms linear; }
     </style>
   </head>
   <body>
-    <main>
-      <h1 id="title">OpenKara</h1>
-      <p id="status"></p>
-      <button id="toggle" type="button"></button>
-      <div id="meter"><div id="level"></div></div>
-      <p id="hint"></p>
-    </main>
+    <header><span id="dot"></span><h1 id="appTitle">OpenKara</h1></header>
+    <p id="notice"></p>
+    <section id="tab-now"></section>
+    <section id="tab-search"></section>
+    <section id="tab-queue"></section>
+    <section id="tab-mic"></section>
+    <nav id="tabs"></nav>
     <script src="/app.js"></script>
   </body>
 </html>

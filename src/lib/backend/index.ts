@@ -17,6 +17,7 @@ export type {
   LyricsBackend,
   MaintenanceBackend,
   MicrophoneBackend,
+  PhoneRemoteBackend,
   NativeAppMenuLabels,
   PlainTextPageDirection,
   PlaybackBackend,

@@ -697,6 +697,15 @@
       "phoneNetworkHint": "Wenn sich die Seite nicht öffnet, erlaube OpenKara in der Firewall für private Netzwerke. Gast- und öffentliche WLANs blockieren das oft; nutze dann einen Smartphone-Hotspot.",
       "hint": "Halte das Mikrofon von den Lautsprechern fern, um Rückkopplungen zu vermeiden."
     },
+    "phoneRemote": {
+      "label": "Smartphone-Fernbedienung",
+      "description": "Wähle Songs, ändere die Warteschlange und steuere die Wiedergabe im Smartphone-Browser – wie eine Karaoke-Fernbedienung.",
+      "enable": "Smartphones verbinden lassen",
+      "startFailed": "Smartphone-Fernbedienung konnte nicht starten: {{error}}",
+      "off": "Schalte dies ein, um den QR-Code anzuzeigen. Beim Beenden von OpenKara wird es ausgeschaltet.",
+      "clients": "Verbundene Smartphones: {{count}}",
+      "separateAfterDownload": "Gesang trennen, nachdem ein Smartphone einen Song lädt"
+    },
     "language": {
       "label": "Sprache"
     },

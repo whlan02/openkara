@@ -1,8 +1,6 @@
-use super::pairing;
-use crate::audio::mic::{Latency, MicBus};
+use super::{mic, pairing, remote};
 use futures_util::{SinkExt, StreamExt};
 use serde::Deserialize;
-use std::sync::atomic::{AtomicBool, Ordering};
 use std::time::Duration;
 use tokio::io::{AsyncRead, AsyncWrite};
 use tokio::sync::watch;
@@ -18,11 +16,12 @@ const HELLO_TIMEOUT: Duration = Duration::from_secs(5);
 const MAX_MESSAGE_BYTES: usize = 64 * 1024;
 const SAMPLE_RATES: std::ops::RangeInclusive<u32> = 8_000..=192_000;
 
-/// `MicRing` has one producer, so only one phone may sing at a time.
-static PHONE_ACTIVE: AtomicBool = AtomicBool::new(false);
+pub type Socket<S> = WebSocketStream<S>;
 
-pub fn phone_connected() -> bool {
-    PHONE_ACTIVE.load(Ordering::Acquire)
+/// Signals that end a session: the server stopped, or a new QR code was made.
+pub struct Endings {
+    pub stopped: watch::Receiver<bool>,
+    pub renewed: watch::Receiver<u64>,
 }
 
 #[derive(Debug, Deserialize)]
@@ -32,15 +31,18 @@ struct Hello {
     kind: String,
     version: u32,
     token: String,
+    role: String,
+    #[serde(default)]
     sample_rate: u32,
 }
 
 #[derive(Debug, PartialEq, Eq)]
-enum Refusal {
+pub enum Refusal {
     Version,
     Token,
     Format,
     Busy,
+    Off,
 }
 
 impl Refusal {
@@ -50,11 +52,18 @@ impl Refusal {
             Refusal::Token => "token",
             Refusal::Format => "format",
             Refusal::Busy => "busy",
+            Refusal::Off => "off",
         }
     }
 }
 
-fn check_hello(text: &str, token_ok: impl Fn(&str) -> bool) -> Result<u32, Refusal> {
+#[derive(Debug, PartialEq, Eq)]
+enum Accepted {
+    Mic { sample_rate: u32 },
+    Remote,
+}
+
+fn check_hello(text: &str, token_ok: impl Fn(&str) -> bool) -> Result<Accepted, Refusal> {
     let hello: Hello = serde_json::from_str(text).map_err(|_| Refusal::Format)?;
     if hello.kind != "hello" {
         return Err(Refusal::Format);
@@ -65,51 +74,17 @@ fn check_hello(text: &str, token_ok: impl Fn(&str) -> bool) -> Result<u32, Refus
     if !token_ok(&hello.token) {
         return Err(Refusal::Token);
     }
-    if !SAMPLE_RATES.contains(&hello.sample_rate) {
-        return Err(Refusal::Format);
-    }
-    Ok(hello.sample_rate)
-}
-
-/// Holds the single phone slot and the `MicBus` producer role.
-struct ActivePhone {
-    owner: u64,
-}
-
-impl ActivePhone {
-    fn claim(sample_rate: u32) -> Option<Self> {
-        PHONE_ACTIVE
-            .compare_exchange(false, true, Ordering::AcqRel, Ordering::Acquire)
-            .ok()?;
-        let owner = MicBus::global().attach_input(sample_rate, Latency::NETWORK);
-        Some(Self { owner })
-    }
-
-    fn push_pcm(&self, bytes: &[u8]) {
-        MicBus::global().push_input(self.owner, decode_pcm16(bytes));
+    match hello.role.as_str() {
+        "mic" if SAMPLE_RATES.contains(&hello.sample_rate) => Ok(Accepted::Mic {
+            sample_rate: hello.sample_rate,
+        }),
+        "remote" => Ok(Accepted::Remote),
+        _ => Err(Refusal::Format),
     }
 }
 
-impl Drop for ActivePhone {
-    fn drop(&mut self) {
-        MicBus::global().detach_input(self.owner);
-        PHONE_ACTIVE.store(false, Ordering::Release);
-    }
-}
-
-fn decode_pcm16(bytes: &[u8]) -> impl Iterator<Item = f32> + '_ {
-    bytes
-        .as_chunks::<2>()
-        .0
-        .iter()
-        .map(|pair| f32::from(i16::from_le_bytes(*pair)) / 32_768.0)
-}
-
-pub async fn run<S>(
-    stream: S,
-    mut stopped: watch::Receiver<bool>,
-    mut renewed: watch::Receiver<u64>,
-) where
+pub async fn run<S>(stream: S, stopped: watch::Receiver<bool>, mut renewed: watch::Receiver<u64>)
+where
     S: AsyncRead + AsyncWrite + Unpin,
 {
     let config = WebSocketConfig::default()
@@ -117,50 +92,40 @@ pub async fn run<S>(
         .max_frame_size(Some(MAX_MESSAGE_BYTES));
     let mut socket = WebSocketStream::from_raw_socket(stream, Role::Server, Some(config)).await;
     renewed.mark_unchanged();
+    let endings = Endings { stopped, renewed };
 
-    let phone = match tokio::time::timeout(HELLO_TIMEOUT, socket.next()).await {
-        Ok(Some(Ok(Message::Text(text)))) => check_hello(&text, pairing::token_matches)
-            .and_then(|rate| ActivePhone::claim(rate).ok_or(Refusal::Busy)),
+    let accepted = match tokio::time::timeout(HELLO_TIMEOUT, socket.next()).await {
+        Ok(Some(Ok(Message::Text(text)))) => check_hello(&text, pairing::token_matches),
         _ => Err(Refusal::Format),
     };
-    let phone = match phone {
-        Ok(phone) => phone,
-        Err(refusal) => {
-            let message = format!(r#"{{"type":"error","reason":"{}"}}"#, refusal.reason());
-            let _ = socket.send(Message::text(message)).await;
-            close(&mut socket, CloseCode::Policy).await;
-            return;
-        }
+    let result = match accepted {
+        Ok(Accepted::Mic { sample_rate }) => mic::run(&mut socket, sample_rate, endings).await,
+        Ok(Accepted::Remote) => remote::run(&mut socket, endings).await,
+        Err(refusal) => Err(refusal),
     };
-    if socket
-        .send(Message::text(r#"{"type":"ready"}"#))
-        .await
-        .is_err()
-    {
-        return;
+    match result {
+        Ok(()) => close(&mut socket, CloseCode::Normal).await,
+        Err(refusal) => refuse(&mut socket, refusal).await,
     }
-    tracing::info!("phone microphone is live");
-
-    loop {
-        tokio::select! {
-            message = socket.next() => match message {
-                Some(Ok(Message::Binary(bytes))) => phone.push_pcm(&bytes),
-                Some(Ok(Message::Close(_))) | Some(Err(_)) | None => break,
-                Some(Ok(_)) => {}
-            },
-            _ = renewed.changed() => {
-                let _ = socket.send(Message::text(r#"{"type":"error","reason":"token"}"#)).await;
-                break;
-            }
-            _ = stopped.changed() => break,
-        }
-    }
-    drop(phone);
-    close(&mut socket, CloseCode::Normal).await;
-    tracing::info!("phone microphone disconnected");
 }
 
-async fn close<S>(socket: &mut WebSocketStream<S>, code: CloseCode)
+pub async fn send_text<S>(socket: &mut Socket<S>, text: String) -> bool
+where
+    S: AsyncRead + AsyncWrite + Unpin,
+{
+    socket.send(Message::text(text)).await.is_ok()
+}
+
+async fn refuse<S>(socket: &mut Socket<S>, refusal: Refusal)
+where
+    S: AsyncRead + AsyncWrite + Unpin,
+{
+    let message = format!(r#"{{"type":"error","reason":"{}"}}"#, refusal.reason());
+    send_text(socket, message).await;
+    close(socket, CloseCode::Policy).await;
+}
+
+async fn close<S>(socket: &mut Socket<S>, code: CloseCode)
 where
     S: AsyncRead + AsyncWrite + Unpin,
 {
@@ -173,42 +138,45 @@ where
 
 #[cfg(test)]
 mod tests {
-    use super::{check_hello, decode_pcm16, Refusal, PROTOCOL_VERSION};
+    use super::{check_hello, Accepted, Refusal, PROTOCOL_VERSION};
 
-    fn hello(version: u32, token: &str, rate: u32) -> String {
-        format!(r#"{{"type":"hello","version":{version},"token":"{token}","sampleRate":{rate}}}"#)
+    fn hello(version: u32, token: &str, role: &str, rate: u32) -> String {
+        format!(
+            r#"{{"type":"hello","version":{version},"token":"{token}","role":"{role}","sampleRate":{rate}}}"#
+        )
     }
 
     #[test]
-    fn hello_is_checked_for_version_token_and_rate() {
+    fn hello_is_checked_for_version_token_role_and_rate() {
         let token = "secret";
         let ok = |candidate: &str| candidate == token;
+        let v = PROTOCOL_VERSION;
         assert_eq!(
-            check_hello(&hello(PROTOCOL_VERSION, token, 48_000), ok),
-            Ok(48_000)
+            check_hello(&hello(v, token, "mic", 48_000), ok),
+            Ok(Accepted::Mic {
+                sample_rate: 48_000
+            })
         );
         assert_eq!(
-            check_hello(&hello(PROTOCOL_VERSION + 1, token, 48_000), ok),
+            check_hello(&hello(v, token, "remote", 0), ok),
+            Ok(Accepted::Remote)
+        );
+        assert_eq!(
+            check_hello(&hello(v + 1, token, "mic", 48_000), ok),
             Err(Refusal::Version)
         );
         assert_eq!(
-            check_hello(&hello(PROTOCOL_VERSION, "wrong", 48_000), ok),
+            check_hello(&hello(v, "wrong", "remote", 0), ok),
             Err(Refusal::Token)
         );
         assert_eq!(
-            check_hello(&hello(PROTOCOL_VERSION, token, 1_000_000), ok),
+            check_hello(&hello(v, token, "mic", 1_000_000), ok),
+            Err(Refusal::Format)
+        );
+        assert_eq!(
+            check_hello(&hello(v, token, "admin", 0), ok),
             Err(Refusal::Format)
         );
         assert_eq!(check_hello("not json", ok), Err(Refusal::Format));
-    }
-
-    #[test]
-    fn pcm16_little_endian_maps_to_unit_floats() {
-        let bytes = [0x00, 0x80, 0x00, 0x00, 0xff, 0x7f, 0x01];
-        let samples: Vec<f32> = decode_pcm16(&bytes).collect();
-        assert_eq!(samples.len(), 3);
-        assert_eq!(samples[0], -1.0);
-        assert_eq!(samples[1], 0.0);
-        assert!((samples[2] - 0.99997).abs() < 1e-4);
     }
 }

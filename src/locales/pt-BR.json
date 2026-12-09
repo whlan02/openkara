@@ -698,6 +698,15 @@
       "phoneNetworkHint": "Se o celular não abrir a página, permita o OpenKara no firewall para redes privadas. Wi-Fi de visitantes e públicas costumam bloquear isso; use o roteador do celular.",
       "hint": "Mantenha o microfone longe das caixas de som para evitar microfonia."
     },
+    "phoneRemote": {
+      "label": "Controle pelo celular",
+      "description": "Escolha músicas, mude a fila e controle a reprodução pelo navegador do celular, como um controle de karaokê.",
+      "enable": "Permitir que celulares se conectem",
+      "startFailed": "Não foi possível iniciar o controle pelo celular: {{error}}",
+      "off": "Ative para mostrar o código QR. Ele desliga quando o OpenKara fecha.",
+      "clients": "Celulares conectados: {{count}}",
+      "separateAfterDownload": "Separar a voz depois que um celular baixar uma música"
+    },
     "language": {
       "label": "Idioma"
     },

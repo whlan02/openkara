@@ -4,6 +4,7 @@ import type {
   AppSettings,
   MicrophoneState,
   MicSource,
+  PhoneRemoteState,
   AudioPeakSnapshot,
   CacheUsage,
   CoverArtBytes,
@@ -259,6 +260,19 @@ export interface MicrophoneBackend {
   renewPhoneLink(): Promise<MicrophoneState>;
 }
 
+export interface PhoneRemoteBackend {
+  getState(): Promise<PhoneRemoteState>;
+  setEnabled(enabled: boolean): Promise<PhoneRemoteState>;
+  renewLink(): Promise<PhoneRemoteState>;
+  publishState(state: unknown): Promise<void>;
+  reply(
+    client: number,
+    id: number,
+    ok: boolean,
+    result: unknown,
+  ): Promise<void>;
+}
+
 export interface SettingsBackend {
   getSettings(): Promise<AppSettings>;
   getDebugInfo(): Promise<DebugInfo>;
@@ -491,6 +505,7 @@ export interface Backend {
   remoteRepository: RemoteRepositoryBackend;
   settings: SettingsBackend;
   microphone: MicrophoneBackend;
+  phoneRemote: PhoneRemoteBackend;
   lyrics: LyricsBackend;
   separation: SeparationBackend;
   maintenance: MaintenanceBackend;
