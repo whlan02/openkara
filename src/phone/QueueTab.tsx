@@ -167,10 +167,14 @@ function songActions(
   return actions;
 }
 
+// Stable fallbacks: a new array per read would re-render without end.
+const NO_SONGS: PhoneQueueSong[] = [];
+const NO_REQUESTS: PhoneRequest[] = [];
+
 export function QueueTab() {
   const { t } = useTranslation();
-  const queue = useConnection((s) => s.state?.queue ?? []);
-  const requests = useConnection((s) => s.state?.requests ?? []);
+  const queue = useConnection((s) => s.state?.queue ?? NO_SONGS);
+  const requests = useConnection((s) => s.state?.requests ?? NO_REQUESTS);
   const separate = useConnection((s) => !!s.state?.separateAfterDownload);
   const [open, setOpen] = useState<string | null>(null);
   const index = queue.findIndex((song) => song.id === open);
@@ -212,6 +216,7 @@ export function QueueTab() {
           {t("settings.phoneRemote.separateAfterDownload")}
         </span>
         <Switch
+          size="lg"
           checked={separate}
           onCheckedChange={(enabled) =>
             send("settings.separateAfterDownload", { enabled })

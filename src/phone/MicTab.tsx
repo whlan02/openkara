@@ -260,6 +260,7 @@ export function MicTab() {
                 </span>
               </span>
               <Switch
+                size="lg"
                 aria-label={t("settings.microphone.exclusive")}
                 checked={mic.exclusive}
                 onCheckedChange={(enabled) =>
