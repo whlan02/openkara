@@ -9,6 +9,7 @@ mod ring;
 
 use std::sync::atomic::{AtomicBool, AtomicU32, AtomicU64, Ordering};
 use std::sync::LazyLock;
+use std::time::Duration;
 
 pub use input::{list_input_devices, MicInput, MicInputDevice};
 pub use mixer::MicMixer;
@@ -50,6 +51,8 @@ pub struct MicBus {
     gain_bits: AtomicU32,
     reverb_bits: AtomicU32,
     reset_requested: AtomicBool,
+    input_delay_us: AtomicU32,
+    output_delay_us: AtomicU32,
 }
 
 impl MicBus {
@@ -65,6 +68,8 @@ impl MicBus {
             gain_bits: AtomicU32::new(1.0f32.to_bits()),
             reverb_bits: AtomicU32::new(0.3f32.to_bits()),
             reset_requested: AtomicBool::new(false),
+            input_delay_us: AtomicU32::new(0),
+            output_delay_us: AtomicU32::new(0),
         }
     }
 
@@ -155,4 +160,38 @@ impl MicBus {
     pub(crate) fn ring(&self) -> &MicRing {
         &self.ring
     }
+
+    /// Capture-to-callback delay the input device reported, for the report.
+    pub(crate) fn record_input_delay(&self, delay: Duration) {
+        self.input_delay_us.store(micros(delay), Ordering::Relaxed);
+    }
+
+    /// Callback-to-speaker delay the output device reported, for the report.
+    pub(crate) fn record_output_delay(&self, delay: Duration) {
+        self.output_delay_us.store(micros(delay), Ordering::Relaxed);
+    }
+
+    /// Where the monitoring delay sits right now, for diagnosing lag.
+    pub(crate) fn delay_report(&self) -> Option<DelayReport> {
+        let rate = self.input_rate();
+        if !self.enabled() || rate == 0 {
+            return None;
+        }
+        Some(DelayReport {
+            input_ms: self.input_delay_us.load(Ordering::Relaxed) as f32 / 1000.0,
+            backlog_ms: self.ring.available() as f32 * 1000.0 / rate as f32,
+            output_ms: self.output_delay_us.load(Ordering::Relaxed) as f32 / 1000.0,
+        })
+    }
+}
+
+#[derive(Debug, Clone, Copy)]
+pub(crate) struct DelayReport {
+    pub input_ms: f32,
+    pub backlog_ms: f32,
+    pub output_ms: f32,
+}
+
+fn micros(delay: Duration) -> u32 {
+    u32::try_from(delay.as_micros()).unwrap_or(u32::MAX)
 }

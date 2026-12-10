@@ -179,9 +179,12 @@ fn open_stream(device_id: Option<String>) -> Result<(OpenStream, String), String
         .default_input_config()
         .map_err(|e| format!("failed to read microphone format: {e}"))?;
     let mut config = supported.config();
-    if let SupportedBufferSize::Range { min, max } = supported.buffer_size() {
-        config.buffer_size = BufferSize::Fixed(PREFERRED_BUFFER_FRAMES.clamp(*min, *max));
-    }
+    // Shared-mode WASAPI reports `Unknown` yet honours a requested size, and
+    // the default buffer there is several times larger than this one.
+    config.buffer_size = BufferSize::Fixed(match supported.buffer_size() {
+        SupportedBufferSize::Range { min, max } => PREFERRED_BUFFER_FRAMES.clamp(*min, *max),
+        SupportedBufferSize::Unknown => PREFERRED_BUFFER_FRAMES,
+    });
     let lost = Arc::new(AtomicBool::new(false));
     let bus = MicBus::global();
     let owner = bus.attach_input(config.sample_rate, Latency::WIRED);
@@ -246,7 +249,9 @@ where
     device
         .build_input_stream::<T, _, _>(
             config,
-            move |data: &[T], _info| {
+            move |data: &[T], info: &cpal::InputCallbackInfo| {
+                let stamp = info.timestamp();
+                MicBus::global().record_input_delay(stamp.callback.duration_since(stamp.capture));
                 MicBus::global().push_input(
                     owner,
                     data.chunks_exact(channels).map(|frame| {

@@ -25,6 +25,8 @@ const OUTPUT_DEVICE_RETRY_INTERVAL: Duration = Duration::from_secs(1);
 /// the singer hears themself without a lag. Music-only playback keeps the
 /// host default, which tolerates heavier rendering without dropouts.
 const MIC_OUTPUT_BUFFER_FRAMES: u32 = 256;
+/// Log where the monitoring delay sits every 5 s (25 polls of 200 ms).
+const MIC_DELAY_REPORT_POLLS: u32 = 25;
 
 fn build_output_stream<T>(
     device: &cpal::Device,
@@ -70,7 +72,9 @@ where
     let stream = device
         .build_output_stream(
             config,
-            move |data: &mut [T], _info| {
+            move |data: &mut [T], info: &cpal::OutputCallbackInfo| {
+                let stamp = info.timestamp();
+                MicBus::global().record_output_delay(stamp.playback.duration_since(stamp.callback));
                 scratch.resize(data.len(), 0.0);
 
                 // Never block the device callback: silence if the lock is held.
@@ -207,11 +211,24 @@ pub(super) fn start_output_thread(
 
         // Toggling microphone monitoring rebuilds the stream with the
         // matching buffer size.
+        let mut polls = 0u32;
         while !shutdown.load(Ordering::Relaxed)
             && !device_lost.load(Ordering::SeqCst)
             && MicBus::global().enabled() == low_latency
         {
             thread::sleep(OUTPUT_DEVICE_POLL_INTERVAL);
+            polls = polls.wrapping_add(1);
+            if polls % MIC_DELAY_REPORT_POLLS == 0 {
+                if let Some(report) = MicBus::global().delay_report() {
+                    tracing::info!(
+                        "mic monitoring delay: input {:.1} ms + backlog {:.1} ms + output {:.1} ms = {:.1} ms",
+                        report.input_ms,
+                        report.backlog_ms,
+                        report.output_ms,
+                        report.input_ms + report.backlog_ms + report.output_ms
+                    );
+                }
+            }
         }
 
         if device_lost.load(Ordering::SeqCst) {
@@ -284,14 +301,18 @@ fn open_output_stream(
     };
 
     if low_latency {
-        if let SupportedBufferSize::Range { min, max } = buffer_range {
-            let mut config = default_config;
-            config.buffer_size = BufferSize::Fixed(MIC_OUTPUT_BUFFER_FRAMES.clamp(min, max));
-            match build(config) {
-                Ok(stream) => return Ok(stream),
-                Err(error) => {
-                    tracing::warn!("low-latency output buffer refused, using default: {error}");
-                }
+        // Shared-mode WASAPI reports `Unknown` yet honours a requested size;
+        // its default buffer is several device periods long.
+        let frames = match buffer_range {
+            SupportedBufferSize::Range { min, max } => MIC_OUTPUT_BUFFER_FRAMES.clamp(min, max),
+            SupportedBufferSize::Unknown => MIC_OUTPUT_BUFFER_FRAMES,
+        };
+        let mut config = default_config;
+        config.buffer_size = BufferSize::Fixed(frames);
+        match build(config) {
+            Ok(stream) => return Ok(stream),
+            Err(error) => {
+                tracing::warn!("low-latency output buffer refused, using default: {error}");
             }
         }
     }
