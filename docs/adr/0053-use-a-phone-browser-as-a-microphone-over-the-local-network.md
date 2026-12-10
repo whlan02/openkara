@@ -97,10 +97,10 @@ local network as the computer. This decision does not add a cloud relay.
 - The margin is held at the backlog's low point. When the low point stays
   above it for 250 ms, from clock drift or a burst that never drained, the
   mixer plays the voice 3% fast until the backlog is back at the margin.
-- While monitoring is on, Windows output asks `IAudioClient3` for a shorter
-  shared-mode engine period (about 5 ms). Exclusive mode is not used, so other
-  apps keep their sound. A driver without a shorter period falls back to cpal
-  with a 256-frame buffer.
+- While monitoring is on, Windows output keeps only a period and a quarter
+  queued, adding more if the buffer ever runs dry, and asks `IAudioClient3` for
+  a shorter engine period where the driver has one. Exclusive mode is not used,
+  so other apps keep their sound.
 - These numbers are starting values. Device tests on real phones decide the
   final values.
 

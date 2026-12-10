@@ -171,7 +171,10 @@ where
 enum OutputHandle {
     Cpal(Stream),
     #[cfg(windows)]
-    LowLatency(super::wasapi_low_latency::LowLatencyOutput),
+    LowLatency(
+        #[expect(dead_code, reason = "held so that dropping it stops the render thread")]
+        super::wasapi_low_latency::LowLatencyOutput,
+    ),
 }
 
 impl OutputHandle {
@@ -259,7 +262,7 @@ pub(super) fn start_output_thread(
         {
             thread::sleep(OUTPUT_DEVICE_POLL_INTERVAL);
             polls = polls.wrapping_add(1);
-            if polls % MIC_DELAY_REPORT_POLLS == 0 {
+            if polls.is_multiple_of(MIC_DELAY_REPORT_POLLS) {
                 if let Some(report) = MicBus::global().delay_report() {
                     tracing::info!(
                         "mic monitoring delay: input {:.1} ms + backlog {:.1} ms + output {:.1} ms = {:.1} ms",

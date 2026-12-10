@@ -1,9 +1,9 @@
-//! Windows output for live microphone monitoring. The shared-mode engine runs
-//! on a 10 ms period by default, and the buffer cpal fills on top of that adds
-//! about 30 ms before the singer hears themself. `IAudioClient3` lets a stream
-//! ask the engine for a shorter period when the driver supports one (Windows
-//! 10 and later), without taking the device away from other apps the way
-//! exclusive mode would.
+//! Windows output for live microphone monitoring. The delay before the singer
+//! hears themself is mostly audio already queued in the device buffer, and cpal
+//! keeps about two engine periods there. This backend queues a period and a
+//! quarter, and asks `IAudioClient3` (Windows 10 and later) for a shorter
+//! engine period where the driver supports one. Unlike exclusive mode, other
+//! apps keep their sound.
 
 use super::cpal_stream::{make_renderer, OutputSources};
 use crate::audio::mic::MicBus;
@@ -49,8 +49,8 @@ impl Drop for LowLatencyOutput {
 }
 
 /// Opens the default render endpoint with the shortest supported engine
-/// period. Fails, so the caller falls back to cpal, when the driver offers no
-/// period shorter than the default or the mix format is not 32-bit float.
+/// period and a short queue. Fails, so the caller falls back to cpal, when the
+/// mix format is not 32-bit float or the engine reports no periods.
 pub(super) fn start(
     sources: OutputSources,
     device_lost: Arc<AtomicBool>,
@@ -123,6 +123,9 @@ impl Drop for EventGuard {
     }
 }
 
+// Every block below is the same kind of call, covered by the `SAFETY` note at
+// the one call site in `run`.
+#[allow(clippy::undocumented_unsafe_blocks)]
 unsafe fn render_loop(
     sources: OutputSources,
     stop: &AtomicBool,
@@ -152,7 +155,7 @@ unsafe fn render_loop(
     }
     .map_err(|e| format!("engine periods: {e}"))?;
     let period = choose_period(default_period, fundamental, min_period, max_period)
-        .ok_or_else(|| format!("driver offers no period below the default {default_period}"))?;
+        .ok_or_else(|| "the engine reports no periods".to_owned())?;
 
     unsafe {
         client.InitializeSharedAudioStream(
@@ -170,6 +173,9 @@ unsafe fn render_loop(
     );
     unsafe { client.SetEventHandle(event.0) }.map_err(|e| format!("event handle: {e}"))?;
     let buffer_frames = unsafe { client.GetBufferSize() }.map_err(|e| format!("buffer: {e}"))?;
+    let stream_latency = unsafe { client.GetStreamLatency() }
+        .map(|hundred_ns| Duration::from_nanos(u64::try_from(hundred_ns).unwrap_or(0) * 100))
+        .unwrap_or_default();
     let render_client: IAudioRenderClient =
         unsafe { client.GetService() }.map_err(|e| format!("render client: {e}"))?;
 
@@ -187,6 +193,11 @@ unsafe fn render_loop(
         let _ = tx.send(Ok(()));
     }
 
+    // Frames kept queued: what the engine takes in one pass plus a margin that
+    // grows if the render thread ever wakes to an empty buffer.
+    let mut target = (period + period / 4).min(buffer_frames);
+    let mut primed = false;
+
     let result = (|| {
         while !stop.load(Ordering::SeqCst) {
             if unsafe { WaitForSingleObject(event.0, WAIT_TIMEOUT_MS) } != WAIT_OBJECT_0 {
@@ -194,7 +205,11 @@ unsafe fn render_loop(
             }
             let padding =
                 unsafe { client.GetCurrentPadding() }.map_err(|e| format!("padding: {e}"))?;
-            let frames = buffer_frames.saturating_sub(padding);
+            if primed && padding == 0 && target < buffer_frames {
+                target = (target + period / 4).min(buffer_frames);
+                tracing::info!("low-latency output ran dry; queue is now {target} frames");
+            }
+            let frames = target.saturating_sub(padding);
             if frames == 0 {
                 continue;
             }
@@ -208,9 +223,11 @@ unsafe fn render_loop(
             render(samples);
             unsafe { render_client.ReleaseBuffer(frames, 0) }
                 .map_err(|e| format!("release buffer: {e}"))?;
-            MicBus::global().record_output_delay(Duration::from_secs_f64(
-                f64::from(padding + frames) / f64::from(sample_rate),
-            ));
+            primed = true;
+            MicBus::global().record_output_delay(
+                Duration::from_secs_f64(f64::from(padding + frames) / f64::from(sample_rate))
+                    + stream_latency,
+            );
         }
         Ok(())
     })();
@@ -257,8 +274,8 @@ unsafe fn float_layout(format: *const WAVEFORMATEX) -> Result<(u32, u16), String
     Ok((header.nSamplesPerSec, header.nChannels))
 }
 
-/// The shortest allowed period of at least `MIN_PERIOD_FRAMES`, or `None`
-/// when that is no shorter than the default period.
+/// The shortest allowed period of at least `MIN_PERIOD_FRAMES`, never longer
+/// than the default.
 fn choose_period(default: u32, fundamental: u32, min: u32, max: u32) -> Option<u32> {
     if fundamental == 0 || min == 0 {
         return None;
@@ -266,7 +283,7 @@ fn choose_period(default: u32, fundamental: u32, min: u32, max: u32) -> Option<u
     let wanted = MIN_PERIOD_FRAMES.max(min);
     let period = min + wanted.saturating_sub(min).div_ceil(fundamental) * fundamental;
     let period = period.min(max.max(min));
-    (period < default).then_some(period)
+    Some(period.min(default))
 }
 
 #[cfg(test)]
@@ -281,8 +298,8 @@ mod tests {
     }
 
     #[test]
-    fn declines_when_the_driver_has_no_shorter_period() {
-        assert_eq!(choose_period(480, 480, 480, 480), None);
+    fn keeps_the_default_when_the_driver_has_no_shorter_period() {
+        assert_eq!(choose_period(480, 480, 480, 480), Some(480));
         assert_eq!(choose_period(480, 0, 0, 0), None);
     }
 }
