@@ -57,6 +57,8 @@ pub struct MicBus {
     reset_requested: AtomicBool,
     input_delay_us: AtomicU32,
     output_delay_us: AtomicU32,
+    margin_ms: AtomicU32,
+    dropouts: AtomicU32,
 }
 
 impl MicBus {
@@ -75,6 +77,8 @@ impl MicBus {
             reset_requested: AtomicBool::new(false),
             input_delay_us: AtomicU32::new(0),
             output_delay_us: AtomicU32::new(0),
+            margin_ms: AtomicU32::new(0),
+            dropouts: AtomicU32::new(0),
         }
     }
 
@@ -185,6 +189,14 @@ impl MicBus {
         self.output_delay_us.store(micros(delay), Ordering::Relaxed);
     }
 
+    pub(crate) fn record_margin(&self, margin_ms: u32) {
+        self.margin_ms.store(margin_ms, Ordering::Relaxed);
+    }
+
+    pub(crate) fn record_dropout(&self) {
+        self.dropouts.fetch_add(1, Ordering::Relaxed);
+    }
+
     /// Where the monitoring delay sits right now, for diagnosing lag.
     pub(crate) fn delay_report(&self) -> Option<DelayReport> {
         let rate = self.input_rate();
@@ -195,6 +207,8 @@ impl MicBus {
             input_ms: self.input_delay_us.load(Ordering::Relaxed) as f32 / 1000.0,
             backlog_ms: self.ring.available() as f32 * 1000.0 / rate as f32,
             output_ms: self.output_delay_us.load(Ordering::Relaxed) as f32 / 1000.0,
+            margin_ms: self.margin_ms.load(Ordering::Relaxed),
+            dropouts: self.dropouts.load(Ordering::Relaxed),
         })
     }
 }
@@ -204,6 +218,9 @@ pub(crate) struct DelayReport {
     pub input_ms: f32,
     pub backlog_ms: f32,
     pub output_ms: f32,
+    pub margin_ms: u32,
+    /// Times the voice ran out since launch.
+    pub dropouts: u32,
 }
 
 fn micros(delay: Duration) -> u32 {

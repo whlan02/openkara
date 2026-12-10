@@ -94,6 +94,8 @@ local network as the computer. This decision does not add a cloud relay.
   wired device starts with 3 ms and 40 ms.
 - The margin adapts. Each dropout adds 4 ms, and 8 s without one takes 1 ms
   back, never below the starting value.
+- The margin is what stays queued after an output callback has taken its
+  frames, so a long callback alone cannot cause a dropout.
 - The margin is held at the backlog's low point. When the low point stays
   above it for 250 ms, from clock drift or a burst that never drained, the
   mixer plays the voice 3% fast until the backlog is back at the margin.

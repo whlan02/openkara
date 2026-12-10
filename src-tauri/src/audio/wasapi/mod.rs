@@ -2,6 +2,8 @@
 //! monitored: the realtime worker thread and exclusive-mode device setup.
 
 pub(crate) mod exclusive;
+#[cfg(test)]
+mod loopback;
 
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{mpsc, Arc};

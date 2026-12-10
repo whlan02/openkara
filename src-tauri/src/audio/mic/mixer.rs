@@ -71,8 +71,17 @@ impl MicMixer {
         let latency = bus.latency();
         let frames = output.len() / channels;
         self.adapt_margin(latency, frames);
-        let target = frames_for(input_rate, self.margin_ms);
-        self.bound_latency(ring, target, frames_for(input_rate, latency.max_ms));
+        // This callback takes `needed` input frames at once, so the margin is
+        // what must still be queued after it: aiming at the margin alone would
+        // drain into a dropout whenever the margin is shorter than a callback.
+        let needed =
+            (frames as u64 * u64::from(input_rate)).div_ceil(u64::from(self.output_rate)) as usize;
+        let target = needed + frames_for(input_rate, self.margin_ms);
+        self.bound_latency(
+            ring,
+            target,
+            frames_for(input_rate, latency.max_ms).max(target),
+        );
         self.track_drift(ring.available(), target, frames);
         let mut step = f64::from(input_rate) / f64::from(self.output_rate);
         if self.catching_up {
@@ -86,6 +95,7 @@ impl MicMixer {
                 self.next_sample(ring, step).unwrap_or_else(|| {
                     self.primed = false;
                     self.on_dropout(latency);
+                    bus.record_dropout();
                     0.0
                 })
             } else {
@@ -100,6 +110,7 @@ impl MicMixer {
                 *out = soft_limit(*out + sample);
             }
         }
+        bus.record_margin(self.margin_ms);
     }
 
     /// Starts at the source's floor; grows after a dropout and relaxes after
@@ -261,9 +272,11 @@ mod tests {
         mixer.mix_into(&bus, &mut [0.0; 2], 2);
         assert_eq!(mixer.margin_ms, Latency::NETWORK.target_ms);
         for _ in 0..3 {
-            bus.push_input(OWNER, vec![0.1; 48_000 * 30 / 1000]);
-            // Drain past the backlog: a dropout.
-            mixer.mix_into(&bus, &mut vec![0.0; 48_000 * 40 / 1000 * 2], 2);
+            // Enough to start playing, then nothing more arrives: a dropout.
+            bus.push_input(OWNER, vec![0.1; 48_000 * 40 / 1000]);
+            for _ in 0..5 {
+                mixer.mix_into(&bus, &mut [0.0; 480 * 2], 2);
+            }
         }
         let grown = mixer.margin_ms;
         assert_eq!(grown, Latency::NETWORK.target_ms + 3 * 4);
@@ -273,6 +286,22 @@ mod tests {
             mixer.mix_into(&bus, &mut vec![0.0; block * 2], 2);
         }
         assert_eq!(mixer.margin_ms, grown - 1);
+    }
+
+    #[test]
+    fn a_callback_longer_than_the_margin_does_not_run_dry() {
+        let bus = bus_with_input(48_000);
+        let mut mixer = MicMixer::new(48_000);
+        mixer.mix_into(&bus, &mut [0.0; 2], 2);
+        // 10 ms packets against 10 ms callbacks, with the 3 ms floor.
+        let block = 480;
+        bus.push_input(OWNER, vec![0.1; block * 2]);
+        for _ in 0..500 {
+            mixer.mix_into(&bus, &mut vec![0.0; block * 2], 2);
+            bus.push_input(OWNER, vec![0.1; block]);
+        }
+        assert_eq!(mixer.margin_ms, Latency::WIRED.target_ms);
+        assert!(bus.ring().available() <= block * 2);
     }
 
     #[test]

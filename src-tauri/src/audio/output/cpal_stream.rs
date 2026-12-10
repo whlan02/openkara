@@ -267,11 +267,13 @@ pub(super) fn start_output_thread(
             if polls.is_multiple_of(MIC_DELAY_REPORT_POLLS) {
                 if let Some(report) = MicBus::global().delay_report() {
                     tracing::info!(
-                        "mic monitoring delay: input {:.1} ms + backlog {:.1} ms + output {:.1} ms = {:.1} ms",
+                        "mic monitoring delay: input {:.1} ms + backlog {:.1} ms + output {:.1} ms = {:.1} ms (margin {} ms, {} dropouts)",
                         report.input_ms,
                         report.backlog_ms,
                         report.output_ms,
-                        report.input_ms + report.backlog_ms + report.output_ms
+                        report.input_ms + report.backlog_ms + report.output_ms,
+                        report.margin_ms,
+                        report.dropouts
                     );
                 }
             }
