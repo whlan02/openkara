@@ -1099,5 +1099,68 @@
     "unlisted": "Bu video listede yok.",
     "popoverTitle": "YouTube bağlantısı ekle",
     "popoverHint": "Herkese açık video veya çalma listesi. YouTube’dan oynatılır — OpenKara sesi indirmez."
+  },
+  "phone": {
+    "tabs": "Bölümler",
+    "tab": {
+      "now": "Çalıyor",
+      "browse": "Şarkılar",
+      "queue": "Sıra",
+      "mic": "Mikrofon"
+    },
+    "noToken": "Bu bağlantıda eşleştirme kodu yok. OpenKara'daki QR kodunu yeniden tarayın.",
+    "lost": "OpenKara bağlantısı koptu. Yeniden bağlanıyor…",
+    "failed": "OpenKara bunu yapamadı: {{message}}",
+    "refused": {
+      "token": "Bu QR kodunun süresi doldu. OpenKara'daki yenisini tarayın.",
+      "busy": "Başka bir telefon zaten mikrofon olarak kullanılıyor.",
+      "version": "OpenKara güncellendi. Bu sayfayı yeniden yükleyin.",
+      "format": "OpenKara bu sayfayı kabul etmedi. Yeniden yükleyin.",
+      "off": "Telefon Kumandası bilgisayarda kapalı, bu yüzden yalnızca mikrofon çalışır."
+    },
+    "nothingPlaying": "Çalan bir şey yok",
+    "lyrics": "Şarkı sözleri",
+    "noStems": "Vokal ve altyapıyı ayrı ayarlamak için bu şarkının vokalini ayırın.",
+    "library": "Kitaplık",
+    "searchLibrary": "Kitaplıkta ara",
+    "libraryEmpty": "Kitaplıkta şarkı yok",
+    "signInOnComputer": "Burada göz atmak için bilgisayarda {{name}} hesabına giriş yapın.",
+    "requested": "“{{title}}” eklendi",
+    "requestedMany": "Eklenen şarkılar: {{count}}",
+    "requestSelected": "İste ({{count}})",
+    "selectAll": "Tümünü seç",
+    "selectNone": "Seçimi kaldır",
+    "longPressHint": "Seçmek için basılı tutun",
+    "queued": "Sırada",
+    "downloading": "İndiriliyor",
+    "dismiss": "“{{title}}” kaldır",
+    "songActions": "“{{title}}” işlemleri",
+    "playNow": "Şimdi çal",
+    "playNext": "Sonra çal",
+    "separate": "Vokali ayır",
+    "remove": "Sıradan kaldır",
+    "karaokeReady": "Karaoke",
+    "mic": {
+      "sing": "Bu telefonla şarkı söyle",
+      "stop": "Söylemeyi bırak",
+      "ready": "Bu telefonu mikrofon yapın.",
+      "level": "Giriş seviyesi",
+      "thisPhone": "Bu telefon",
+      "keepOpen": "Şarkı söylerken bu sayfayı açık ve ekranı açık tutun.",
+      "message": {
+        "connecting": "Bağlanıyor…",
+        "live": "Canlı. Söylemeye başla!",
+        "stopped": "Durduruldu.",
+        "noToken": "Bu bağlantıda eşleştirme kodu yok. OpenKara'daki QR kodunu yeniden tarayın.",
+        "noMic": "Bu tarayıcı burada mikrofonu kullanamıyor.",
+        "denied": "Mikrofon erişimi reddedildi. Tarayıcı ayarlarından izin verin.",
+        "token": "Bu QR kodunun süresi doldu. OpenKara'daki yenisini tarayın.",
+        "busy": "Başka bir telefon zaten mikrofon olarak kullanılıyor.",
+        "version": "OpenKara güncellendi. Bu sayfayı yeniden yükleyin.",
+        "format": "OpenKara bu sayfayı kabul etmedi. Yeniden yükleyin.",
+        "off": "Telefon mikrofonu bilgisayarda kapalı.",
+        "lost": "OpenKara bağlantısı koptu."
+      }
+    }
   }
 }

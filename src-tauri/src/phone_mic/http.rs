@@ -3,25 +3,57 @@ use tokio::io::{AsyncRead, AsyncReadExt, AsyncWrite, AsyncWriteExt};
 const MAX_HEAD_BYTES: usize = 8 * 1024;
 const MAX_HEADERS: usize = 32;
 
-const INDEX_HTML: &str = include_str!("page/index.html");
-const APP_JS: &str = include_str!("page/app.js");
-const WORKLET_JS: &str = include_str!("page/worklet.js");
+pub const WORKLET_JS: &str = include_str!("page/worklet.js");
+/// The phone page is the `phone.html` entry of the app's own frontend build.
+pub const PAGE_PATH: &str = "phone.html";
+const MAX_ASSET_NAME: usize = 128;
 
-const SECURITY_HEADERS: &str = "Cache-Control: no-store\r\n\
-X-Content-Type-Options: nosniff\r\n\
+const SECURITY_HEADERS: &str = "X-Content-Type-Options: nosniff\r\n\
 Referrer-Policy: no-referrer\r\n\
-Content-Security-Policy: default-src 'self'; connect-src 'self' wss:; style-src 'self' 'unsafe-inline'; frame-ancestors 'none'\r\n";
+Content-Security-Policy: default-src 'self'; img-src 'self' data: blob:; connect-src 'self' wss:; style-src 'self' 'unsafe-inline'; font-src 'self' data:; object-src 'none'; frame-ancestors 'none'\r\n";
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Caching {
+    Never,
+    /// Build output with a content hash in its name.
+    Forever,
+    Day,
+}
+
+impl Caching {
+    fn header(self) -> &'static str {
+        match self {
+            Self::Never => "no-store",
+            Self::Forever => "public, max-age=31536000, immutable",
+            Self::Day => "max-age=86400",
+        }
+    }
+}
 
 #[derive(Debug, PartialEq, Eq)]
 pub enum Route {
-    Asset {
-        content_type: &'static str,
-        body: &'static str,
+    Worklet,
+    /// A file of the frontend build: the page or one of `assets/`.
+    Page {
+        path: String,
+    },
+    /// Cover art by the key a streaming listing carries.
+    Art {
+        key: String,
     },
     WebSocket {
         key: String,
     },
     NotFound,
+}
+
+fn asset_name(name: &str) -> bool {
+    !name.is_empty()
+        && name.len() <= MAX_ASSET_NAME
+        && !name.starts_with('.')
+        && name
+            .bytes()
+            .all(|b| b.is_ascii_alphanumeric() || matches!(b, b'.' | b'-' | b'_'))
 }
 
 /// Reads one request head. Only `GET` is served; there is no request body.
@@ -64,19 +96,31 @@ fn parse_route(head: &[u8]) -> Result<Route, String> {
             .find(|h| h.name.eq_ignore_ascii_case(name))
             .and_then(|h| std::str::from_utf8(h.value).ok())
     };
+    if let Some(name) = path.strip_prefix("/assets/") {
+        return Ok(if asset_name(name) {
+            Route::Page {
+                path: format!("assets/{name}"),
+            }
+        } else {
+            Route::NotFound
+        });
+    }
+    if let Some(key) = path.strip_prefix("/art/") {
+        return Ok(
+            if key.len() == 64 && key.bytes().all(|b| b.is_ascii_hexdigit()) {
+                Route::Art {
+                    key: key.to_owned(),
+                }
+            } else {
+                Route::NotFound
+            },
+        );
+    }
     Ok(match path {
-        "/" | "/index.html" => Route::Asset {
-            content_type: "text/html; charset=utf-8",
-            body: INDEX_HTML,
+        "/" | "/index.html" => Route::Page {
+            path: PAGE_PATH.to_owned(),
         },
-        "/app.js" => Route::Asset {
-            content_type: "text/javascript; charset=utf-8",
-            body: APP_JS,
-        },
-        "/worklet.js" => Route::Asset {
-            content_type: "text/javascript; charset=utf-8",
-            body: WORKLET_JS,
-        },
+        "/worklet.js" => Route::Worklet,
         "/ws" => {
             let upgrade = header("upgrade").is_some_and(|v| v.eq_ignore_ascii_case("websocket"));
             match header("sec-websocket-key") {
@@ -90,17 +134,19 @@ fn parse_route(head: &[u8]) -> Result<Route, String> {
     })
 }
 
-pub async fn write_asset<S: AsyncWrite + Unpin>(
+pub async fn write_body<S: AsyncWrite + Unpin>(
     stream: &mut S,
     content_type: &str,
-    body: &str,
+    body: &[u8],
+    caching: Caching,
 ) -> std::io::Result<()> {
     let head = format!(
-        "HTTP/1.1 200 OK\r\nContent-Type: {content_type}\r\nContent-Length: {}\r\n{SECURITY_HEADERS}Connection: close\r\n\r\n",
-        body.len()
+        "HTTP/1.1 200 OK\r\nContent-Type: {content_type}\r\nContent-Length: {}\r\nCache-Control: {}\r\n{SECURITY_HEADERS}Connection: close\r\n\r\n",
+        body.len(),
+        caching.header()
     );
     stream.write_all(head.as_bytes()).await?;
-    stream.write_all(body.as_bytes()).await?;
+    stream.write_all(body).await?;
     stream.flush().await
 }
 
@@ -128,13 +174,28 @@ mod tests {
     use super::{parse_route, Route};
 
     #[test]
-    fn serves_the_page_and_its_scripts() {
-        for path in ["/", "/index.html?x=1", "/app.js", "/worklet.js"] {
-            let head = format!("GET {path} HTTP/1.1\r\nHost: a\r\n\r\n");
-            assert!(matches!(
-                parse_route(head.as_bytes()).unwrap(),
-                Route::Asset { .. }
-            ));
+    fn serves_the_page_its_build_files_and_art() {
+        let route = |path: &str| {
+            parse_route(format!("GET {path} HTTP/1.1\r\nHost: a\r\n\r\n").as_bytes()).unwrap()
+        };
+        let page = |path: &str| Route::Page {
+            path: path.to_owned(),
+        };
+        assert_eq!(route("/"), page("phone.html"));
+        assert_eq!(route("/index.html?x=1"), page("phone.html"));
+        assert_eq!(route("/assets/phone-Ab_1.js"), page("assets/phone-Ab_1.js"));
+        assert_eq!(route("/worklet.js"), Route::Worklet);
+        let key = "a".repeat(64);
+        assert_eq!(route(&format!("/art/{key}")), Route::Art { key });
+        for bad in [
+            "/assets/",
+            "/assets/../x.js",
+            "/assets/a/b.js",
+            "/assets/.hidden",
+            "/art/abc",
+            "/app.js",
+        ] {
+            assert_eq!(route(bad), Route::NotFound, "{bad}");
         }
     }
 

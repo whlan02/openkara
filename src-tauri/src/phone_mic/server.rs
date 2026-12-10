@@ -1,7 +1,7 @@
 use super::cert::{self, ServerCert};
-use super::http::{self, Route};
+use super::http::{self, Caching, Route};
 use super::net::{is_allowed_peer, lan_addresses};
-use super::{pairing, session};
+use super::{page, pairing, session};
 use std::net::{Ipv4Addr, TcpListener as StdTcpListener};
 use std::path::Path;
 use std::sync::{Arc, Mutex};
@@ -162,9 +162,30 @@ async fn serve(
         .await
         .map_err(|_| "request timed out".to_owned())??;
     let written = match route {
-        Route::Asset { content_type, body } => {
-            http::write_asset(&mut tls, content_type, body).await
+        Route::Worklet => {
+            http::write_body(
+                &mut tls,
+                "text/javascript; charset=utf-8",
+                http::WORKLET_JS.as_bytes(),
+                Caching::Never,
+            )
+            .await
         }
+        Route::Page { path } => match page::build_file(&path) {
+            Some((mime, bytes)) => {
+                let caching = if path == http::PAGE_PATH {
+                    Caching::Never
+                } else {
+                    Caching::Forever
+                };
+                http::write_body(&mut tls, &mime, &bytes, caching).await
+            }
+            None => http::write_not_found(&mut tls).await,
+        },
+        Route::Art { key } => match page::cover_art(&key).await {
+            Some((mime, bytes)) => http::write_body(&mut tls, mime, &bytes, Caching::Day).await,
+            None => http::write_not_found(&mut tls).await,
+        },
         Route::NotFound => http::write_not_found(&mut tls).await,
         Route::WebSocket { key } => {
             http::write_upgrade(&mut tls, &key)
@@ -232,14 +253,14 @@ mod tests {
         let connector = connector(&cert_path);
 
         let mut page = open(&connector, link.port).await;
-        page.write_all(b"GET / HTTP/1.1\r\nHost: x\r\n\r\n")
+        page.write_all(b"GET /worklet.js HTTP/1.1\r\nHost: x\r\n\r\n")
             .await
             .expect("request");
         page.flush().await.expect("flush");
         let mut body = String::new();
         page.read_to_string(&mut body).await.expect("response");
         assert!(body.starts_with("HTTP/1.1 200"), "{body}");
-        assert!(body.contains("/app.js"));
+        assert!(body.contains("registerProcessor"));
 
         remote::set_enabled(true);
         let stream = open(&connector, link.port).await;

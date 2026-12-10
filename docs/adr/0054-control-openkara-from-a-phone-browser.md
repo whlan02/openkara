@@ -22,9 +22,13 @@ drift from the desktop behavior.
   Phone Microphone is on or while Phone Remote is on.
 - Phone Remote is off at every app launch. The user turns it on in Settings.
   The settings card shows the same QR code as Phone Microphone.
-- The phone page is one static page embedded in the binary. It has four tabs:
-  Now Playing, Search, Queue and Microphone. Without Phone Remote, only the
-  Microphone tab works.
+- The phone page is the `phone.html` entry of the app's own frontend build.
+  It reuses the app's styles, icons, translations and catalog components, so
+  it looks like the desktop app. The server reads it and its `assets/` files
+  through the Tauri asset resolver. It has four tabs: Now Playing, Songs,
+  Queue and Microphone. Without Phone Remote, only the Microphone tab works.
+- The server also serves streaming cover art at `/art/<key>`, from the same
+  cache as the `source-art` protocol.
 - Many phones can be remotes at the same time. Only one phone can be the
   microphone (ADR 0053).
 
@@ -52,7 +56,11 @@ drift from the desktop behavior.
 
 ### Song requests
 
-- Search covers the library and every enabled online source that can search.
+- The phone browses one source at a time, as the desktop does: the library,
+  or an online source with its liked songs, playlists and search results.
+  Lists load more pages as the phone scrolls.
+- The phone can pick several songs at once (long press or Select) and
+  request them together.
 - A library song joins the queue at once.
 - An online song is imported (downloaded) into the library through the normal
   import flow. When the import finishes, the song joins the queue. If

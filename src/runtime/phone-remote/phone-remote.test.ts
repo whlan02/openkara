@@ -55,6 +55,41 @@ describe("phone remote actions", () => {
     await actions["request.add"]({ librarySongId: "song-1" });
     expect(useQueueStore.getState().queue).toEqual(["song-1"]);
   });
+
+  it("queues several songs and bounds the batch", async () => {
+    const actions = createRemoteActions(createMockBackend());
+    await actions["request.addMany"]({
+      items: [{ librarySongId: "a" }, { librarySongId: "b" }],
+    });
+    expect(useQueueStore.getState().queue).toEqual(["a", "b"]);
+    for (const items of [[], "a", Array(201).fill({ librarySongId: "x" })]) {
+      const error = await actions["request.addMany"]({ items }).catch(
+        (caught: unknown) => caught,
+      );
+      expect(isArgumentError(error)).toBe(true);
+    }
+  });
+
+  it("refuses to browse a source that is not ready", async () => {
+    useCatalogStore.setState({ sources: [] });
+    const actions = createRemoteActions(createMockBackend());
+    const error = await actions["catalog.liked"]({ sourceId: "nope" }).catch(
+      (caught: unknown) => caught,
+    );
+    expect(isArgumentError(error)).toBe(true);
+    await expect(actions["catalog.sources"]({})).resolves.toEqual([]);
+  });
+
+  it("lists library songs for the phone", async () => {
+    useLibraryStore.setState({
+      songs: [{ hash: "h1", title: "One", artist: "A" }],
+      separationStatuses: { h1: { state: "completed" } },
+    } as never);
+    const actions = createRemoteActions(createMockBackend());
+    await expect(actions["library.search"]({})).resolves.toEqual([
+      { id: "h1", title: "One", artist: "A", separated: true },
+    ]);
+  });
 });
 
 describe("phone song requests", () => {

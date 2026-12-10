@@ -1099,5 +1099,68 @@
     "restart": "Restart",
     "failed": "Update failed — download the latest release manually",
     "catalogUpgradeRequired": "This catalog requires a newer OpenKara version. Update OpenKara to continue."
+  },
+  "phone": {
+    "tabs": "Sections",
+    "tab": {
+      "now": "Playing",
+      "browse": "Songs",
+      "queue": "Queue",
+      "mic": "Mic"
+    },
+    "noToken": "This link has no pairing code. Scan the QR code in OpenKara again.",
+    "lost": "Lost the connection to OpenKara. Reconnecting…",
+    "failed": "OpenKara couldn't do that: {{message}}",
+    "refused": {
+      "token": "This QR code has expired. Scan the new one in OpenKara.",
+      "busy": "Another phone is already the microphone.",
+      "version": "OpenKara was updated. Reload this page.",
+      "format": "OpenKara didn't accept this page. Reload it.",
+      "off": "Phone Remote is off on the computer, so only the microphone works."
+    },
+    "nothingPlaying": "Nothing is playing",
+    "lyrics": "Lyrics",
+    "noStems": "Separate this song's vocals to adjust vocals and backing track.",
+    "library": "Library",
+    "searchLibrary": "Search your library",
+    "libraryEmpty": "No songs in the library",
+    "signInOnComputer": "Sign in to {{name}} on the computer to browse it here.",
+    "requested": "Added “{{title}}”",
+    "requestedMany": "Songs added: {{count}}",
+    "requestSelected": "Request ({{count}})",
+    "selectAll": "Select all",
+    "selectNone": "Select none",
+    "longPressHint": "Long-press to select",
+    "queued": "In the queue",
+    "downloading": "Downloading",
+    "dismiss": "Remove “{{title}}”",
+    "songActions": "Actions for “{{title}}”",
+    "playNow": "Play now",
+    "playNext": "Play next",
+    "separate": "Separate vocals",
+    "remove": "Remove from queue",
+    "karaokeReady": "Karaoke",
+    "mic": {
+      "sing": "Sing with this phone",
+      "stop": "Stop singing",
+      "ready": "Turn this phone into the microphone.",
+      "level": "Input level",
+      "thisPhone": "This phone",
+      "keepOpen": "Keep this page open and the screen on while you sing.",
+      "message": {
+        "connecting": "Connecting…",
+        "live": "Live. Start singing!",
+        "stopped": "Stopped.",
+        "noToken": "This link has no pairing code. Scan the QR code in OpenKara again.",
+        "noMic": "This browser can't use the microphone here.",
+        "denied": "Microphone access was denied. Allow it in the browser settings.",
+        "token": "This QR code has expired. Scan the new one in OpenKara.",
+        "busy": "Another phone is already the microphone.",
+        "version": "OpenKara was updated. Reload this page.",
+        "format": "OpenKara didn't accept this page. Reload it.",
+        "off": "The phone microphone is off on the computer.",
+        "lost": "Lost the connection to OpenKara."
+      }
+    }
   }
 }

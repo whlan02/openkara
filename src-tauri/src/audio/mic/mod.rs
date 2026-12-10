@@ -15,7 +15,8 @@ pub use mixer::MicMixer;
 use ring::MicRing;
 
 const RING_CAPACITY: usize = 1 << 16;
-pub const MAX_GAIN: f32 = 2.0;
+/// +12 dB: phone microphones deliver speech far below full scale.
+pub const MAX_GAIN: f32 = 4.0;
 
 /// Jitter buffer bounds for one input source, in milliseconds.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]

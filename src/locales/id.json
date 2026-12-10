@@ -1098,5 +1098,68 @@
     "unlisted": "Video ini tidak terdaftar.",
     "popoverTitle": "Tambahkan tautan YouTube",
     "popoverHint": "Video atau playlist publik. Diputar dari YouTube — OpenKara tidak mengunduh audionya."
+  },
+  "phone": {
+    "tabs": "Bagian",
+    "tab": {
+      "now": "Diputar",
+      "browse": "Lagu",
+      "queue": "Antrean",
+      "mic": "Mik"
+    },
+    "noToken": "Tautan ini tidak punya kode pemasangan. Pindai lagi kode QR di OpenKara.",
+    "lost": "Koneksi ke OpenKara terputus. Menyambungkan ulang…",
+    "failed": "OpenKara tidak dapat melakukannya: {{message}}",
+    "refused": {
+      "token": "Kode QR ini sudah kedaluwarsa. Pindai yang baru di OpenKara.",
+      "busy": "Ponsel lain sudah menjadi mikrofon.",
+      "version": "OpenKara telah diperbarui. Muat ulang halaman ini.",
+      "format": "OpenKara tidak menerima halaman ini. Muat ulang.",
+      "off": "Remote Ponsel nonaktif di komputer, jadi hanya mikrofon yang berfungsi."
+    },
+    "nothingPlaying": "Tidak ada yang diputar",
+    "lyrics": "Lirik",
+    "noStems": "Pisahkan vokal lagu ini untuk mengatur vokal dan iringan secara terpisah.",
+    "library": "Pustaka",
+    "searchLibrary": "Cari di pustaka",
+    "libraryEmpty": "Belum ada lagu di pustaka",
+    "signInOnComputer": "Masuk ke {{name}} di komputer untuk menjelajahinya di sini.",
+    "requested": "“{{title}}” ditambahkan",
+    "requestedMany": "Lagu ditambahkan: {{count}}",
+    "requestSelected": "Pesan ({{count}})",
+    "selectAll": "Pilih semua",
+    "selectNone": "Batal pilih semua",
+    "longPressHint": "Tekan lama untuk memilih",
+    "queued": "Sudah di antrean",
+    "downloading": "Mengunduh",
+    "dismiss": "Hapus “{{title}}”",
+    "songActions": "Tindakan untuk “{{title}}”",
+    "playNow": "Putar sekarang",
+    "playNext": "Putar berikutnya",
+    "separate": "Pisahkan vokal",
+    "remove": "Hapus dari antrean",
+    "karaokeReady": "Karaoke",
+    "mic": {
+      "sing": "Bernyanyi dengan ponsel ini",
+      "stop": "Berhenti bernyanyi",
+      "ready": "Jadikan ponsel ini mikrofon.",
+      "level": "Level input",
+      "thisPhone": "Ponsel ini",
+      "keepOpen": "Biarkan halaman ini terbuka dan layar menyala saat bernyanyi.",
+      "message": {
+        "connecting": "Menyambungkan…",
+        "live": "Tersambung. Mulai bernyanyi!",
+        "stopped": "Dihentikan.",
+        "noToken": "Tautan ini tidak punya kode pemasangan. Pindai lagi kode QR di OpenKara.",
+        "noMic": "Browser ini tidak bisa memakai mikrofon di sini.",
+        "denied": "Akses mikrofon ditolak. Izinkan di pengaturan browser.",
+        "token": "Kode QR ini sudah kedaluwarsa. Pindai yang baru di OpenKara.",
+        "busy": "Ponsel lain sudah menjadi mikrofon.",
+        "version": "OpenKara telah diperbarui. Muat ulang halaman ini.",
+        "format": "OpenKara tidak menerima halaman ini. Muat ulang.",
+        "off": "Mikrofon ponsel nonaktif di komputer.",
+        "lost": "Koneksi ke OpenKara terputus."
+      }
+    }
   }
 }

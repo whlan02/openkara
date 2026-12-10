@@ -1,119 +1,21 @@
 import type { Backend } from "@/lib/backend";
-import {
-  sourceAllows,
-  sourceReady,
-  useCatalogStore,
-} from "@/stores/catalog-store";
+import { sourceAllows, useCatalogStore } from "@/stores/catalog-store";
 import { usePlayerStore } from "@/stores/player-store";
 import { useQueueStore } from "@/stores/queue-store";
-import type { MicSource, StreamingTrack } from "@/types/ipc";
+import type { MicSource } from "@/types/ipc";
 import { usePhoneRemoteStore } from "./phone-remote-store";
 import {
   dismissRequest,
   queueLibrarySong,
   requestOnlineSong,
 } from "./song-requests";
-import { songInfo } from "./remote-state";
+import { createCatalogActions } from "./catalog-actions";
+import { type Args, num, RemoteArgumentError, str } from "./remote-args";
 
 const KEY_LIMIT = 6;
-const LIBRARY_RESULTS = 30;
-const MAX_QUERY = 100;
+const MAX_BATCH = 200;
 
-type Args = Record<string, unknown>;
 export type RemoteAction = (args: Args) => Promise<unknown>;
-
-class RemoteArgumentError extends Error {}
-
-function num(args: Args, name: string, min: number, max: number): number {
-  const value = args[name];
-  if (typeof value !== "number" || !Number.isFinite(value)) {
-    throw new RemoteArgumentError(`${name} must be a number`);
-  }
-  return Math.min(max, Math.max(min, value));
-}
-
-function str(args: Args, name: string, maxLength = 256): string {
-  const value = args[name];
-  if (
-    typeof value !== "string" ||
-    value.length === 0 ||
-    value.length > maxLength
-  ) {
-    throw new RemoteArgumentError(`${name} must be a short string`);
-  }
-  return value;
-}
-
-function onlineResult(track: StreamingTrack, canImport: boolean) {
-  return {
-    sourceId: track.source_id,
-    remoteId: track.remote_track_id,
-    title: track.title,
-    artist: track.artist,
-    durationMs: track.duration_ms,
-    librarySongId: track.library_song_id,
-    available: !!track.library_song_id || (canImport && !track.refusal),
-  };
-}
-
-async function searchOnline(backend: Backend, query: string) {
-  const catalog = useCatalogStore.getState();
-  const sources = catalog.sources.filter(
-    (source) =>
-      sourceReady(source) && source.manifest?.capabilities.includes("search"),
-  );
-  return Promise.all(
-    sources.map(async (source) => {
-      const id = source.source_id;
-      if (catalog.sourceStates[id]?.sessionStatus !== "ready") {
-        await useCatalogStore.getState().loadSession(id);
-      }
-      const session = useCatalogStore.getState().sourceStates[id]?.session;
-      if (!sourceAllows(source, "search", session)) {
-        return { sourceId: id, name: source.name, signedOut: true, tracks: [] };
-      }
-      const canImport = sourceAllows(source, "import", session);
-      try {
-        const page = await backend.catalog.searchStreamingSource(
-          id,
-          query,
-          null,
-        );
-        return {
-          sourceId: id,
-          name: source.name,
-          signedOut: false,
-          tracks: page.tracks.map((track) => onlineResult(track, canImport)),
-        };
-      } catch {
-        return {
-          sourceId: id,
-          name: source.name,
-          signedOut: false,
-          tracks: [],
-        };
-      }
-    }),
-  );
-}
-
-async function search(backend: Backend, args: Args) {
-  const query = str(args, "query", MAX_QUERY).trim();
-  const [songs, online] = await Promise.all([
-    backend.library.searchLibrary(query),
-    searchOnline(backend, query),
-  ]);
-  return {
-    query,
-    library: songs.slice(0, LIBRARY_RESULTS).map((song) => ({
-      id: song.hash,
-      ...songInfo(song.hash),
-      title: song.title ?? songInfo(song.hash).title,
-      artist: song.artist ?? "",
-    })),
-    online,
-  };
-}
 
 function requestSong(backend: Backend, args: Args) {
   const librarySongId = args.librarySongId;
@@ -135,6 +37,16 @@ function requestSong(backend: Backend, args: Args) {
     title: str(args, "title"),
     artist: typeof args.artist === "string" ? args.artist.slice(0, 256) : "",
   });
+}
+
+function requestSongs(backend: Backend, args: Args) {
+  const items = args.items;
+  if (!Array.isArray(items) || items.length === 0 || items.length > MAX_BATCH) {
+    throw new RemoteArgumentError(`items must hold 1 to ${MAX_BATCH} songs`);
+  }
+  for (const item of items) {
+    requestSong(backend, (item ?? {}) as Args);
+  }
 }
 
 function moveInQueue(args: Args) {
@@ -201,8 +113,9 @@ export function createRemoteActions(
     "song.separate": async (args) => {
       await backend.separation.separate(str(args, "id"));
     },
-    search: (args) => search(backend, args),
+    ...createCatalogActions(backend),
     "request.add": async (args) => requestSong(backend, args),
+    "request.addMany": async (args) => requestSongs(backend, args),
     "request.dismiss": async (args) => dismissRequest(str(args, "key")),
     "settings.separateAfterDownload": async (args) =>
       usePhoneRemoteStore

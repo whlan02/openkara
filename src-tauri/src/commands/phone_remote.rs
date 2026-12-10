@@ -30,7 +30,6 @@ pub async fn set_phone_remote_enabled(
     app_handle: AppHandle,
     enabled: bool,
 ) -> CommandResult<PhoneRemoteState> {
-    remote::set_app_handle(&app_handle);
     if enabled {
         let dir = app_handle
             .path()

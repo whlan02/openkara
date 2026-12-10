@@ -1101,5 +1101,68 @@
     "unlisted": "Cette vidéo n’est pas répertoriée.",
     "popoverTitle": "Ajouter un lien YouTube",
     "popoverHint": "Vidéo ou playlist publique. Lecture depuis YouTube — OpenKara ne télécharge pas l’audio."
+  },
+  "phone": {
+    "tabs": "Sections",
+    "tab": {
+      "now": "En cours",
+      "browse": "Chansons",
+      "queue": "File d’attente",
+      "mic": "Micro"
+    },
+    "noToken": "Ce lien n’a pas de code d’appairage. Scannez à nouveau le QR code dans OpenKara.",
+    "lost": "Connexion à OpenKara perdue. Reconnexion…",
+    "failed": "OpenKara n’a pas pu le faire : {{message}}",
+    "refused": {
+      "token": "Ce QR code a expiré. Scannez le nouveau dans OpenKara.",
+      "busy": "Un autre téléphone sert déjà de micro.",
+      "version": "OpenKara a été mis à jour. Rechargez cette page.",
+      "format": "OpenKara n’a pas accepté cette page. Rechargez-la.",
+      "off": "La télécommande téléphone est désactivée sur l’ordinateur ; seul le micro fonctionne."
+    },
+    "nothingPlaying": "Rien en lecture",
+    "lyrics": "Paroles",
+    "noStems": "Séparez la voix de cette chanson pour régler la voix et l’accompagnement séparément.",
+    "library": "Bibliothèque",
+    "searchLibrary": "Rechercher dans la bibliothèque",
+    "libraryEmpty": "Aucune chanson dans la bibliothèque",
+    "signInOnComputer": "Connectez-vous à {{name}} sur l’ordinateur pour le parcourir ici.",
+    "requested": "« {{title}} » ajoutée",
+    "requestedMany": "Chansons ajoutées : {{count}}",
+    "requestSelected": "Demander ({{count}})",
+    "selectAll": "Tout sélectionner",
+    "selectNone": "Tout désélectionner",
+    "longPressHint": "Appui long pour sélectionner",
+    "queued": "Dans la file",
+    "downloading": "Téléchargement",
+    "dismiss": "Retirer « {{title}} »",
+    "songActions": "Actions pour « {{title}} »",
+    "playNow": "Lire maintenant",
+    "playNext": "Lire ensuite",
+    "separate": "Séparer la voix",
+    "remove": "Retirer de la file",
+    "karaokeReady": "Karaoké",
+    "mic": {
+      "sing": "Chanter avec ce téléphone",
+      "stop": "Arrêter de chanter",
+      "ready": "Faites de ce téléphone le micro.",
+      "level": "Niveau d’entrée",
+      "thisPhone": "Ce téléphone",
+      "keepOpen": "Gardez cette page ouverte et l’écran allumé pendant que vous chantez.",
+      "message": {
+        "connecting": "Connexion…",
+        "live": "En direct. Chantez !",
+        "stopped": "Arrêté.",
+        "noToken": "Ce lien n’a pas de code d’appairage. Scannez à nouveau le QR code dans OpenKara.",
+        "noMic": "Ce navigateur ne peut pas utiliser le micro ici.",
+        "denied": "L’accès au micro a été refusé. Autorisez-le dans les réglages du navigateur.",
+        "token": "Ce QR code a expiré. Scannez le nouveau dans OpenKara.",
+        "busy": "Un autre téléphone sert déjà de micro.",
+        "version": "OpenKara a été mis à jour. Rechargez cette page.",
+        "format": "OpenKara n’a pas accepté cette page. Rechargez-la.",
+        "off": "Le micro téléphone est désactivé sur l’ordinateur.",
+        "lost": "Connexion à OpenKara perdue."
+      }
+    }
   }
 }

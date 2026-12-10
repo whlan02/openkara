@@ -7,8 +7,8 @@ use serde::{Deserialize, Serialize};
 use serde_json::Value;
 use std::collections::HashMap;
 use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
-use std::sync::{Arc, LazyLock, Mutex, OnceLock};
-use tauri::{AppHandle, Emitter};
+use std::sync::{Arc, LazyLock, Mutex};
+use tauri::Emitter;
 use tokio::io::{AsyncRead, AsyncWrite};
 use tokio::sync::{mpsc, watch};
 use tokio_tungstenite::tungstenite::Message;
@@ -19,7 +19,6 @@ const MAX_ACTION_LEN: usize = 48;
 
 static ENABLED: AtomicBool = AtomicBool::new(false);
 static NEXT_CLIENT: AtomicU64 = AtomicU64::new(1);
-static APP: OnceLock<AppHandle> = OnceLock::new();
 static STATE: LazyLock<watch::Sender<Arc<str>>> =
     LazyLock::new(|| watch::Sender::new(Arc::from("null")));
 static CLIENTS: LazyLock<Mutex<HashMap<u64, mpsc::Sender<String>>>> =
@@ -41,10 +40,6 @@ pub struct RemoteCommandEvent {
     pub id: u64,
     pub action: String,
     pub args: Value,
-}
-
-pub fn set_app_handle(app: &AppHandle) {
-    let _ = APP.set(app.clone());
 }
 
 pub fn set_enabled(enabled: bool) {
@@ -150,7 +145,7 @@ where
 }
 
 fn forward(client: u64, text: &str) {
-    let (Some(command), Some(app)) = (parse_command(text), APP.get()) else {
+    let (Some(command), Some(app)) = (parse_command(text), super::page::app()) else {
         return;
     };
     let event = RemoteCommandEvent {

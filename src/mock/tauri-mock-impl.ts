@@ -193,7 +193,7 @@ export function createTauriMock(data: any): TauriMockResult {
     device_id: null as string | null,
     gain: 1,
     reverb: 0.3,
-    max_gain: 2,
+    max_gain: 4,
     active_device_name: null as string | null,
     error: null as string | null,
     devices: [{ id: "mock:mic", name: "Mock Microphone", is_default: true }],

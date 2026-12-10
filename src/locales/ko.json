@@ -1098,5 +1098,68 @@
     "unlisted": "이 동영상은 일부 공개입니다.",
     "popoverTitle": "YouTube 링크 추가",
     "popoverHint": "공개 동영상 또는 재생목록입니다. YouTube에서 재생되며 OpenKara는 오디오를 다운로드하지 않습니다."
+  },
+  "phone": {
+    "tabs": "섹션",
+    "tab": {
+      "now": "재생 중",
+      "browse": "곡 찾기",
+      "queue": "예약",
+      "mic": "마이크"
+    },
+    "noToken": "이 링크에는 페어링 코드가 없습니다. OpenKara의 QR 코드를 다시 스캔하세요.",
+    "lost": "OpenKara와 연결이 끊겼습니다. 다시 연결하는 중…",
+    "failed": "OpenKara가 이 작업을 하지 못했습니다: {{message}}",
+    "refused": {
+      "token": "이 QR 코드는 만료되었습니다. OpenKara의 새 QR 코드를 스캔하세요.",
+      "busy": "다른 휴대폰이 이미 마이크로 쓰이고 있습니다.",
+      "version": "OpenKara가 업데이트되었습니다. 이 페이지를 새로고침하세요.",
+      "format": "OpenKara가 이 페이지를 받아들이지 않았습니다. 새로고침하세요.",
+      "off": "컴퓨터에서 휴대폰 리모컨이 꺼져 있어 마이크만 쓸 수 있습니다."
+    },
+    "nothingPlaying": "재생 중인 곡이 없습니다",
+    "lyrics": "가사",
+    "noStems": "보컬을 분리하면 보컬과 반주를 따로 조절할 수 있습니다.",
+    "library": "라이브러리",
+    "searchLibrary": "라이브러리 검색",
+    "libraryEmpty": "라이브러리에 곡이 없습니다",
+    "signInOnComputer": "여기서 둘러보려면 컴퓨터에서 {{name}}에 로그인하세요.",
+    "requested": "“{{title}}” 예약됨",
+    "requestedMany": "예약한 곡: {{count}}",
+    "requestSelected": "예약 ({{count}})",
+    "selectAll": "모두 선택",
+    "selectNone": "선택 해제",
+    "longPressHint": "길게 눌러 여러 곡 선택",
+    "queued": "예약됨",
+    "downloading": "다운로드 중",
+    "dismiss": "“{{title}}” 삭제",
+    "songActions": "“{{title}}” 작업",
+    "playNow": "지금 재생",
+    "playNext": "다음에 재생",
+    "separate": "보컬 분리",
+    "remove": "예약에서 삭제",
+    "karaokeReady": "노래방",
+    "mic": {
+      "sing": "이 휴대폰으로 노래하기",
+      "stop": "노래 멈추기",
+      "ready": "이 휴대폰을 마이크로 씁니다.",
+      "level": "입력 레벨",
+      "thisPhone": "이 휴대폰",
+      "keepOpen": "노래하는 동안 이 페이지를 열어 두고 화면을 켜 두세요.",
+      "message": {
+        "connecting": "연결 중…",
+        "live": "연결되었습니다. 노래하세요!",
+        "stopped": "멈췄습니다.",
+        "noToken": "이 링크에는 페어링 코드가 없습니다. OpenKara의 QR 코드를 다시 스캔하세요.",
+        "noMic": "이 브라우저에서는 여기서 마이크를 쓸 수 없습니다.",
+        "denied": "마이크 권한이 거부되었습니다. 브라우저 설정에서 허용하세요.",
+        "token": "이 QR 코드는 만료되었습니다. OpenKara의 새 QR 코드를 스캔하세요.",
+        "busy": "다른 휴대폰이 이미 마이크로 쓰이고 있습니다.",
+        "version": "OpenKara가 업데이트되었습니다. 이 페이지를 새로고침하세요.",
+        "format": "OpenKara가 이 페이지를 받아들이지 않았습니다. 새로고침하세요.",
+        "off": "컴퓨터에서 휴대폰 마이크가 꺼져 있습니다.",
+        "lost": "OpenKara와 연결이 끊겼습니다."
+      }
+    }
   }
 }

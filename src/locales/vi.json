@@ -1099,5 +1099,68 @@
     "unlisted": "Video này không được liệt kê.",
     "popoverTitle": "Thêm liên kết YouTube",
     "popoverHint": "Video hoặc danh sách phát công khai. Phát từ YouTube — OpenKara không tải xuống âm thanh."
+  },
+  "phone": {
+    "tabs": "Mục",
+    "tab": {
+      "now": "Đang phát",
+      "browse": "Bài hát",
+      "queue": "Hàng chờ",
+      "mic": "Mic"
+    },
+    "noToken": "Liên kết này không có mã ghép nối. Hãy quét lại mã QR trong OpenKara.",
+    "lost": "Mất kết nối với OpenKara. Đang kết nối lại…",
+    "failed": "OpenKara không thực hiện được: {{message}}",
+    "refused": {
+      "token": "Mã QR này đã hết hạn. Hãy quét mã mới trong OpenKara.",
+      "busy": "Một điện thoại khác đang làm mic.",
+      "version": "OpenKara đã được cập nhật. Hãy tải lại trang này.",
+      "format": "OpenKara không chấp nhận trang này. Hãy tải lại.",
+      "off": "Điều khiển bằng điện thoại đang tắt trên máy tính, nên chỉ dùng được mic."
+    },
+    "nothingPlaying": "Không có bài nào đang phát",
+    "lyrics": "Lời bài hát",
+    "noStems": "Tách giọng hát của bài này để chỉnh giọng hát và nhạc nền riêng.",
+    "library": "Thư viện",
+    "searchLibrary": "Tìm trong thư viện",
+    "libraryEmpty": "Thư viện chưa có bài hát",
+    "signInOnComputer": "Đăng nhập {{name}} trên máy tính để duyệt tại đây.",
+    "requested": "Đã thêm “{{title}}”",
+    "requestedMany": "Đã thêm bài hát: {{count}}",
+    "requestSelected": "Chọn bài ({{count}})",
+    "selectAll": "Chọn tất cả",
+    "selectNone": "Bỏ chọn tất cả",
+    "longPressHint": "Nhấn giữ để chọn",
+    "queued": "Đã trong hàng chờ",
+    "downloading": "Đang tải xuống",
+    "dismiss": "Xóa “{{title}}”",
+    "songActions": "Thao tác cho “{{title}}”",
+    "playNow": "Phát ngay",
+    "playNext": "Phát tiếp theo",
+    "separate": "Tách giọng hát",
+    "remove": "Xóa khỏi hàng chờ",
+    "karaokeReady": "Karaoke",
+    "mic": {
+      "sing": "Hát bằng điện thoại này",
+      "stop": "Dừng hát",
+      "ready": "Dùng điện thoại này làm mic.",
+      "level": "Mức đầu vào",
+      "thisPhone": "Điện thoại này",
+      "keepOpen": "Hãy giữ trang này mở và màn hình sáng khi hát.",
+      "message": {
+        "connecting": "Đang kết nối…",
+        "live": "Đã kết nối. Hát thôi!",
+        "stopped": "Đã dừng.",
+        "noToken": "Liên kết này không có mã ghép nối. Hãy quét lại mã QR trong OpenKara.",
+        "noMic": "Trình duyệt này không dùng được mic ở đây.",
+        "denied": "Quyền truy cập mic bị từ chối. Hãy cho phép trong cài đặt trình duyệt.",
+        "token": "Mã QR này đã hết hạn. Hãy quét mã mới trong OpenKara.",
+        "busy": "Một điện thoại khác đang làm mic.",
+        "version": "OpenKara đã được cập nhật. Hãy tải lại trang này.",
+        "format": "OpenKara không chấp nhận trang này. Hãy tải lại.",
+        "off": "Mic điện thoại đang tắt trên máy tính.",
+        "lost": "Mất kết nối với OpenKara."
+      }
+    }
   }
 }

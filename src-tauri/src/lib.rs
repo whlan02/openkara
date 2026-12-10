@@ -129,7 +129,10 @@ pub fn run() {
         .plugin(tauri_plugin_opener::init())
         .plugin(tauri_plugin_dialog::init())
         .plugin(tauri_plugin_notification::init())
-        .setup(|app| app_runtime::setup_app(app))
+        .setup(|app| {
+            phone_mic::set_app_handle(app.handle());
+            app_runtime::setup_app(app)
+        })
         .invoke_handler(tauri::generate_handler![
             commands::bootstrap::get_model_bootstrap_status,
             commands::diagnostics::get_debug_info,

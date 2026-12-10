@@ -6,6 +6,7 @@ mod cert;
 mod http;
 mod mic;
 mod net;
+mod page;
 mod pairing;
 pub mod remote;
 mod server;
@@ -15,6 +16,7 @@ use std::path::PathBuf;
 use std::sync::LazyLock;
 
 pub use mic::{phone_connected, set_accepting as set_mic_accepting};
+pub use page::set_app_handle;
 pub use pairing::{current_token, renew_token};
 pub use server::{PhoneLink, PhoneServer, PhoneUser};
 

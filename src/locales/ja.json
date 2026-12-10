@@ -1098,5 +1098,68 @@
     "unlisted": "この動画は限定公開です。",
     "popoverTitle": "YouTube リンクを追加",
     "popoverHint": "公開されている動画またはプレイリスト。YouTube から再生され、OpenKara は音声をダウンロードしません。"
+  },
+  "phone": {
+    "tabs": "セクション",
+    "tab": {
+      "now": "再生中",
+      "browse": "曲を探す",
+      "queue": "予約",
+      "mic": "マイク"
+    },
+    "noToken": "このリンクにはペアリングコードがありません。OpenKara の QR コードをもう一度読み取ってください。",
+    "lost": "OpenKara との接続が切れました。再接続しています…",
+    "failed": "OpenKara で実行できませんでした: {{message}}",
+    "refused": {
+      "token": "この QR コードは期限切れです。OpenKara の新しい QR コードを読み取ってください。",
+      "busy": "別のスマートフォンがすでにマイクになっています。",
+      "version": "OpenKara が更新されました。このページを再読み込みしてください。",
+      "format": "OpenKara がこのページを受け付けませんでした。再読み込みしてください。",
+      "off": "パソコンでスマホリモコンがオフのため、マイクだけ使えます。"
+    },
+    "nothingPlaying": "再生していません",
+    "lyrics": "歌詞",
+    "noStems": "ボーカルを分離すると、ボーカルと伴奏を別々に調整できます。",
+    "library": "ライブラリ",
+    "searchLibrary": "ライブラリを検索",
+    "libraryEmpty": "ライブラリに曲がありません",
+    "signInOnComputer": "ここで見るには、パソコンで {{name}} にサインインしてください。",
+    "requested": "「{{title}}」を予約しました",
+    "requestedMany": "予約した曲: {{count}}",
+    "requestSelected": "予約（{{count}}）",
+    "selectAll": "すべて選択",
+    "selectNone": "選択解除",
+    "longPressHint": "長押しで複数選択",
+    "queued": "予約済み",
+    "downloading": "ダウンロード中",
+    "dismiss": "「{{title}}」を削除",
+    "songActions": "「{{title}}」の操作",
+    "playNow": "今すぐ再生",
+    "playNext": "次に再生",
+    "separate": "ボーカルを分離",
+    "remove": "予約から削除",
+    "karaokeReady": "カラオケ",
+    "mic": {
+      "sing": "このスマホで歌う",
+      "stop": "歌うのをやめる",
+      "ready": "このスマートフォンをマイクにします。",
+      "level": "入力レベル",
+      "thisPhone": "このスマホ",
+      "keepOpen": "歌っている間はこのページを開いたまま、画面をオンにしておいてください。",
+      "message": {
+        "connecting": "接続中…",
+        "live": "接続しました。歌ってください！",
+        "stopped": "停止しました。",
+        "noToken": "このリンクにはペアリングコードがありません。OpenKara の QR コードをもう一度読み取ってください。",
+        "noMic": "このブラウザではここでマイクを使えません。",
+        "denied": "マイクへのアクセスが拒否されました。ブラウザの設定で許可してください。",
+        "token": "この QR コードは期限切れです。OpenKara の新しい QR コードを読み取ってください。",
+        "busy": "別のスマートフォンがすでにマイクになっています。",
+        "version": "OpenKara が更新されました。このページを再読み込みしてください。",
+        "format": "OpenKara がこのページを受け付けませんでした。再読み込みしてください。",
+        "off": "パソコンでスマホマイクがオフです。",
+        "lost": "OpenKara との接続が切れました。"
+      }
+    }
   }
 }

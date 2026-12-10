@@ -1101,5 +1101,68 @@
     "unlisted": "Este vídeo no está en la lista.",
     "popoverTitle": "Añadir un enlace de YouTube",
     "popoverHint": "Vídeo o lista públicos. Se reproduce desde YouTube; OpenKara no descarga el audio."
+  },
+  "phone": {
+    "tabs": "Secciones",
+    "tab": {
+      "now": "Sonando",
+      "browse": "Canciones",
+      "queue": "Cola",
+      "mic": "Micro"
+    },
+    "noToken": "Este enlace no tiene código de emparejamiento. Vuelve a escanear el código QR en OpenKara.",
+    "lost": "Se perdió la conexión con OpenKara. Reconectando…",
+    "failed": "OpenKara no pudo hacerlo: {{message}}",
+    "refused": {
+      "token": "Este código QR caducó. Escanea el nuevo en OpenKara.",
+      "busy": "Otro teléfono ya es el micrófono.",
+      "version": "OpenKara se actualizó. Recarga esta página.",
+      "format": "OpenKara no aceptó esta página. Recárgala.",
+      "off": "El control remoto del teléfono está desactivado en el ordenador, así que solo funciona el micrófono."
+    },
+    "nothingPlaying": "No suena nada",
+    "lyrics": "Letra",
+    "noStems": "Separa la voz de esta canción para ajustar la voz y el acompañamiento por separado.",
+    "library": "Biblioteca",
+    "searchLibrary": "Buscar en la biblioteca",
+    "libraryEmpty": "No hay canciones en la biblioteca",
+    "signInOnComputer": "Inicia sesión en {{name}} en el ordenador para explorarlo aquí.",
+    "requested": "Se añadió «{{title}}»",
+    "requestedMany": "Canciones añadidas: {{count}}",
+    "requestSelected": "Pedir ({{count}})",
+    "selectAll": "Seleccionar todo",
+    "selectNone": "No seleccionar nada",
+    "longPressHint": "Mantén pulsado para seleccionar",
+    "queued": "En la cola",
+    "downloading": "Descargando",
+    "dismiss": "Quitar «{{title}}»",
+    "songActions": "Acciones de «{{title}}»",
+    "playNow": "Reproducir ahora",
+    "playNext": "Reproducir a continuación",
+    "separate": "Separar voz",
+    "remove": "Quitar de la cola",
+    "karaokeReady": "Karaoke",
+    "mic": {
+      "sing": "Cantar con este teléfono",
+      "stop": "Dejar de cantar",
+      "ready": "Convierte este teléfono en el micrófono.",
+      "level": "Nivel de entrada",
+      "thisPhone": "Este teléfono",
+      "keepOpen": "Mantén esta página abierta y la pantalla encendida mientras cantas.",
+      "message": {
+        "connecting": "Conectando…",
+        "live": "En directo. ¡A cantar!",
+        "stopped": "Detenido.",
+        "noToken": "Este enlace no tiene código de emparejamiento. Vuelve a escanear el código QR en OpenKara.",
+        "noMic": "Este navegador no puede usar el micrófono aquí.",
+        "denied": "Se denegó el acceso al micrófono. Permítelo en los ajustes del navegador.",
+        "token": "Este código QR caducó. Escanea el nuevo en OpenKara.",
+        "busy": "Otro teléfono ya es el micrófono.",
+        "version": "OpenKara se actualizó. Recarga esta página.",
+        "format": "OpenKara no aceptó esta página. Recárgala.",
+        "off": "El micrófono del teléfono está desactivado en el ordenador.",
+        "lost": "Se perdió la conexión con OpenKara."
+      }
+    }
   }
 }

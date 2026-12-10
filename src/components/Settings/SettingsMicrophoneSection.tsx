@@ -110,7 +110,7 @@ export function SettingsMicrophoneSection() {
   });
 
   const enabled = state?.enabled ?? false;
-  const maxGain = state?.max_gain ?? 2;
+  const maxGain = state?.max_gain ?? 4;
 
   return (
     <SettingsSectionCard

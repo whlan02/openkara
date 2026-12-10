@@ -1099,5 +1099,68 @@
     "unlisted": "Dieses Video ist nicht gelistet.",
     "popoverTitle": "YouTube-Link hinzufügen",
     "popoverHint": "Öffentliches Video oder öffentliche Playlist. Die Wiedergabe erfolgt über YouTube – OpenKara lädt das Audio nicht herunter."
+  },
+  "phone": {
+    "tabs": "Bereiche",
+    "tab": {
+      "now": "Läuft",
+      "browse": "Songs",
+      "queue": "Warteschlange",
+      "mic": "Mikro"
+    },
+    "noToken": "Dieser Link enthält keinen Kopplungscode. Scanne den QR-Code in OpenKara erneut.",
+    "lost": "Verbindung zu OpenKara verloren. Verbinde neu…",
+    "failed": "OpenKara konnte das nicht ausführen: {{message}}",
+    "refused": {
+      "token": "Dieser QR-Code ist abgelaufen. Scanne den neuen in OpenKara.",
+      "busy": "Ein anderes Handy ist bereits das Mikrofon.",
+      "version": "OpenKara wurde aktualisiert. Lade diese Seite neu.",
+      "format": "OpenKara hat diese Seite nicht akzeptiert. Lade sie neu.",
+      "off": "Die Handy-Fernbedienung ist am Computer aus, daher funktioniert nur das Mikrofon."
+    },
+    "nothingPlaying": "Es läuft nichts",
+    "lyrics": "Songtext",
+    "noStems": "Trenne den Gesang dieses Songs, um Gesang und Begleitung einzeln anzupassen.",
+    "library": "Bibliothek",
+    "searchLibrary": "Bibliothek durchsuchen",
+    "libraryEmpty": "Keine Songs in der Bibliothek",
+    "signInOnComputer": "Melde dich am Computer bei {{name}} an, um hier zu stöbern.",
+    "requested": "„{{title}}“ hinzugefügt",
+    "requestedMany": "Songs hinzugefügt: {{count}}",
+    "requestSelected": "Wünschen ({{count}})",
+    "selectAll": "Alle auswählen",
+    "selectNone": "Keine auswählen",
+    "longPressHint": "Lange drücken zum Auswählen",
+    "queued": "In der Warteschlange",
+    "downloading": "Wird heruntergeladen",
+    "dismiss": "„{{title}}“ entfernen",
+    "songActions": "Aktionen für „{{title}}“",
+    "playNow": "Jetzt abspielen",
+    "playNext": "Als Nächstes abspielen",
+    "separate": "Gesang trennen",
+    "remove": "Aus Warteschlange entfernen",
+    "karaokeReady": "Karaoke",
+    "mic": {
+      "sing": "Mit diesem Handy singen",
+      "stop": "Singen beenden",
+      "ready": "Mach dieses Handy zum Mikrofon.",
+      "level": "Eingangspegel",
+      "thisPhone": "Dieses Handy",
+      "keepOpen": "Lass diese Seite beim Singen geöffnet und den Bildschirm an.",
+      "message": {
+        "connecting": "Verbinde…",
+        "live": "Live. Leg los!",
+        "stopped": "Beendet.",
+        "noToken": "Dieser Link enthält keinen Kopplungscode. Scanne den QR-Code in OpenKara erneut.",
+        "noMic": "Dieser Browser kann das Mikrofon hier nicht nutzen.",
+        "denied": "Mikrofonzugriff verweigert. Erlaube ihn in den Browsereinstellungen.",
+        "token": "Dieser QR-Code ist abgelaufen. Scanne den neuen in OpenKara.",
+        "busy": "Ein anderes Handy ist bereits das Mikrofon.",
+        "version": "OpenKara wurde aktualisiert. Lade diese Seite neu.",
+        "format": "OpenKara hat diese Seite nicht akzeptiert. Lade sie neu.",
+        "off": "Das Handy-Mikrofon ist am Computer aus.",
+        "lost": "Verbindung zu OpenKara verloren."
+      }
+    }
   }
 }

@@ -1099,5 +1099,68 @@
     "unlisted": "Deze video staat niet in de lijst.",
     "popoverTitle": "Een YouTube-link toevoegen",
     "popoverHint": "Openbare video of afspeellijst. Wordt afgespeeld via YouTube — OpenKara downloadt de audio niet."
+  },
+  "phone": {
+    "tabs": "Onderdelen",
+    "tab": {
+      "now": "Speelt nu",
+      "browse": "Nummers",
+      "queue": "Wachtrij",
+      "mic": "Microfoon"
+    },
+    "noToken": "Deze link heeft geen koppelcode. Scan de QR-code in OpenKara opnieuw.",
+    "lost": "Verbinding met OpenKara verbroken. Opnieuw verbinden…",
+    "failed": "OpenKara kon dat niet doen: {{message}}",
+    "refused": {
+      "token": "Deze QR-code is verlopen. Scan de nieuwe in OpenKara.",
+      "busy": "Een andere telefoon is al de microfoon.",
+      "version": "OpenKara is bijgewerkt. Laad deze pagina opnieuw.",
+      "format": "OpenKara accepteerde deze pagina niet. Laad haar opnieuw.",
+      "off": "De telefoonafstandsbediening staat uit op de computer, dus alleen de microfoon werkt."
+    },
+    "nothingPlaying": "Er speelt niets",
+    "lyrics": "Songtekst",
+    "noStems": "Scheid de zang van dit nummer om zang en begeleiding apart te regelen.",
+    "library": "Bibliotheek",
+    "searchLibrary": "Zoeken in bibliotheek",
+    "libraryEmpty": "Geen nummers in de bibliotheek",
+    "signInOnComputer": "Meld je op de computer aan bij {{name}} om hier te bladeren.",
+    "requested": "‘{{title}}’ toegevoegd",
+    "requestedMany": "Nummers toegevoegd: {{count}}",
+    "requestSelected": "Aanvragen ({{count}})",
+    "selectAll": "Alles selecteren",
+    "selectNone": "Niets selecteren",
+    "longPressHint": "Lang indrukken om te selecteren",
+    "queued": "In de wachtrij",
+    "downloading": "Downloaden",
+    "dismiss": "‘{{title}}’ verwijderen",
+    "songActions": "Acties voor ‘{{title}}’",
+    "playNow": "Nu afspelen",
+    "playNext": "Hierna afspelen",
+    "separate": "Zang scheiden",
+    "remove": "Uit wachtrij verwijderen",
+    "karaokeReady": "Karaoke",
+    "mic": {
+      "sing": "Zing met deze telefoon",
+      "stop": "Stoppen met zingen",
+      "ready": "Maak van deze telefoon de microfoon.",
+      "level": "Ingangsniveau",
+      "thisPhone": "Deze telefoon",
+      "keepOpen": "Houd deze pagina open en het scherm aan terwijl je zingt.",
+      "message": {
+        "connecting": "Verbinden…",
+        "live": "Live. Zing maar!",
+        "stopped": "Gestopt.",
+        "noToken": "Deze link heeft geen koppelcode. Scan de QR-code in OpenKara opnieuw.",
+        "noMic": "Deze browser kan hier de microfoon niet gebruiken.",
+        "denied": "Toegang tot de microfoon geweigerd. Sta het toe in de browserinstellingen.",
+        "token": "Deze QR-code is verlopen. Scan de nieuwe in OpenKara.",
+        "busy": "Een andere telefoon is al de microfoon.",
+        "version": "OpenKara is bijgewerkt. Laad deze pagina opnieuw.",
+        "format": "OpenKara accepteerde deze pagina niet. Laad haar opnieuw.",
+        "off": "De telefoonmicrofoon staat uit op de computer.",
+        "lost": "Verbinding met OpenKara verbroken."
+      }
+    }
   }
 }
