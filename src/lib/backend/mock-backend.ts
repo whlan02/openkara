@@ -131,6 +131,8 @@ export function createMockBackend({
       ...overrides.remoteRepository,
     },
     settings: { ...base.settings, ...overrides.settings },
+    microphone: { ...base.microphone, ...overrides.microphone },
+    phoneRemote: { ...base.phoneRemote, ...overrides.phoneRemote },
     lyrics: { ...base.lyrics, ...overrides.lyrics },
     separation: { ...base.separation, ...overrides.separation },
     maintenance: { ...base.maintenance, ...overrides.maintenance },

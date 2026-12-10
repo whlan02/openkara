@@ -5,10 +5,13 @@ pub mod dynamic_stems;
 pub mod encode;
 pub mod eq;
 pub mod error;
+pub mod mic;
 pub mod output;
 pub mod output_format;
 pub mod peaks;
 pub mod playback;
 pub mod remote_source;
 pub mod streaming;
+#[cfg(windows)]
+mod wasapi;
 pub mod waveform;

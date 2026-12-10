@@ -627,6 +627,48 @@ export interface AppSettings {
   youtube_source_enabled: boolean;
 }
 
+export interface MicInputDevice {
+  id: string;
+  name: string;
+  is_default: boolean;
+}
+
+export type MicSource = "device" | "phone";
+
+export interface PhoneMicrophoneState {
+  urls: string[];
+  connected: boolean;
+}
+
+export interface PhoneRemoteState {
+  enabled: boolean;
+  urls: string[];
+  clients: number;
+}
+
+export interface PhoneRemoteCommandEvent {
+  client: number;
+  id: number;
+  action: string;
+  args: unknown;
+}
+
+export interface MicrophoneState {
+  enabled: boolean;
+  source: MicSource;
+  phone: PhoneMicrophoneState | null;
+  device_id: string | null;
+  gain: number;
+  reverb: number;
+  exclusive: boolean;
+  exclusive_supported: boolean;
+  pop_filter: boolean;
+  max_gain: number;
+  active_device_name: string | null;
+  error: string | null;
+  devices: MicInputDevice[];
+}
+
 export interface DebugInfo {
   app_version: string;
   build_sha: string;

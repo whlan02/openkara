@@ -28,6 +28,7 @@ pub mod lyrics;
 pub mod media_g;
 pub mod metadata;
 pub mod perf;
+pub mod phone_mic;
 mod platform_capabilities;
 pub mod release_evidence;
 pub mod remote;
@@ -128,7 +129,10 @@ pub fn run() {
         .plugin(tauri_plugin_opener::init())
         .plugin(tauri_plugin_dialog::init())
         .plugin(tauri_plugin_notification::init())
-        .setup(|app| app_runtime::setup_app(app))
+        .setup(|app| {
+            phone_mic::set_app_handle(app.handle());
+            app_runtime::setup_app(app)
+        })
         .invoke_handler(tauri::generate_handler![
             commands::bootstrap::get_model_bootstrap_status,
             commands::diagnostics::get_debug_info,
@@ -308,6 +312,19 @@ pub fn run() {
             commands::settings::set_execution_provider,
             commands::settings::set_eq_enabled,
             commands::settings::set_eq_gains,
+            commands::microphone::get_microphone_state,
+            commands::microphone::set_microphone_enabled,
+            commands::microphone::set_microphone_device,
+            commands::microphone::set_microphone_levels,
+            commands::microphone::set_microphone_exclusive,
+            commands::microphone::set_microphone_pop_filter,
+            commands::microphone::set_microphone_source,
+            commands::microphone::renew_phone_microphone_link,
+            commands::phone_remote::get_phone_remote_state,
+            commands::phone_remote::set_phone_remote_enabled,
+            commands::phone_remote::renew_phone_link,
+            commands::phone_remote::publish_phone_remote_state,
+            commands::phone_remote::reply_phone_remote,
             commands::settings::set_crossfade_enabled,
             commands::settings::set_crossfade_duration_ms,
             commands::settings::set_library_sort_mode,

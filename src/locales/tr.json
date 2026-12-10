@@ -205,6 +205,7 @@
     }
   },
   "player": {
+    "showLyrics": "Şarkı sözlerini göster",
     "previous": "Önceki",
     "play": "Çal",
     "loading": "Yükleniyor",
@@ -317,7 +318,8 @@
     "singer1": "Şarkıcı 1",
     "singer2": "Şarkıcı 2",
     "both": "İkisi de",
-    "singer": "Şarkıcı"
+    "singer": "Şarkıcı",
+    "scanToRequest": "Şarkı istemek için tara"
   },
   "songEdit": {
     "title": "Şarkı Bilgisini Düzenle",
@@ -672,6 +674,42 @@
       "description": "Bir parçanın sonunu, eşit güç eğrisi kullanarak sonraki parçanın başlangıcıyla üst üste bindirir.",
       "enable": "Çapraz geçişi etkinleştir",
       "duration": "Süre"
+    },
+    "microphone": {
+      "label": "Mikrofon",
+      "description": "Sesiniz müzikle birlikte hoparlörlerden duyulur.",
+      "enable": "Mikrofonu aç",
+      "openFailed": "Mikrofon açılamadı: {{error}}",
+      "device": "Giriş aygıtı",
+      "systemDefault": "Sistem varsayılan mikrofonu",
+      "volume": "Mikrofon sesi",
+      "reverb": "Yankı",
+      "source": "Mikrofon kaynağı",
+      "sourceDevice": "Bilgisayar mikrofonu",
+      "sourcePhone": "Telefon",
+      "phoneScan": "Telefon kamerasıyla tarayın. Telefon ve bu bilgisayar aynı Wi-Fi ağında olmalı.",
+      "phoneWaiting": "Telefon bekleniyor…",
+      "phoneConnected": "Telefon bağlandı",
+      "phoneAddress": "Ağ adresi",
+      "phoneRenew": "Yeni QR kodu",
+      "phoneRenewHint": "Yeni QR kodu mevcut telefonun bağlantısını keser.",
+      "phoneCertHint": "Telefon tarayıcısı bağlantının gizli olmadığını söyleyecek. Bu normaldir: OpenKara kendi sertifikasını kullanır. Gelişmiş'e dokunun, ardından sayfaya devam edin.",
+      "phoneNetworkHint": "Telefon sayfayı açamıyorsa güvenlik duvarında özel ağlar için OpenKara'ya izin verin. Misafir ve herkese açık Wi-Fi ağları bunu sıkça engeller; telefonun erişim noktasını kullanın.",
+      "hint": "Geri beslemeyi önlemek için mikrofonu hoparlörlerden uzak tutun.",
+      "exclusive": "Çok düşük gecikme (özel mod)",
+      "exclusiveHint": "Açıkken diğer uygulamaların sesi çıkmaz.",
+      "popFilter": "Pop filtresi",
+      "popFilterHint": "Yakından söylerken \"p\" ve \"b\" patlamalarını yumuşatır.",
+      "phoneUseRemote": "Yukarıdaki telefon kumandası kodunu tarayın, ardından telefonda Mikrofon sekmesinden başlayın."
+    },
+    "phoneRemote": {
+      "label": "Telefon kumandası",
+      "description": "Telefondan şarkı seçmek, çalmayı yönetmek veya söylemek için tarayın.",
+      "enable": "Telefonların bağlanmasına izin ver",
+      "startFailed": "Telefon kumandası başlatılamadı: {{error}}",
+      "clients": "Bağlı telefonlar: {{count}}",
+      "separateAfterDownload": "Telefondan indirilen şarkının vokalini ayır",
+      "trouble": "Telefon sayfayı açamıyor mu?"
     },
     "language": {
       "label": "Dil"
@@ -1066,5 +1104,78 @@
     "unlisted": "Bu video listede yok.",
     "popoverTitle": "YouTube bağlantısı ekle",
     "popoverHint": "Herkese açık video veya çalma listesi. YouTube’dan oynatılır — OpenKara sesi indirmez."
+  },
+  "phone": {
+    "language": "Dil",
+    "followComputer": "Bilgisayarı izle",
+    "tabs": "Bölümler",
+    "tab": {
+      "now": "Çalıyor",
+      "browse": "Şarkılar",
+      "queue": "Sıra",
+      "mic": "Mikrofon"
+    },
+    "noToken": "Bu bağlantıda eşleştirme kodu yok. OpenKara'daki QR kodunu yeniden tarayın.",
+    "lost": "OpenKara bağlantısı koptu. Yeniden bağlanıyor…",
+    "failed": "OpenKara bunu yapamadı: {{message}}",
+    "refused": {
+      "token": "Bu QR kodunun süresi doldu. OpenKara'daki yenisini tarayın.",
+      "busy": "Başka bir telefon zaten mikrofon olarak kullanılıyor.",
+      "version": "OpenKara güncellendi. Bu sayfayı yeniden yükleyin.",
+      "format": "OpenKara bu sayfayı kabul etmedi. Yeniden yükleyin.",
+      "off": "Telefon Kumandası bilgisayarda kapalı, bu yüzden yalnızca mikrofon çalışır."
+    },
+    "nothingPlaying": "Çalan bir şey yok",
+    "lyrics": "Şarkı sözleri",
+    "sound": "Ses",
+    "noStems": "Vokal ve altyapıyı ayrı ayarlamak için bu şarkının vokalini ayırın.",
+    "library": "Kitaplık",
+    "searchLibrary": "Kitaplıkta ara",
+    "libraryEmpty": "Kitaplıkta şarkı yok",
+    "signInOnComputer": "Burada göz atmak için bilgisayarda {{name}} hesabına giriş yapın.",
+    "requested": "“{{title}}” eklendi",
+    "requestedMany": "Eklenen şarkılar: {{count}}",
+    "requestSelected": "İste ({{count}})",
+    "selectAll": "Tümünü seç",
+    "selectNone": "Seçimi kaldır",
+    "longPressHint": "Seçmek için basılı tutun",
+    "queued": "Sırada",
+    "downloading": "İndiriliyor",
+    "dismiss": "“{{title}}” kaldır",
+    "songActions": "“{{title}}” işlemleri",
+    "playNow": "Şimdi çal",
+    "playNext": "Sonra çal",
+    "separate": "Vokali ayır",
+    "remove": "Sıradan kaldır",
+    "karaokeReady": "Karaoke",
+    "mic": {
+      "sing": "Bu telefonla şarkı söyle",
+      "stop": "Söylemeyi bırak",
+      "ready": "Bu telefonu mikrofon yapın.",
+      "level": "Giriş seviyesi",
+      "start": "Şarkı söylemek için dokunun",
+      "singing": "Söylüyorsunuz",
+      "tapStop": "Durdurmak için tekrar dokunun",
+      "thisPhone": "Bu telefon",
+      "keepOpen": "Şarkı söylerken bu sayfayı açık ve ekranı açık tutun.",
+      "message": {
+        "connecting": "Bağlanıyor…",
+        "live": "Canlı. Söylemeye başla!",
+        "stopped": "Durduruldu.",
+        "noToken": "Bu bağlantıda eşleştirme kodu yok. OpenKara'daki QR kodunu yeniden tarayın.",
+        "noMic": "Bu tarayıcı burada mikrofonu kullanamıyor.",
+        "denied": "Mikrofon erişimi reddedildi. Tarayıcı ayarlarından izin verin.",
+        "token": "Bu QR kodunun süresi doldu. OpenKara'daki yenisini tarayın.",
+        "busy": "Başka bir telefon zaten mikrofon olarak kullanılıyor.",
+        "version": "OpenKara güncellendi. Bu sayfayı yeniden yükleyin.",
+        "format": "OpenKara bu sayfayı kabul etmedi. Yeniden yükleyin.",
+        "off": "Telefon mikrofonu bilgisayarda kapalı.",
+        "lost": "OpenKara bağlantısı koptu."
+      }
+    },
+    "romanize": "Romaji",
+    "lyricsSettings": "Söz ayarları",
+    "lyricsOffset": "Zamanlama",
+    "lyricsSize": "Yazı boyutu"
   }
 }

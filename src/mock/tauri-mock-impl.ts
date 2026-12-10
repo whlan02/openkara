@@ -176,6 +176,31 @@ export function createTauriMock(data: any): TauriMockResult {
   let transportGeneration = 0;
   let rotationState = { ...data.rotationState };
   let settingsSnapshot = { ...data.settings };
+  let mockPhoneToken = 1;
+  const mockPhoneState = () => ({
+    urls: [`https://192.168.1.20:38475/#mock-token-${mockPhoneToken}`],
+    connected: false,
+  });
+  let phoneRemoteSnapshot = {
+    enabled: false,
+    urls: [] as string[],
+    clients: 0,
+  };
+  let microphoneSnapshot = {
+    enabled: false,
+    source: "device" as "device" | "phone",
+    phone: null as { urls: string[]; connected: boolean } | null,
+    device_id: null as string | null,
+    gain: 1,
+    reverb: 0.3,
+    exclusive: false,
+    exclusive_supported: true,
+    pop_filter: true,
+    max_gain: 4,
+    active_device_name: null as string | null,
+    error: null as string | null,
+    devices: [{ id: "mock:mic", name: "Mock Microphone", is_default: true }],
+  };
   const libraryRegistry = clone(data.libraryRegistry);
   const sourceSnapshots = ["demo-web", "demo-plugin"].map<SourceSnapshot>(
     (source_id, index) => ({
@@ -1454,6 +1479,93 @@ export function createTauriMock(data: any): TauriMockResult {
         hide_upgrade_all: (args && args.value) || false,
       };
       return settingsSnapshot;
+    },
+    get_phone_remote_state: () => phoneRemoteSnapshot,
+    set_phone_remote_enabled: (args: any) => {
+      const enabled = !!args?.enabled;
+      phoneRemoteSnapshot = {
+        enabled,
+        urls: enabled ? mockPhoneState().urls : [],
+        clients: 0,
+      };
+      return phoneRemoteSnapshot;
+    },
+    renew_phone_link: () => {
+      mockPhoneToken += 1;
+      if (phoneRemoteSnapshot.enabled) {
+        phoneRemoteSnapshot = {
+          ...phoneRemoteSnapshot,
+          urls: mockPhoneState().urls,
+        };
+      }
+      return phoneRemoteSnapshot;
+    },
+    publish_phone_remote_state: () => null,
+    reply_phone_remote: () => null,
+    get_microphone_state: () => microphoneSnapshot,
+    set_microphone_enabled: (args: any) => {
+      const enabled = !!(args && args.enabled);
+      microphoneSnapshot = {
+        ...microphoneSnapshot,
+        enabled,
+        active_device_name:
+          enabled && microphoneSnapshot.source === "device"
+            ? "Mock Microphone"
+            : null,
+        phone:
+          enabled && microphoneSnapshot.source === "phone"
+            ? mockPhoneState()
+            : null,
+      };
+      return microphoneSnapshot;
+    },
+    set_microphone_source: (args: any) => {
+      const source = args?.source === "phone" ? "phone" : "device";
+      const enabled = microphoneSnapshot.enabled;
+      microphoneSnapshot = {
+        ...microphoneSnapshot,
+        source,
+        active_device_name:
+          enabled && source === "device" ? "Mock Microphone" : null,
+        phone: enabled && source === "phone" ? mockPhoneState() : null,
+      };
+      return microphoneSnapshot;
+    },
+    renew_phone_microphone_link: () => {
+      mockPhoneToken += 1;
+      if (microphoneSnapshot.phone) {
+        microphoneSnapshot = { ...microphoneSnapshot, phone: mockPhoneState() };
+      }
+      return microphoneSnapshot;
+    },
+    set_microphone_device: (args: any) => {
+      microphoneSnapshot = {
+        ...microphoneSnapshot,
+        device_id: (args && args.deviceId) ?? null,
+      };
+      return microphoneSnapshot;
+    },
+    set_microphone_pop_filter: (args: any) => {
+      microphoneSnapshot = {
+        ...microphoneSnapshot,
+        pop_filter: !!args?.enabled,
+      };
+      return microphoneSnapshot;
+    },
+    set_microphone_exclusive: (args: any) => {
+      microphoneSnapshot = {
+        ...microphoneSnapshot,
+        exclusive: !!args?.exclusive,
+      };
+      return microphoneSnapshot;
+    },
+    set_microphone_levels: (args: any) => {
+      microphoneSnapshot = {
+        ...microphoneSnapshot,
+        gain: Number(args?.gain ?? 1),
+        reverb: Number(args?.reverb ?? 0.3),
+      };
+      return microphoneSnapshot;
     },
     set_eq_enabled: (args: any) => {
       settingsSnapshot = {

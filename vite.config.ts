@@ -276,6 +276,19 @@ export default defineConfig(async () => ({
   },
   build: {
     chunkSizeWarningLimit: 1000,
+    rollupOptions: {
+      // The phone page (ADR 0054) is served by the app over the local network.
+      input: {
+        main: resolve(
+          fileURLToPath(new URL(".", import.meta.url)),
+          "index.html",
+        ),
+        phone: resolve(
+          fileURLToPath(new URL(".", import.meta.url)),
+          "phone.html",
+        ),
+      },
+    },
   },
   worker: {
     format: "es",

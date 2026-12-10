@@ -25,6 +25,7 @@ import {
 } from "@/runtime/airplay-runtime";
 import { useLocalAudienceRomanizeRuntime } from "@/runtime/local-audience-romanize-runtime";
 import { useAppMenuRuntime } from "./menu-runtime";
+import { usePhoneRemoteRuntime } from "./phone-remote/use-phone-remote-runtime";
 import { useStreamingRuntime } from "./streaming-runtime";
 import { loadStartupSettings } from "./settings-runtime";
 
@@ -154,4 +155,5 @@ export function useAppRuntime(enabled: boolean) {
   useFileDrop(enabled);
   useAppMenuRuntime(enabled);
   useStreamingRuntime(enabled);
+  usePhoneRemoteRuntime(enabled);
 }

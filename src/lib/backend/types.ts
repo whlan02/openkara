@@ -2,6 +2,9 @@ import type {
   AirPlayAudienceStatePayload,
   AirPlayRoutePickerBounds,
   AppSettings,
+  MicrophoneState,
+  MicSource,
+  PhoneRemoteState,
   AudioPeakSnapshot,
   CacheUsage,
   CoverArtBytes,
@@ -248,6 +251,30 @@ export interface RemoteRepositoryBackend {
   getRemoteDiagnostics(): Promise<RemoteDiagnostics>;
 }
 
+export interface MicrophoneBackend {
+  getState(): Promise<MicrophoneState>;
+  setEnabled(enabled: boolean): Promise<MicrophoneState>;
+  setDevice(deviceId: string | null): Promise<MicrophoneState>;
+  setLevels(gain: number, reverb: number): Promise<MicrophoneState>;
+  setSource(source: MicSource): Promise<MicrophoneState>;
+  setExclusive(exclusive: boolean): Promise<MicrophoneState>;
+  setPopFilter(enabled: boolean): Promise<MicrophoneState>;
+  renewPhoneLink(): Promise<MicrophoneState>;
+}
+
+export interface PhoneRemoteBackend {
+  getState(): Promise<PhoneRemoteState>;
+  setEnabled(enabled: boolean): Promise<PhoneRemoteState>;
+  renewLink(): Promise<PhoneRemoteState>;
+  publishState(state: unknown): Promise<void>;
+  reply(
+    client: number,
+    id: number,
+    ok: boolean,
+    result: unknown,
+  ): Promise<void>;
+}
+
 export interface SettingsBackend {
   getSettings(): Promise<AppSettings>;
   getDebugInfo(): Promise<DebugInfo>;
@@ -479,6 +506,8 @@ export interface Backend {
   librarySetup: LibrarySetupBackend;
   remoteRepository: RemoteRepositoryBackend;
   settings: SettingsBackend;
+  microphone: MicrophoneBackend;
+  phoneRemote: PhoneRemoteBackend;
   lyrics: LyricsBackend;
   separation: SeparationBackend;
   maintenance: MaintenanceBackend;

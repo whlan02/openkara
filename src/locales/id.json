@@ -205,6 +205,7 @@
     }
   },
   "player": {
+    "showLyrics": "Lihat lirik",
     "previous": "Sebelumnya",
     "play": "Putar",
     "loading": "Memuat",
@@ -317,7 +318,8 @@
     "singer1": "Penyanyi 1",
     "singer2": "Penyanyi 2",
     "both": "Keduanya",
-    "singer": "Penyanyi"
+    "singer": "Penyanyi",
+    "scanToRequest": "Pindai untuk pilih lagu"
   },
   "songEdit": {
     "title": "Edit Info Lagu",
@@ -672,6 +674,42 @@
       "description": "Tumpang tindihkan akhir satu trek dengan awal trek berikutnya menggunakan kurva daya setara.",
       "enable": "Aktifkan crossfade",
       "duration": "Durasi"
+    },
+    "microphone": {
+      "label": "Mikrofon",
+      "description": "Suara Anda keluar bersama musik lewat speaker.",
+      "enable": "Nyalakan mikrofon",
+      "openFailed": "Tidak dapat membuka mikrofon: {{error}}",
+      "device": "Perangkat input",
+      "systemDefault": "Mikrofon bawaan sistem",
+      "volume": "Volume mikrofon",
+      "reverb": "Gema",
+      "source": "Sumber mikrofon",
+      "sourceDevice": "Mikrofon komputer",
+      "sourcePhone": "Ponsel",
+      "phoneScan": "Pindai dengan kamera ponsel. Ponsel dan komputer ini harus berada di Wi-Fi yang sama.",
+      "phoneWaiting": "Menunggu ponsel…",
+      "phoneConnected": "Ponsel terhubung",
+      "phoneAddress": "Alamat jaringan",
+      "phoneRenew": "Kode QR baru",
+      "phoneRenewHint": "Kode QR baru memutus ponsel yang sedang terhubung.",
+      "phoneCertHint": "Browser ponsel akan menyebut koneksi tidak pribadi. Ini wajar: OpenKara memakai sertifikatnya sendiri. Ketuk Lanjutan, lalu lanjutkan ke halaman.",
+      "phoneNetworkHint": "Jika ponsel tidak bisa membuka halaman, izinkan OpenKara di firewall untuk jaringan pribadi. Wi-Fi tamu dan publik sering memblokirnya; gunakan hotspot ponsel.",
+      "hint": "Jauhkan mikrofon dari speaker agar tidak berdenging.",
+      "exclusive": "Latensi sangat rendah (mode eksklusif)",
+      "exclusiveHint": "Aplikasi lain tidak bersuara selama ini aktif.",
+      "popFilter": "Filter pop",
+      "popFilterHint": "Meredam letupan huruf \"p\" dan \"b\" saat mikrofon terlalu dekat.",
+      "phoneUseRemote": "Pindai kode Remote Ponsel di atas, lalu mulai di tab Mikrofon pada ponsel."
+    },
+    "phoneRemote": {
+      "label": "Remote ponsel",
+      "description": "Pindai untuk memilih lagu, mengatur pemutaran, atau bernyanyi dari ponsel.",
+      "enable": "Izinkan ponsel terhubung",
+      "startFailed": "Tidak dapat memulai remote ponsel: {{error}}",
+      "clients": "Ponsel terhubung: {{count}}",
+      "separateAfterDownload": "Pisahkan vokal setelah ponsel mengunduh lagu",
+      "trouble": "Ponsel tidak bisa membuka halaman?"
     },
     "language": {
       "label": "Bahasa"
@@ -1065,5 +1103,78 @@
     "unlisted": "Video ini tidak terdaftar.",
     "popoverTitle": "Tambahkan tautan YouTube",
     "popoverHint": "Video atau playlist publik. Diputar dari YouTube — OpenKara tidak mengunduh audionya."
+  },
+  "phone": {
+    "language": "Bahasa",
+    "followComputer": "Ikuti komputer",
+    "tabs": "Bagian",
+    "tab": {
+      "now": "Diputar",
+      "browse": "Lagu",
+      "queue": "Antrean",
+      "mic": "Mik"
+    },
+    "noToken": "Tautan ini tidak punya kode pemasangan. Pindai lagi kode QR di OpenKara.",
+    "lost": "Koneksi ke OpenKara terputus. Menyambungkan ulang…",
+    "failed": "OpenKara tidak dapat melakukannya: {{message}}",
+    "refused": {
+      "token": "Kode QR ini sudah kedaluwarsa. Pindai yang baru di OpenKara.",
+      "busy": "Ponsel lain sudah menjadi mikrofon.",
+      "version": "OpenKara telah diperbarui. Muat ulang halaman ini.",
+      "format": "OpenKara tidak menerima halaman ini. Muat ulang.",
+      "off": "Remote Ponsel nonaktif di komputer, jadi hanya mikrofon yang berfungsi."
+    },
+    "nothingPlaying": "Tidak ada yang diputar",
+    "lyrics": "Lirik",
+    "sound": "Suara",
+    "noStems": "Pisahkan vokal lagu ini untuk mengatur vokal dan iringan secara terpisah.",
+    "library": "Pustaka",
+    "searchLibrary": "Cari di pustaka",
+    "libraryEmpty": "Belum ada lagu di pustaka",
+    "signInOnComputer": "Masuk ke {{name}} di komputer untuk menjelajahinya di sini.",
+    "requested": "“{{title}}” ditambahkan",
+    "requestedMany": "Lagu ditambahkan: {{count}}",
+    "requestSelected": "Pesan ({{count}})",
+    "selectAll": "Pilih semua",
+    "selectNone": "Batal pilih semua",
+    "longPressHint": "Tekan lama untuk memilih",
+    "queued": "Sudah di antrean",
+    "downloading": "Mengunduh",
+    "dismiss": "Hapus “{{title}}”",
+    "songActions": "Tindakan untuk “{{title}}”",
+    "playNow": "Putar sekarang",
+    "playNext": "Putar berikutnya",
+    "separate": "Pisahkan vokal",
+    "remove": "Hapus dari antrean",
+    "karaokeReady": "Karaoke",
+    "mic": {
+      "sing": "Bernyanyi dengan ponsel ini",
+      "stop": "Berhenti bernyanyi",
+      "ready": "Jadikan ponsel ini mikrofon.",
+      "level": "Level input",
+      "start": "Ketuk untuk bernyanyi",
+      "singing": "Sedang bernyanyi",
+      "tapStop": "Ketuk lagi untuk berhenti",
+      "thisPhone": "Ponsel ini",
+      "keepOpen": "Biarkan halaman ini terbuka dan layar menyala saat bernyanyi.",
+      "message": {
+        "connecting": "Menyambungkan…",
+        "live": "Tersambung. Mulai bernyanyi!",
+        "stopped": "Dihentikan.",
+        "noToken": "Tautan ini tidak punya kode pemasangan. Pindai lagi kode QR di OpenKara.",
+        "noMic": "Browser ini tidak bisa memakai mikrofon di sini.",
+        "denied": "Akses mikrofon ditolak. Izinkan di pengaturan browser.",
+        "token": "Kode QR ini sudah kedaluwarsa. Pindai yang baru di OpenKara.",
+        "busy": "Ponsel lain sudah menjadi mikrofon.",
+        "version": "OpenKara telah diperbarui. Muat ulang halaman ini.",
+        "format": "OpenKara tidak menerima halaman ini. Muat ulang.",
+        "off": "Mikrofon ponsel nonaktif di komputer.",
+        "lost": "Koneksi ke OpenKara terputus."
+      }
+    },
+    "romanize": "Romaji",
+    "lyricsSettings": "Pengaturan lirik",
+    "lyricsOffset": "Waktu",
+    "lyricsSize": "Ukuran teks"
   }
 }

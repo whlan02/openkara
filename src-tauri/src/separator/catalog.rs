@@ -33,7 +33,7 @@ use std::sync::OnceLock;
 /// Where the stable channel pointer lives. The repository is the trust root;
 /// manifest bytes fetched through it are still digest-verified.
 pub const STABLE_POINTER_URL: &str =
-    "https://raw.githubusercontent.com/thedavidweng/openkara-models/main/catalog/channels/stable-v2.json";
+    "https://raw.githubusercontent.com/whlan02/openkara-models/main/catalog/channels/stable-v2.json";
 
 pub const POINTER_SCHEMA_VERSION: &str = "openkara.catalog/channel-v1";
 pub const RELEASE_SCHEMA_VERSION: &str = "openkara.catalog/release-v1";

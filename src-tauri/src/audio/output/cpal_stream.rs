@@ -2,11 +2,12 @@ use crate::airplay_stream::AirPlayAudioTap;
 use crate::audio::crossfade::CROSSFADE_SCRATCH_FRAMES;
 use crate::audio::eq::EqProcessor;
 use crate::audio::error::PlaybackError;
+use crate::audio::mic::{MicBus, MicMixer};
 use crate::audio::output_format::{OutputFormatSnapshot, OutputFormatState};
 use crate::audio::peaks::{PeakAccumulator, PeakRing};
 use crate::audio::playback::PlaybackController;
 use cpal::traits::{DeviceTrait, HostTrait, StreamTrait};
-use cpal::{Sample, SampleFormat, SizedSample, Stream};
+use cpal::{BufferSize, Sample, SampleFormat, SizedSample, Stream, SupportedBufferSize};
 use std::{
     sync::{
         atomic::{AtomicBool, Ordering},
@@ -20,37 +21,53 @@ use super::{render_output_buffer, ResamplerCache};
 
 const OUTPUT_DEVICE_POLL_INTERVAL: Duration = Duration::from_millis(200);
 const OUTPUT_DEVICE_RETRY_INTERVAL: Duration = Duration::from_secs(1);
+/// Device buffer while the microphone is monitored: about 5 ms at 48 kHz, so
+/// the singer hears themself without a lag. Music-only playback keeps the
+/// host default, which tolerates heavier rendering without dropouts.
+const MIC_OUTPUT_BUFFER_FRAMES: u32 = 256;
+/// Log where the monitoring delay sits every 5 s (25 polls of 200 ms).
+const MIC_DELAY_REPORT_POLLS: u32 = 25;
 
-fn build_output_stream<T>(
-    device: &cpal::Device,
-    config: cpal::StreamConfig,
+/// Everything the device callback renders from, shared by every backend.
+#[derive(Clone)]
+pub(super) struct OutputSources {
     playback: Arc<Mutex<PlaybackController>>,
     airplay_audio_tap: Arc<AirPlayAudioTap>,
     airplay_local_output_suppressed: Arc<AtomicBool>,
     peak_ring: Arc<PeakRing>,
     output_format: OutputFormatState,
-    device_lost: Arc<AtomicBool>,
-) -> Result<Stream, PlaybackError>
-where
-    T: SizedSample + Sample + cpal::FromSample<f32>,
-{
-    let channels = config.channels as usize;
-    let sample_rate = config.sample_rate;
+}
 
-    let generation = output_format
+/// Builds the realtime render function for one device format: it fills an
+/// interleaved `f32` buffer with the final device samples. Every buffer it
+/// touches is allocated here or grown once on the first callbacks.
+pub(super) fn make_renderer(
+    sources: OutputSources,
+    sample_rate: u32,
+    device_channels: u16,
+) -> impl FnMut(&mut [f32]) + Send + 'static {
+    let channels = usize::from(device_channels);
+    let generation = sources
+        .output_format
         .read()
         .ok()
         .and_then(|guard| *guard)
         .map(|s| s.generation.saturating_add(1))
         .unwrap_or(1);
-    if let Ok(mut guard) = output_format.write() {
+    if let Ok(mut guard) = sources.output_format.write() {
         *guard = Some(OutputFormatSnapshot::new(
             generation,
             sample_rate,
-            config.channels,
+            device_channels,
         ));
     }
-    let mut scratch = Vec::<f32>::new();
+    let OutputSources {
+        playback,
+        airplay_audio_tap,
+        airplay_local_output_suppressed,
+        peak_ring,
+        ..
+    } = sources;
     let mut stem_scratch = Vec::<f32>::new();
     let mut mix_scratch = Vec::<f32>::new();
     let mut airplay_scratch = Vec::<f32>::new();
@@ -58,56 +75,75 @@ where
     // Separate resampler cache for the crossfade incoming lane.
     let mut crossfade_incoming_resampler_cache = ResamplerCache::new();
     let mut eq_processor = EqProcessor::new(sample_rate, channels);
+    let mut mic_mixer = MicMixer::new(sample_rate);
     let mut peak_accumulator = PeakAccumulator::new();
     let mut crossfade_scratch = vec![0.0f32; CROSSFADE_SCRATCH_FRAMES * channels];
+
+    move |out: &mut [f32]| {
+        // Never block the device callback: silence if the lock is held.
+        let mut rendered_samples = 0;
+        if let Ok(mut controller) = playback.try_lock() {
+            let eq_config = controller.eq_config();
+            if eq_config.revision != eq_processor.last_eq_revision() {
+                eq_processor.set_enabled(eq_config.enabled);
+                eq_processor.set_gains(eq_config.gains_db);
+                eq_processor.set_last_eq_revision(eq_config.revision);
+            }
+
+            rendered_samples = render_output_buffer(
+                &mut controller,
+                out,
+                &mut stem_scratch,
+                &mut mix_scratch,
+                &mut crossfade_scratch,
+                sample_rate,
+                channels,
+                &mut resampler_cache,
+                &mut crossfade_incoming_resampler_cache,
+                &mut eq_processor,
+                &mut peak_accumulator,
+                &peak_ring,
+            );
+        } else {
+            out.fill(0.0);
+        }
+
+        forward_rendered_audio_to_airplay(
+            rendered_samples,
+            out,
+            channels,
+            sample_rate,
+            &airplay_audio_tap,
+            &mut airplay_scratch,
+        );
+        mic_mixer.mix_into(MicBus::global(), out, channels);
+        if airplay_local_output_suppressed.load(Ordering::SeqCst) {
+            out.fill(0.0);
+        }
+    }
+}
+
+fn build_output_stream<T>(
+    device: &cpal::Device,
+    config: cpal::StreamConfig,
+    sources: OutputSources,
+    device_lost: Arc<AtomicBool>,
+) -> Result<Stream, PlaybackError>
+where
+    T: SizedSample + Sample + cpal::FromSample<f32>,
+{
+    let mut render = make_renderer(sources, config.sample_rate, config.channels);
+    let mut scratch = Vec::<f32>::new();
 
     let stream = device
         .build_output_stream(
             config,
-            move |data: &mut [T], _info| {
+            move |data: &mut [T], info: &cpal::OutputCallbackInfo| {
+                let stamp = info.timestamp();
+                MicBus::global().record_output_delay(stamp.playback.duration_since(stamp.callback));
                 scratch.resize(data.len(), 0.0);
-
-                // Never block the device callback: silence if the lock is held.
-                let mut rendered_samples = 0;
-                if let Ok(mut controller) = playback.try_lock() {
-                    let eq_config = controller.eq_config();
-                    if eq_config.revision != eq_processor.last_eq_revision() {
-                        eq_processor.set_enabled(eq_config.enabled);
-                        eq_processor.set_gains(eq_config.gains_db);
-                        eq_processor.set_last_eq_revision(eq_config.revision);
-                    }
-
-                    rendered_samples = render_output_buffer(
-                        &mut controller,
-                        &mut scratch,
-                        &mut stem_scratch,
-                        &mut mix_scratch,
-                        &mut crossfade_scratch,
-                        sample_rate,
-                        channels,
-                        &mut resampler_cache,
-                        &mut crossfade_incoming_resampler_cache,
-                        &mut eq_processor,
-                        &mut peak_accumulator,
-                        &peak_ring,
-                    );
-                } else {
-                    scratch.fill(0.0);
-                }
-
-                forward_rendered_audio_to_airplay(
-                    rendered_samples,
-                    &scratch,
-                    channels,
-                    sample_rate,
-                    &airplay_audio_tap,
-                    &mut airplay_scratch,
-                );
-                write_output_samples(
-                    &scratch,
-                    data,
-                    airplay_local_output_suppressed.load(Ordering::SeqCst),
-                );
+                render(&mut scratch);
+                write_output_samples(&scratch, data);
             },
             move |error| {
                 tracing::warn!("audio output stream error: {error}");
@@ -131,6 +167,26 @@ where
     Ok(stream)
 }
 
+/// A running output, from whichever backend opened it. Dropping it stops it.
+enum OutputHandle {
+    Cpal(Stream),
+    #[cfg(windows)]
+    Wasapi(
+        #[expect(dead_code, reason = "held so that dropping it stops the render thread")]
+        crate::audio::wasapi::Worker,
+    ),
+}
+
+impl OutputHandle {
+    fn play(&self) -> Result<(), String> {
+        match self {
+            OutputHandle::Cpal(stream) => stream.play().map_err(|e| e.to_string()),
+            #[cfg(windows)]
+            OutputHandle::Wasapi(_) => Ok(()),
+        }
+    }
+}
+
 pub(super) fn start_output_thread(
     playback: Arc<Mutex<PlaybackController>>,
     airplay_audio_tap: Arc<AirPlayAudioTap>,
@@ -141,18 +197,20 @@ pub(super) fn start_output_thread(
     output_format: OutputFormatState,
 ) -> Result<(), PlaybackError> {
     let mut startup_tx = Some(startup_tx);
+    let sources = OutputSources {
+        playback: playback.clone(),
+        airplay_audio_tap,
+        airplay_local_output_suppressed,
+        peak_ring,
+        output_format,
+    };
 
     let mut rebuild_failure_logged = false;
     while !shutdown.load(Ordering::Relaxed) {
         let device_lost = Arc::new(AtomicBool::new(false));
-        let stream = match open_output_stream(
-            &playback,
-            &airplay_audio_tap,
-            &airplay_local_output_suppressed,
-            &peak_ring,
-            &output_format,
-            &device_lost,
-        ) {
+        let low_latency = MicBus::global().enabled();
+        let exclusive = MicBus::global().exclusive();
+        let stream = match open_output(low_latency, exclusive, &sources, &device_lost) {
             Ok(stream) => stream,
             Err(error) => {
                 // First open failure is startup; later failures retry on replug.
@@ -196,8 +254,29 @@ pub(super) fn start_output_thread(
             let _ = tx.send(Ok(()));
         }
 
-        while !shutdown.load(Ordering::Relaxed) && !device_lost.load(Ordering::SeqCst) {
+        // Toggling microphone monitoring rebuilds the stream with the
+        // matching backend and buffer size.
+        let mut polls = 0u32;
+        while !shutdown.load(Ordering::Relaxed)
+            && !device_lost.load(Ordering::SeqCst)
+            && MicBus::global().enabled() == low_latency
+            && MicBus::global().exclusive() == exclusive
+        {
             thread::sleep(OUTPUT_DEVICE_POLL_INTERVAL);
+            polls = polls.wrapping_add(1);
+            if polls.is_multiple_of(MIC_DELAY_REPORT_POLLS) {
+                if let Some(report) = MicBus::global().delay_report() {
+                    tracing::info!(
+                        "mic monitoring delay: input {:.1} ms + backlog {:.1} ms + output {:.1} ms = {:.1} ms (margin {} ms, {} dropouts)",
+                        report.input_ms,
+                        report.backlog_ms,
+                        report.output_ms,
+                        report.input_ms + report.backlog_ms + report.output_ms,
+                        report.margin_ms,
+                        report.dropouts
+                    );
+                }
+            }
         }
 
         if device_lost.load(Ordering::SeqCst) {
@@ -209,12 +288,35 @@ pub(super) fn start_output_thread(
     Ok(())
 }
 
+fn open_output(
+    low_latency: bool,
+    exclusive: bool,
+    sources: &OutputSources,
+    device_lost: &Arc<AtomicBool>,
+) -> Result<OutputHandle, PlaybackError> {
+    // While the microphone is monitored on Windows, bypass the shared-mode
+    // mixer's default period when the driver offers a shorter one.
+    #[cfg(windows)]
+    if low_latency {
+        if exclusive {
+            match super::wasapi_exclusive::start(sources.clone(), device_lost.clone()) {
+                Ok(output) => return Ok(OutputHandle::Wasapi(output)),
+                Err(error) => tracing::warn!("exclusive output unavailable: {error}"),
+            }
+        }
+        match super::wasapi_low_latency::start(sources.clone(), device_lost.clone()) {
+            Ok(output) => return Ok(OutputHandle::Wasapi(output)),
+            Err(error) => tracing::info!("low-latency output unavailable, using cpal: {error}"),
+        }
+    }
+    #[cfg(not(windows))]
+    let _ = exclusive;
+    open_output_stream(low_latency, sources, device_lost).map(OutputHandle::Cpal)
+}
+
 fn open_output_stream(
-    playback: &Arc<Mutex<PlaybackController>>,
-    airplay_audio_tap: &Arc<AirPlayAudioTap>,
-    airplay_local_output_suppressed: &Arc<AtomicBool>,
-    peak_ring: &Arc<PeakRing>,
-    output_format: &OutputFormatState,
+    low_latency: bool,
+    sources: &OutputSources,
     device_lost: &Arc<AtomicBool>,
 ) -> Result<Stream, PlaybackError> {
     let host = cpal::default_host();
@@ -223,47 +325,47 @@ fn open_output_stream(
             "no default output audio device is available".to_owned(),
         )
     })?;
-    let config = device.default_output_config().map_err(|e| {
+    let supported = device.default_output_config().map_err(|e| {
         PlaybackError::AudioOutputUnavailable(format!(
             "failed to read default audio output config: {e}"
         ))
     })?;
+    let sample_format = supported.sample_format();
+    let buffer_range = *supported.buffer_size();
+    let default_config: cpal::StreamConfig = supported.into();
 
-    match config.sample_format() {
-        SampleFormat::F32 => build_output_stream::<f32>(
-            &device,
-            config.into(),
-            playback.clone(),
-            airplay_audio_tap.clone(),
-            airplay_local_output_suppressed.clone(),
-            peak_ring.clone(),
-            output_format.clone(),
-            device_lost.clone(),
-        ),
-        SampleFormat::I16 => build_output_stream::<i16>(
-            &device,
-            config.into(),
-            playback.clone(),
-            airplay_audio_tap.clone(),
-            airplay_local_output_suppressed.clone(),
-            peak_ring.clone(),
-            output_format.clone(),
-            device_lost.clone(),
-        ),
-        SampleFormat::U16 => build_output_stream::<u16>(
-            &device,
-            config.into(),
-            playback.clone(),
-            airplay_audio_tap.clone(),
-            airplay_local_output_suppressed.clone(),
-            peak_ring.clone(),
-            output_format.clone(),
-            device_lost.clone(),
-        ),
+    let build = |config: cpal::StreamConfig| match sample_format {
+        SampleFormat::F32 => {
+            build_output_stream::<f32>(&device, config, sources.clone(), device_lost.clone())
+        }
+        SampleFormat::I16 => {
+            build_output_stream::<i16>(&device, config, sources.clone(), device_lost.clone())
+        }
+        SampleFormat::U16 => {
+            build_output_stream::<u16>(&device, config, sources.clone(), device_lost.clone())
+        }
         sample_format => Err(PlaybackError::AudioOutputUnavailable(format!(
             "unsupported audio output sample format: {sample_format:?}"
         ))),
+    };
+
+    if low_latency {
+        // Shared-mode WASAPI reports `Unknown` yet honours a requested size;
+        // its default buffer is several device periods long.
+        let frames = match buffer_range {
+            SupportedBufferSize::Range { min, max } => MIC_OUTPUT_BUFFER_FRAMES.clamp(min, max),
+            SupportedBufferSize::Unknown => MIC_OUTPUT_BUFFER_FRAMES,
+        };
+        let mut config = default_config;
+        config.buffer_size = BufferSize::Fixed(frames);
+        match build(config) {
+            Ok(stream) => return Ok(stream),
+            Err(error) => {
+                tracing::warn!("low-latency output buffer refused, using default: {error}");
+            }
+        }
     }
+    build(default_config)
 }
 
 fn forward_rendered_audio_to_airplay(
@@ -318,17 +420,10 @@ fn downmix_for_airplay_into(samples: &[f32], channels: usize, output: &mut Vec<f
     }
 }
 
-fn write_output_samples<T>(scratch: &[f32], data: &mut [T], suppress_local_output: bool)
+fn write_output_samples<T>(scratch: &[f32], data: &mut [T])
 where
     T: SizedSample + Sample + cpal::FromSample<f32>,
 {
-    if suppress_local_output {
-        for output_sample in data.iter_mut() {
-            *output_sample = T::from_sample(0.0);
-        }
-        return;
-    }
-
     for (input_sample, output_sample) in scratch.iter().zip(data.iter_mut()) {
         *output_sample = T::from_sample(*input_sample);
     }
@@ -340,17 +435,10 @@ mod tests {
     use crate::airplay_stream::AirPlayAudioTap;
 
     #[test]
-    fn write_output_samples_preserves_rendered_audio_when_not_suppressed() {
+    fn write_output_samples_preserves_rendered_audio() {
         let mut output = [0.0_f32; 4];
-        write_output_samples(&[0.1, -0.2, 0.3, -0.4], &mut output, false);
+        write_output_samples(&[0.1, -0.2, 0.3, -0.4], &mut output);
         assert_eq!(output, [0.1, -0.2, 0.3, -0.4]);
-    }
-
-    #[test]
-    fn write_output_samples_silences_local_device_when_suppressed() {
-        let mut output = [1.0_f32; 4];
-        write_output_samples(&[0.1, -0.2, 0.3, -0.4], &mut output, true);
-        assert_eq!(output, [0.0, 0.0, 0.0, 0.0]);
     }
 
     #[test]

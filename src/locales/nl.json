@@ -205,6 +205,7 @@
     }
   },
   "player": {
+    "showLyrics": "Songtekst tonen",
     "previous": "Vorige",
     "play": "Afspelen",
     "loading": "Laden",
@@ -317,7 +318,8 @@
     "singer1": "Zanger 1",
     "singer2": "Zanger 2",
     "both": "Beide",
-    "singer": "Zanger"
+    "singer": "Zanger",
+    "scanToRequest": "Scan om nummers aan te vragen"
   },
   "songEdit": {
     "title": "Nummerinfo bewerken",
@@ -672,6 +674,42 @@
       "description": "Laat het einde van een nummer overlappen met het begin van het volgende via een equal-power-curve.",
       "enable": "Crossfade inschakelen",
       "duration": "Duur"
+    },
+    "microphone": {
+      "label": "Microfoon",
+      "description": "Je stem klinkt samen met de muziek uit de speakers.",
+      "enable": "Microfoon inschakelen",
+      "openFailed": "Kan de microfoon niet openen: {{error}}",
+      "device": "Invoerapparaat",
+      "systemDefault": "Standaardmicrofoon van het systeem",
+      "volume": "Microfoonvolume",
+      "reverb": "Galm",
+      "source": "Microfoonbron",
+      "sourceDevice": "Computermicrofoon",
+      "sourcePhone": "Telefoon",
+      "phoneScan": "Scan met de camera van je telefoon. De telefoon en deze computer moeten op hetzelfde wifi-netwerk zitten.",
+      "phoneWaiting": "Wachten op een telefoon…",
+      "phoneConnected": "Telefoon verbonden",
+      "phoneAddress": "Netwerkadres",
+      "phoneRenew": "Nieuwe QR-code",
+      "phoneRenewHint": "Een nieuwe QR-code verbreekt de huidige telefoon.",
+      "phoneCertHint": "De browser op de telefoon meldt dat de verbinding niet privé is. Dat is normaal: OpenKara gebruikt een eigen certificaat. Tik op Geavanceerd en ga verder naar de pagina.",
+      "phoneNetworkHint": "Als de telefoon de pagina niet opent, sta OpenKara toe in de firewall voor privénetwerken. Gast- en openbare wifi blokkeren dit vaak; gebruik dan een telefoonhotspot.",
+      "hint": "Houd de microfoon uit de buurt van de luidsprekers om rondzingen te voorkomen.",
+      "exclusive": "Ultralage latentie (exclusieve modus)",
+      "exclusiveHint": "Andere apps zijn stil zolang dit aanstaat.",
+      "popFilter": "Popfilter",
+      "popFilterHint": "Dempt de ploffen van de \"p\" en \"b\" van dichtbij.",
+      "phoneUseRemote": "Scan hierboven de code van de telefoonafstandsbediening en start op het microfoontabblad."
+    },
+    "phoneRemote": {
+      "label": "Telefoonafstandsbediening",
+      "description": "Scan om met je telefoon nummers te kiezen, het afspelen te bedienen of te zingen.",
+      "enable": "Telefoons laten verbinden",
+      "startFailed": "Telefoonafstandsbediening kon niet starten: {{error}}",
+      "clients": "Verbonden telefoons: {{count}}",
+      "separateAfterDownload": "Zang scheiden nadat een telefoon een nummer downloadt",
+      "trouble": "Opent de pagina niet op je telefoon?"
     },
     "language": {
       "label": "Taal"
@@ -1066,5 +1104,78 @@
     "unlisted": "Deze video staat niet in de lijst.",
     "popoverTitle": "Een YouTube-link toevoegen",
     "popoverHint": "Openbare video of afspeellijst. Wordt afgespeeld via YouTube — OpenKara downloadt de audio niet."
+  },
+  "phone": {
+    "language": "Taal",
+    "followComputer": "Volg de computer",
+    "tabs": "Onderdelen",
+    "tab": {
+      "now": "Speelt nu",
+      "browse": "Nummers",
+      "queue": "Wachtrij",
+      "mic": "Microfoon"
+    },
+    "noToken": "Deze link heeft geen koppelcode. Scan de QR-code in OpenKara opnieuw.",
+    "lost": "Verbinding met OpenKara verbroken. Opnieuw verbinden…",
+    "failed": "OpenKara kon dat niet doen: {{message}}",
+    "refused": {
+      "token": "Deze QR-code is verlopen. Scan de nieuwe in OpenKara.",
+      "busy": "Een andere telefoon is al de microfoon.",
+      "version": "OpenKara is bijgewerkt. Laad deze pagina opnieuw.",
+      "format": "OpenKara accepteerde deze pagina niet. Laad haar opnieuw.",
+      "off": "De telefoonafstandsbediening staat uit op de computer, dus alleen de microfoon werkt."
+    },
+    "nothingPlaying": "Er speelt niets",
+    "lyrics": "Songtekst",
+    "sound": "Geluid",
+    "noStems": "Scheid de zang van dit nummer om zang en begeleiding apart te regelen.",
+    "library": "Bibliotheek",
+    "searchLibrary": "Zoeken in bibliotheek",
+    "libraryEmpty": "Geen nummers in de bibliotheek",
+    "signInOnComputer": "Meld je op de computer aan bij {{name}} om hier te bladeren.",
+    "requested": "‘{{title}}’ toegevoegd",
+    "requestedMany": "Nummers toegevoegd: {{count}}",
+    "requestSelected": "Aanvragen ({{count}})",
+    "selectAll": "Alles selecteren",
+    "selectNone": "Niets selecteren",
+    "longPressHint": "Lang indrukken om te selecteren",
+    "queued": "In de wachtrij",
+    "downloading": "Downloaden",
+    "dismiss": "‘{{title}}’ verwijderen",
+    "songActions": "Acties voor ‘{{title}}’",
+    "playNow": "Nu afspelen",
+    "playNext": "Hierna afspelen",
+    "separate": "Zang scheiden",
+    "remove": "Uit wachtrij verwijderen",
+    "karaokeReady": "Karaoke",
+    "mic": {
+      "sing": "Zing met deze telefoon",
+      "stop": "Stoppen met zingen",
+      "ready": "Maak van deze telefoon de microfoon.",
+      "level": "Ingangsniveau",
+      "start": "Tik om te zingen",
+      "singing": "Je zingt",
+      "tapStop": "Tik nogmaals om te stoppen",
+      "thisPhone": "Deze telefoon",
+      "keepOpen": "Houd deze pagina open en het scherm aan terwijl je zingt.",
+      "message": {
+        "connecting": "Verbinden…",
+        "live": "Live. Zing maar!",
+        "stopped": "Gestopt.",
+        "noToken": "Deze link heeft geen koppelcode. Scan de QR-code in OpenKara opnieuw.",
+        "noMic": "Deze browser kan hier de microfoon niet gebruiken.",
+        "denied": "Toegang tot de microfoon geweigerd. Sta het toe in de browserinstellingen.",
+        "token": "Deze QR-code is verlopen. Scan de nieuwe in OpenKara.",
+        "busy": "Een andere telefoon is al de microfoon.",
+        "version": "OpenKara is bijgewerkt. Laad deze pagina opnieuw.",
+        "format": "OpenKara accepteerde deze pagina niet. Laad haar opnieuw.",
+        "off": "De telefoonmicrofoon staat uit op de computer.",
+        "lost": "Verbinding met OpenKara verbroken."
+      }
+    },
+    "romanize": "Romaji",
+    "lyricsSettings": "Songtekstinstellingen",
+    "lyricsOffset": "Timing",
+    "lyricsSize": "Tekstgrootte"
   }
 }

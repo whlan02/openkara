@@ -206,6 +206,7 @@
     }
   },
   "player": {
+    "showLyrics": "Mostra il testo",
     "previous": "Precedente",
     "play": "Riproduci",
     "loading": "Caricamento",
@@ -318,7 +319,8 @@
     "singer1": "Cantante 1",
     "singer2": "Cantante 2",
     "both": "Entrambi",
-    "singer": "Cantante"
+    "singer": "Cantante",
+    "scanToRequest": "Scansiona per richiedere brani"
   },
   "songEdit": {
     "title": "Modifica info brano",
@@ -673,6 +675,42 @@
       "description": "Sovrappone la fine di un brano con l'inizio del successivo usando una curva a potenza costante.",
       "enable": "Abilita dissolvenza incrociata",
       "duration": "Durata"
+    },
+    "microphone": {
+      "label": "Microfono",
+      "description": "La tua voce esce dagli altoparlanti insieme alla musica.",
+      "enable": "Attiva microfono",
+      "openFailed": "Impossibile aprire il microfono: {{error}}",
+      "device": "Dispositivo di ingresso",
+      "systemDefault": "Microfono predefinito di sistema",
+      "volume": "Volume microfono",
+      "reverb": "Riverbero",
+      "source": "Sorgente del microfono",
+      "sourceDevice": "Microfono del computer",
+      "sourcePhone": "Telefono",
+      "phoneScan": "Scansiona con la fotocamera del telefono. Il telefono e questo computer devono essere sulla stessa Wi-Fi.",
+      "phoneWaiting": "In attesa di un telefono…",
+      "phoneConnected": "Telefono connesso",
+      "phoneAddress": "Indirizzo di rete",
+      "phoneRenew": "Nuovo codice QR",
+      "phoneRenewHint": "Un nuovo codice QR disconnette il telefono attuale.",
+      "phoneCertHint": "Il browser del telefono dirà che la connessione non è privata. È normale: OpenKara usa un proprio certificato. Tocca Avanzate e prosegui alla pagina.",
+      "phoneNetworkHint": "Se il telefono non apre la pagina, consenti OpenKara nel firewall per le reti private. Le Wi-Fi ospiti e pubbliche spesso lo bloccano; usa l’hotspot del telefono.",
+      "hint": "Tieni il microfono lontano dagli altoparlanti per evitare il feedback.",
+      "exclusive": "Latenza bassissima (modalità esclusiva)",
+      "exclusiveHint": "Le altre app restano mute mentre è attivo.",
+      "popFilter": "Filtro antipop",
+      "popFilterHint": "Attenua i colpi di «p» e «b» quando canti da vicino.",
+      "phoneUseRemote": "Scansiona sopra il codice del telecomando, poi avvia dalla scheda Microfono del telefono."
+    },
+    "phoneRemote": {
+      "label": "Telecomando dal telefono",
+      "description": "Scansiona per scegliere brani, controllare la riproduzione o cantare dal telefono.",
+      "enable": "Consenti ai telefoni di connettersi",
+      "startFailed": "Impossibile avviare il telecomando: {{error}}",
+      "clients": "Telefoni connessi: {{count}}",
+      "separateAfterDownload": "Separa la voce dopo che un telefono scarica un brano",
+      "trouble": "Il telefono non apre la pagina?"
     },
     "language": {
       "label": "Lingua"
@@ -1068,5 +1106,78 @@
     "unlisted": "Questo video non è in elenco.",
     "popoverTitle": "Aggiungi un link YouTube",
     "popoverHint": "Video o playlist pubblici. Si riproduce da YouTube: OpenKara non scarica l’audio."
+  },
+  "phone": {
+    "language": "Lingua",
+    "followComputer": "Come il computer",
+    "tabs": "Sezioni",
+    "tab": {
+      "now": "In riproduzione",
+      "browse": "Brani",
+      "queue": "Coda",
+      "mic": "Microfono"
+    },
+    "noToken": "Questo link non ha un codice di abbinamento. Scansiona di nuovo il codice QR in OpenKara.",
+    "lost": "Connessione a OpenKara persa. Riconnessione…",
+    "failed": "OpenKara non è riuscito a farlo: {{message}}",
+    "refused": {
+      "token": "Questo codice QR è scaduto. Scansiona quello nuovo in OpenKara.",
+      "busy": "Un altro telefono è già il microfono.",
+      "version": "OpenKara è stato aggiornato. Ricarica questa pagina.",
+      "format": "OpenKara non ha accettato questa pagina. Ricaricala.",
+      "off": "Il telecomando dal telefono è disattivato sul computer, quindi funziona solo il microfono."
+    },
+    "nothingPlaying": "Nessuna riproduzione",
+    "lyrics": "Testo",
+    "sound": "Audio",
+    "noStems": "Separa la voce di questo brano per regolare voce e base separatamente.",
+    "library": "Libreria",
+    "searchLibrary": "Cerca nella libreria",
+    "libraryEmpty": "Nessun brano nella libreria",
+    "signInOnComputer": "Accedi a {{name}} sul computer per sfogliarlo qui.",
+    "requested": "Aggiunto «{{title}}»",
+    "requestedMany": "Brani aggiunti: {{count}}",
+    "requestSelected": "Prenota ({{count}})",
+    "selectAll": "Seleziona tutto",
+    "selectNone": "Deseleziona tutto",
+    "longPressHint": "Tieni premuto per selezionare",
+    "queued": "In coda",
+    "downloading": "Download in corso",
+    "dismiss": "Rimuovi «{{title}}»",
+    "songActions": "Azioni per «{{title}}»",
+    "playNow": "Riproduci ora",
+    "playNext": "Riproduci dopo",
+    "separate": "Separa la voce",
+    "remove": "Rimuovi dalla coda",
+    "karaokeReady": "Karaoke",
+    "mic": {
+      "sing": "Canta con questo telefono",
+      "stop": "Smetti di cantare",
+      "ready": "Usa questo telefono come microfono.",
+      "level": "Livello di ingresso",
+      "start": "Tocca per cantare",
+      "singing": "Stai cantando",
+      "tapStop": "Tocca di nuovo per fermare",
+      "thisPhone": "Questo telefono",
+      "keepOpen": "Tieni aperta questa pagina e lo schermo acceso mentre canti.",
+      "message": {
+        "connecting": "Connessione…",
+        "live": "In diretta. Canta!",
+        "stopped": "Interrotto.",
+        "noToken": "Questo link non ha un codice di abbinamento. Scansiona di nuovo il codice QR in OpenKara.",
+        "noMic": "Questo browser non può usare il microfono qui.",
+        "denied": "Accesso al microfono negato. Consentilo nelle impostazioni del browser.",
+        "token": "Questo codice QR è scaduto. Scansiona quello nuovo in OpenKara.",
+        "busy": "Un altro telefono è già il microfono.",
+        "version": "OpenKara è stato aggiornato. Ricarica questa pagina.",
+        "format": "OpenKara non ha accettato questa pagina. Ricaricala.",
+        "off": "Il microfono del telefono è disattivato sul computer.",
+        "lost": "Connessione a OpenKara persa."
+      }
+    },
+    "romanize": "Romaji",
+    "lyricsSettings": "Impostazioni testo",
+    "lyricsOffset": "Sincronia",
+    "lyricsSize": "Dimensione"
   }
 }

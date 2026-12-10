@@ -205,6 +205,7 @@
     }
   },
   "player": {
+    "showLyrics": "Xem lời bài hát",
     "previous": "Trước",
     "play": "Phát",
     "loading": "Đang tải",
@@ -317,7 +318,8 @@
     "singer1": "Ca sĩ 1",
     "singer2": "Ca sĩ 2",
     "both": "Cả hai",
-    "singer": "Ca sĩ"
+    "singer": "Ca sĩ",
+    "scanToRequest": "Quét để chọn bài"
   },
   "songEdit": {
     "title": "Sửa thông tin bài hát",
@@ -672,6 +674,42 @@
       "description": "Chồng phần cuối của một bài hát với phần đầu của bài tiếp theo bằng đường cong công suất bằng nhau.",
       "enable": "Bật chuyển tiếp mờ dần",
       "duration": "Thời lượng"
+    },
+    "microphone": {
+      "label": "Micro",
+      "description": "Giọng của bạn phát cùng nhạc ra loa.",
+      "enable": "Bật micro",
+      "openFailed": "Không mở được micro: {{error}}",
+      "device": "Thiết bị đầu vào",
+      "systemDefault": "Micro mặc định của hệ thống",
+      "volume": "Âm lượng micro",
+      "reverb": "Tiếng vang",
+      "source": "Nguồn micrô",
+      "sourceDevice": "Micrô máy tính",
+      "sourcePhone": "Điện thoại",
+      "phoneScan": "Quét bằng camera điện thoại. Điện thoại và máy tính này phải dùng cùng một Wi-Fi.",
+      "phoneWaiting": "Đang chờ điện thoại…",
+      "phoneConnected": "Đã kết nối điện thoại",
+      "phoneAddress": "Địa chỉ mạng",
+      "phoneRenew": "Mã QR mới",
+      "phoneRenewHint": "Mã QR mới sẽ ngắt điện thoại hiện tại.",
+      "phoneCertHint": "Trình duyệt điện thoại sẽ báo kết nối không riêng tư. Điều này là bình thường: OpenKara dùng chứng chỉ riêng. Nhấn Nâng cao rồi tiếp tục vào trang.",
+      "phoneNetworkHint": "Nếu điện thoại không mở được trang, hãy cho phép OpenKara qua tường lửa trên mạng riêng. Wi-Fi khách và công cộng thường chặn việc này; hãy dùng điểm phát sóng của điện thoại.",
+      "hint": "Để micrô xa loa để tránh hú.",
+      "exclusive": "Độ trễ cực thấp (chế độ độc quyền)",
+      "exclusiveHint": "Ứng dụng khác sẽ mất tiếng khi đang bật.",
+      "popFilter": "Bộ lọc tiếng bụp",
+      "popFilterHint": "Giảm tiếng bụp của âm \"p\" và \"b\" khi hát gần mic.",
+      "phoneUseRemote": "Quét mã điều khiển bằng điện thoại ở trên, rồi bắt đầu ở thẻ Micrô trên điện thoại."
+    },
+    "phoneRemote": {
+      "label": "Điều khiển bằng điện thoại",
+      "description": "Quét để chọn bài, điều khiển phát hoặc hát bằng điện thoại.",
+      "enable": "Cho phép điện thoại kết nối",
+      "startFailed": "Không thể bật điều khiển bằng điện thoại: {{error}}",
+      "clients": "Điện thoại đã kết nối: {{count}}",
+      "separateAfterDownload": "Tách giọng hát sau khi điện thoại tải bài",
+      "trouble": "Điện thoại không mở được trang?"
     },
     "language": {
       "label": "Ngôn ngữ"
@@ -1066,5 +1104,78 @@
     "unlisted": "Video này không được liệt kê.",
     "popoverTitle": "Thêm liên kết YouTube",
     "popoverHint": "Video hoặc danh sách phát công khai. Phát từ YouTube — OpenKara không tải xuống âm thanh."
+  },
+  "phone": {
+    "language": "Ngôn ngữ",
+    "followComputer": "Theo máy tính",
+    "tabs": "Mục",
+    "tab": {
+      "now": "Đang phát",
+      "browse": "Bài hát",
+      "queue": "Hàng chờ",
+      "mic": "Mic"
+    },
+    "noToken": "Liên kết này không có mã ghép nối. Hãy quét lại mã QR trong OpenKara.",
+    "lost": "Mất kết nối với OpenKara. Đang kết nối lại…",
+    "failed": "OpenKara không thực hiện được: {{message}}",
+    "refused": {
+      "token": "Mã QR này đã hết hạn. Hãy quét mã mới trong OpenKara.",
+      "busy": "Một điện thoại khác đang làm mic.",
+      "version": "OpenKara đã được cập nhật. Hãy tải lại trang này.",
+      "format": "OpenKara không chấp nhận trang này. Hãy tải lại.",
+      "off": "Điều khiển bằng điện thoại đang tắt trên máy tính, nên chỉ dùng được mic."
+    },
+    "nothingPlaying": "Không có bài nào đang phát",
+    "lyrics": "Lời bài hát",
+    "sound": "Âm thanh",
+    "noStems": "Tách giọng hát của bài này để chỉnh giọng hát và nhạc nền riêng.",
+    "library": "Thư viện",
+    "searchLibrary": "Tìm trong thư viện",
+    "libraryEmpty": "Thư viện chưa có bài hát",
+    "signInOnComputer": "Đăng nhập {{name}} trên máy tính để duyệt tại đây.",
+    "requested": "Đã thêm “{{title}}”",
+    "requestedMany": "Đã thêm bài hát: {{count}}",
+    "requestSelected": "Chọn bài ({{count}})",
+    "selectAll": "Chọn tất cả",
+    "selectNone": "Bỏ chọn tất cả",
+    "longPressHint": "Nhấn giữ để chọn",
+    "queued": "Đã trong hàng chờ",
+    "downloading": "Đang tải xuống",
+    "dismiss": "Xóa “{{title}}”",
+    "songActions": "Thao tác cho “{{title}}”",
+    "playNow": "Phát ngay",
+    "playNext": "Phát tiếp theo",
+    "separate": "Tách giọng hát",
+    "remove": "Xóa khỏi hàng chờ",
+    "karaokeReady": "Karaoke",
+    "mic": {
+      "sing": "Hát bằng điện thoại này",
+      "stop": "Dừng hát",
+      "ready": "Dùng điện thoại này làm mic.",
+      "level": "Mức đầu vào",
+      "start": "Chạm để hát",
+      "singing": "Đang hát",
+      "tapStop": "Chạm lần nữa để dừng",
+      "thisPhone": "Điện thoại này",
+      "keepOpen": "Hãy giữ trang này mở và màn hình sáng khi hát.",
+      "message": {
+        "connecting": "Đang kết nối…",
+        "live": "Đã kết nối. Hát thôi!",
+        "stopped": "Đã dừng.",
+        "noToken": "Liên kết này không có mã ghép nối. Hãy quét lại mã QR trong OpenKara.",
+        "noMic": "Trình duyệt này không dùng được mic ở đây.",
+        "denied": "Quyền truy cập mic bị từ chối. Hãy cho phép trong cài đặt trình duyệt.",
+        "token": "Mã QR này đã hết hạn. Hãy quét mã mới trong OpenKara.",
+        "busy": "Một điện thoại khác đang làm mic.",
+        "version": "OpenKara đã được cập nhật. Hãy tải lại trang này.",
+        "format": "OpenKara không chấp nhận trang này. Hãy tải lại.",
+        "off": "Mic điện thoại đang tắt trên máy tính.",
+        "lost": "Mất kết nối với OpenKara."
+      }
+    },
+    "romanize": "Phiên âm",
+    "lyricsSettings": "Cài đặt lời",
+    "lyricsOffset": "Độ trễ",
+    "lyricsSize": "Cỡ chữ"
   }
 }

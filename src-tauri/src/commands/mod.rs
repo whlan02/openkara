@@ -11,6 +11,8 @@ pub mod integrity;
 pub mod library_setup;
 pub mod lyrics;
 pub mod maintenance;
+pub mod microphone;
+pub mod phone_remote;
 pub mod playback;
 pub mod playlist;
 pub mod remote_library;

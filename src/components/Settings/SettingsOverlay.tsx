@@ -15,7 +15,9 @@ import { SettingsEqSection } from "./SettingsEqSection";
 import { SettingsExecutionProviderSection } from "./SettingsExecutionProviderSection";
 import { SettingsGeneralSection } from "./SettingsGeneralSection";
 import { SettingsLibrarySection } from "./SettingsLibrarySection";
+import { SettingsMicrophoneSection } from "./SettingsMicrophoneSection";
 import { SettingsOnlineSourcesSection } from "./SettingsOnlineSourcesSection";
+import { SettingsPhoneRemoteSection } from "./SettingsPhoneRemoteSection";
 import { SettingsModelVariantSection } from "./SettingsModelVariantSection";
 import { SettingsRuntimeSection } from "./SettingsRuntimeSection";
 import { SettingsControllerProvider } from "./SettingsController.provider";
@@ -61,6 +63,8 @@ const PAGES: { id: SettingsPage; render: () => ReactNode }[] = [
     id: "playback",
     render: () => (
       <>
+        <SettingsPhoneRemoteSection />
+        <SettingsMicrophoneSection />
         <SettingsEqSection />
         <SettingsCrossfadeSection />
       </>
