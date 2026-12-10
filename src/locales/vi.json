@@ -675,9 +675,8 @@
     },
     "microphone": {
       "label": "Micro",
-      "description": "Phát giọng hát trực tiếp của bạn ra loa cùng nhạc, như micro karaoke.",
+      "description": "Giọng của bạn phát cùng nhạc ra loa.",
       "enable": "Bật micro",
-      "active": "Đang dùng: {{device}}",
       "openFailed": "Không mở được micro: {{error}}",
       "device": "Thiết bị đầu vào",
       "systemDefault": "Micro mặc định của hệ thống",
@@ -685,8 +684,7 @@
       "reverb": "Tiếng vang",
       "source": "Nguồn micrô",
       "sourceDevice": "Micrô máy tính",
-      "sourcePhone": "Điện thoại (quét mã QR)",
-      "phoneOff": "Bật micrô để hiện mã QR.",
+      "sourcePhone": "Điện thoại",
       "phoneScan": "Quét bằng camera điện thoại. Điện thoại và máy tính này phải dùng cùng một Wi-Fi.",
       "phoneWaiting": "Đang chờ điện thoại…",
       "phoneConnected": "Đã kết nối điện thoại",
@@ -697,16 +695,17 @@
       "phoneNetworkHint": "Nếu điện thoại không mở được trang, hãy cho phép OpenKara qua tường lửa trên mạng riêng. Wi-Fi khách và công cộng thường chặn việc này; hãy dùng điểm phát sóng của điện thoại.",
       "hint": "Để micrô xa loa để tránh hú.",
       "exclusive": "Độ trễ cực thấp (chế độ độc quyền)",
-      "exclusiveHint": "Khi micrô đang bật, các ứng dụng khác sẽ không phát được âm thanh trên các thiết bị này. Thiết bị không hỗ trợ sẽ dùng chế độ thường."
+      "exclusiveHint": "Ứng dụng khác sẽ mất tiếng khi đang bật.",
+      "phoneUseRemote": "Quét mã điều khiển bằng điện thoại ở trên, rồi bắt đầu ở thẻ Micrô trên điện thoại."
     },
     "phoneRemote": {
       "label": "Điều khiển bằng điện thoại",
-      "description": "Chọn bài, sắp xếp hàng chờ và điều khiển phát nhạc từ trình duyệt điện thoại, như điều khiển karaoke.",
+      "description": "Quét để chọn bài, điều khiển phát hoặc hát bằng điện thoại.",
       "enable": "Cho phép điện thoại kết nối",
       "startFailed": "Không thể bật điều khiển bằng điện thoại: {{error}}",
-      "off": "Bật để hiện mã QR. Tự tắt khi thoát OpenKara.",
       "clients": "Điện thoại đã kết nối: {{count}}",
-      "separateAfterDownload": "Tách giọng hát sau khi điện thoại tải bài"
+      "separateAfterDownload": "Tách giọng hát sau khi điện thoại tải bài",
+      "trouble": "Điện thoại không mở được trang?"
     },
     "language": {
       "label": "Ngôn ngữ"

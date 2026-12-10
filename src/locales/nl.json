@@ -675,9 +675,8 @@
     },
     "microphone": {
       "label": "Microfoon",
-      "description": "Speelt je live stem samen met de muziek af via de luidsprekers, zoals een karaokemicrofoon.",
+      "description": "Je stem klinkt samen met de muziek uit de speakers.",
       "enable": "Microfoon inschakelen",
-      "active": "Live via {{device}}",
       "openFailed": "Kan de microfoon niet openen: {{error}}",
       "device": "Invoerapparaat",
       "systemDefault": "Standaardmicrofoon van het systeem",
@@ -685,8 +684,7 @@
       "reverb": "Galm",
       "source": "Microfoonbron",
       "sourceDevice": "Computermicrofoon",
-      "sourcePhone": "Telefoon (QR-code scannen)",
-      "phoneOff": "Zet de microfoon aan om de QR-code te tonen.",
+      "sourcePhone": "Telefoon",
       "phoneScan": "Scan met de camera van je telefoon. De telefoon en deze computer moeten op hetzelfde wifi-netwerk zitten.",
       "phoneWaiting": "Wachten op een telefoon…",
       "phoneConnected": "Telefoon verbonden",
@@ -697,16 +695,17 @@
       "phoneNetworkHint": "Als de telefoon de pagina niet opent, sta OpenKara toe in de firewall voor privénetwerken. Gast- en openbare wifi blokkeren dit vaak; gebruik dan een telefoonhotspot.",
       "hint": "Houd de microfoon uit de buurt van de luidsprekers om rondzingen te voorkomen.",
       "exclusive": "Ultralage latentie (exclusieve modus)",
-      "exclusiveHint": "Terwijl de microfoon aan staat, zijn andere apps stil op deze audioapparaten. Niet-ondersteunde apparaten houden de normale modus."
+      "exclusiveHint": "Andere apps zijn stil zolang dit aanstaat.",
+      "phoneUseRemote": "Scan hierboven de code van de telefoonafstandsbediening en start op het microfoontabblad."
     },
     "phoneRemote": {
       "label": "Telefoonafstandsbediening",
-      "description": "Kies nummers, wijzig de wachtrij en bedien het afspelen vanuit de browser van een telefoon, zoals een karaoke-afstandsbediening.",
+      "description": "Scan om met je telefoon nummers te kiezen, het afspelen te bedienen of te zingen.",
       "enable": "Telefoons laten verbinden",
       "startFailed": "Telefoonafstandsbediening kon niet starten: {{error}}",
-      "off": "Zet dit aan om de QR-code te tonen. Het gaat uit als OpenKara stopt.",
       "clients": "Verbonden telefoons: {{count}}",
-      "separateAfterDownload": "Zang scheiden nadat een telefoon een nummer downloadt"
+      "separateAfterDownload": "Zang scheiden nadat een telefoon een nummer downloadt",
+      "trouble": "Opent de pagina niet op je telefoon?"
     },
     "language": {
       "label": "Taal"

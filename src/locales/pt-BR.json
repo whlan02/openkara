@@ -676,9 +676,8 @@
     },
     "microphone": {
       "label": "Microfone",
-      "description": "Toca sua voz ao vivo pelos alto-falantes junto com a música, como um microfone de karaokê.",
+      "description": "Sua voz sai nas caixas junto com a música.",
       "enable": "Ativar microfone",
-      "active": "Ao vivo de {{device}}",
       "openFailed": "Não foi possível abrir o microfone: {{error}}",
       "device": "Dispositivo de entrada",
       "systemDefault": "Microfone padrão do sistema",
@@ -686,8 +685,7 @@
       "reverb": "Reverberação",
       "source": "Fonte do microfone",
       "sourceDevice": "Microfone do computador",
-      "sourcePhone": "Celular (escanear código QR)",
-      "phoneOff": "Ative o microfone para mostrar o código QR.",
+      "sourcePhone": "Celular",
       "phoneScan": "Escaneie com a câmera do celular. O celular e este computador precisam estar na mesma Wi-Fi.",
       "phoneWaiting": "Aguardando um celular…",
       "phoneConnected": "Celular conectado",
@@ -698,16 +696,17 @@
       "phoneNetworkHint": "Se o celular não abrir a página, permita o OpenKara no firewall para redes privadas. Wi-Fi de visitantes e públicas costumam bloquear isso; use o roteador do celular.",
       "hint": "Mantenha o microfone longe das caixas de som para evitar microfonia.",
       "exclusive": "Latência ultrabaixa (modo exclusivo)",
-      "exclusiveHint": "Com o microfone ligado, outros apps ficam sem som nesses dispositivos de áudio. Dispositivos sem suporte continuam no modo normal."
+      "exclusiveHint": "Outros apps ficam sem som enquanto estiver ligado.",
+      "phoneUseRemote": "Escaneie acima o código do controle pelo celular e comece na aba Microfone."
     },
     "phoneRemote": {
       "label": "Controle pelo celular",
-      "description": "Escolha músicas, mude a fila e controle a reprodução pelo navegador do celular, como um controle de karaokê.",
+      "description": "Escaneie para escolher músicas, controlar a reprodução ou cantar pelo celular.",
       "enable": "Permitir que celulares se conectem",
       "startFailed": "Não foi possível iniciar o controle pelo celular: {{error}}",
-      "off": "Ative para mostrar o código QR. Ele desliga quando o OpenKara fecha.",
       "clients": "Celulares conectados: {{count}}",
-      "separateAfterDownload": "Separar a voz depois que um celular baixar uma música"
+      "separateAfterDownload": "Separar a voz depois que um celular baixar uma música",
+      "trouble": "O celular não abre a página?"
     },
     "language": {
       "label": "Idioma"

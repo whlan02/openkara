@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { Switch } from "@/components/ui/switch";
 import { useBackend } from "@/lib/backend";
 import { usePhoneRemoteStore } from "@/runtime/phone-remote/phone-remote-store";
 import type { PhoneRemoteState } from "@/types/ipc";
@@ -9,8 +10,6 @@ import { SettingsSectionCard } from "./SettingsSectionCard";
 const POLL_MS = 2000;
 const selectClassName =
   "w-full rounded-md border border-[var(--color-border-light)] bg-[var(--color-surface)] px-2 py-1.5 text-[13px] text-[var(--color-text)] focus:border-[var(--color-accent)] focus:outline-none";
-const checkboxClassName =
-  "h-4 w-4 rounded border-[var(--color-border-light)] bg-[var(--color-surface)] accent-[var(--color-accent)]";
 
 export function SettingsPhoneRemoteSection() {
   const { t } = useTranslation();
@@ -56,34 +55,26 @@ export function SettingsPhoneRemoteSection() {
     <SettingsSectionCard
       title={t("settings.phoneRemote.label")}
       description={t("settings.phoneRemote.description")}
+      action={
+        <Switch
+          size="md"
+          aria-label={t("settings.phoneRemote.enable")}
+          checked={enabled}
+          disabled={state === null || busy}
+          onCheckedChange={(next) =>
+            void run(() => phoneRemote.setEnabled(next))
+          }
+        />
+      }
     >
-      <div className="space-y-4">
-        <label className="flex items-center gap-3">
-          <input
-            type="checkbox"
-            checked={enabled}
-            disabled={state === null || busy}
-            onChange={(event) => {
-              const next = event.target.checked;
-              void run(() => phoneRemote.setEnabled(next));
-            }}
-            className={checkboxClassName}
-          />
-          <span className="text-[13px] text-[var(--color-text)]">
-            {t("settings.phoneRemote.enable")}
-          </span>
-        </label>
+      {error ? (
+        <p role="alert" className="text-[11px] text-[var(--color-destructive)]">
+          {t("settings.phoneRemote.startFailed", { error })}
+        </p>
+      ) : null}
 
-        {error ? (
-          <p
-            role="alert"
-            className="text-[11px] text-[var(--color-destructive)]"
-          >
-            {t("settings.phoneRemote.startFailed", { error })}
-          </p>
-        ) : null}
-
-        {enabled && state && state.urls.length > 0 ? (
+      {enabled && state && state.urls.length > 0 ? (
+        <>
           <PhoneLinkQr
             idPrefix="settings-phone-remote"
             urls={state.urls}
@@ -99,28 +90,21 @@ export function SettingsPhoneRemoteSection() {
               </p>
             }
           />
-        ) : (
-          <p className="text-[12px] text-[var(--color-text-dim)]">
-            {t("settings.phoneRemote.off")}
-          </p>
-        )}
-
-        <label className="flex items-center gap-3 border-t border-[var(--color-border)] pt-4">
-          <input
-            type="checkbox"
-            checked={separateAfterDownload}
-            onChange={(event) =>
-              usePhoneRemoteStore
-                .getState()
-                .setSeparateAfterDownload(event.target.checked)
-            }
-            className={checkboxClassName}
-          />
-          <span className="text-[13px] text-[var(--color-text)]">
-            {t("settings.phoneRemote.separateAfterDownload")}
-          </span>
-        </label>
-      </div>
+          <div className="flex items-center justify-between gap-4 border-t border-[var(--color-border)] pt-3">
+            <span className="text-[13px] text-[var(--color-text)]">
+              {t("settings.phoneRemote.separateAfterDownload")}
+            </span>
+            <Switch
+              size="md"
+              aria-label={t("settings.phoneRemote.separateAfterDownload")}
+              checked={separateAfterDownload}
+              onCheckedChange={(next) =>
+                usePhoneRemoteStore.getState().setSeparateAfterDownload(next)
+              }
+            />
+          </div>
+        </>
+      ) : null}
     </SettingsSectionCard>
   );
 }

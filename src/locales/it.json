@@ -676,9 +676,8 @@
     },
     "microphone": {
       "label": "Microfono",
-      "description": "Riproduce la tua voce dal vivo dagli altoparlanti insieme alla musica, come un microfono da karaoke.",
+      "description": "La tua voce esce dagli altoparlanti insieme alla musica.",
       "enable": "Attiva microfono",
-      "active": "Dal vivo da {{device}}",
       "openFailed": "Impossibile aprire il microfono: {{error}}",
       "device": "Dispositivo di ingresso",
       "systemDefault": "Microfono predefinito di sistema",
@@ -686,8 +685,7 @@
       "reverb": "Riverbero",
       "source": "Sorgente del microfono",
       "sourceDevice": "Microfono del computer",
-      "sourcePhone": "Telefono (scansiona un codice QR)",
-      "phoneOff": "Attiva il microfono per mostrare il codice QR.",
+      "sourcePhone": "Telefono",
       "phoneScan": "Scansiona con la fotocamera del telefono. Il telefono e questo computer devono essere sulla stessa Wi-Fi.",
       "phoneWaiting": "In attesa di un telefono…",
       "phoneConnected": "Telefono connesso",
@@ -698,16 +696,17 @@
       "phoneNetworkHint": "Se il telefono non apre la pagina, consenti OpenKara nel firewall per le reti private. Le Wi-Fi ospiti e pubbliche spesso lo bloccano; usa l’hotspot del telefono.",
       "hint": "Tieni il microfono lontano dagli altoparlanti per evitare il feedback.",
       "exclusive": "Latenza bassissima (modalità esclusiva)",
-      "exclusiveHint": "Con il microfono acceso, le altre app sono mute su questi dispositivi audio. I dispositivi non supportati usano la modalità normale."
+      "exclusiveHint": "Le altre app restano mute mentre è attivo.",
+      "phoneUseRemote": "Scansiona sopra il codice del telecomando, poi avvia dalla scheda Microfono del telefono."
     },
     "phoneRemote": {
       "label": "Telecomando dal telefono",
-      "description": "Scegli le canzoni, cambia la coda e controlla la riproduzione dal browser del telefono, come un telecomando da karaoke.",
+      "description": "Scansiona per scegliere brani, controllare la riproduzione o cantare dal telefono.",
       "enable": "Consenti ai telefoni di connettersi",
       "startFailed": "Impossibile avviare il telecomando: {{error}}",
-      "off": "Attivalo per mostrare il codice QR. Si spegne quando chiudi OpenKara.",
       "clients": "Telefoni connessi: {{count}}",
-      "separateAfterDownload": "Separa la voce dopo che un telefono scarica un brano"
+      "separateAfterDownload": "Separa la voce dopo che un telefono scarica un brano",
+      "trouble": "Il telefono non apre la pagina?"
     },
     "language": {
       "label": "Lingua"

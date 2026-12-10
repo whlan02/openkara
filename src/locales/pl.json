@@ -677,9 +677,8 @@
     },
     "microphone": {
       "label": "Mikrofon",
-      "description": "Odtwarzaj swój głos na żywo przez głośniki razem z muzyką, jak mikrofon karaoke.",
+      "description": "Twój głos gra z muzyką przez głośniki.",
       "enable": "Włącz mikrofon",
-      "active": "Na żywo z {{device}}",
       "openFailed": "Nie można otworzyć mikrofonu: {{error}}",
       "device": "Urządzenie wejściowe",
       "systemDefault": "Domyślny mikrofon systemu",
@@ -687,8 +686,7 @@
       "reverb": "Pogłos",
       "source": "Źródło mikrofonu",
       "sourceDevice": "Mikrofon komputera",
-      "sourcePhone": "Telefon (zeskanuj kod QR)",
-      "phoneOff": "Włącz mikrofon, aby zobaczyć kod QR.",
+      "sourcePhone": "Telefon",
       "phoneScan": "Zeskanuj aparatem telefonu. Telefon i ten komputer muszą być w tej samej sieci Wi-Fi.",
       "phoneWaiting": "Czekam na telefon…",
       "phoneConnected": "Telefon połączony",
@@ -699,16 +697,17 @@
       "phoneNetworkHint": "Jeśli telefon nie otwiera strony, zezwól OpenKara w zaporze dla sieci prywatnych. Sieci Wi-Fi dla gości i publiczne często to blokują; użyj hotspotu w telefonie.",
       "hint": "Trzymaj mikrofon z dala od głośników, aby uniknąć sprzężenia.",
       "exclusive": "Bardzo małe opóźnienie (tryb wyłączny)",
-      "exclusiveHint": "Gdy mikrofon jest włączony, inne aplikacje nie odtwarzają dźwięku na tych urządzeniach. Nieobsługiwane urządzenia działają w zwykłym trybie."
+      "exclusiveHint": "Inne aplikacje milkną, gdy to jest włączone.",
+      "phoneUseRemote": "Zeskanuj kod pilota powyżej i zacznij na karcie Mikrofon w telefonie."
     },
     "phoneRemote": {
       "label": "Pilot w telefonie",
-      "description": "Wybieraj utwory, zmieniaj kolejkę i steruj odtwarzaniem z przeglądarki telefonu, jak pilotem karaoke.",
+      "description": "Zeskanuj, aby z telefonu wybierać utwory, sterować odtwarzaniem lub śpiewać.",
       "enable": "Pozwól telefonom się łączyć",
       "startFailed": "Nie udało się uruchomić pilota: {{error}}",
-      "off": "Włącz, aby pokazać kod QR. Wyłącza się po zamknięciu OpenKara.",
       "clients": "Połączone telefony: {{count}}",
-      "separateAfterDownload": "Oddziel wokal po pobraniu utworu z telefonu"
+      "separateAfterDownload": "Oddziel wokal po pobraniu utworu z telefonu",
+      "trouble": "Telefon nie otwiera strony?"
     },
     "language": {
       "label": "Język"

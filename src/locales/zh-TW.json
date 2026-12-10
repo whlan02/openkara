@@ -679,9 +679,8 @@
     },
     "microphone": {
       "label": "麥克風",
-      "description": "像 KTV 麥克風一樣，把你的即時人聲和伴奏一起從喇叭播放出來。",
+      "description": "你的人聲和伴奏一起從喇叭播放。",
       "enable": "開啟麥克風",
-      "active": "正在使用：{{device}}",
       "openFailed": "無法開啟麥克風：{{error}}",
       "device": "輸入裝置",
       "systemDefault": "系統預設麥克風",
@@ -689,8 +688,7 @@
       "reverb": "殘響",
       "source": "麥克風來源",
       "sourceDevice": "電腦麥克風",
-      "sourcePhone": "手機（掃 QR 碼）",
-      "phoneOff": "開啟麥克風後會顯示 QR 碼。",
+      "sourcePhone": "手機",
       "phoneScan": "用手機相機掃碼。手機和這台電腦要連同一個 Wi-Fi。",
       "phoneWaiting": "等待手機連線…",
       "phoneConnected": "手機已連線",
@@ -701,16 +699,17 @@
       "phoneNetworkHint": "如果手機打不開頁面，請在防火牆中允許 OpenKara 使用私人網路。訪客與公共 Wi-Fi 常會阻擋裝置互連，可改用手機熱點。",
       "hint": "麥克風離喇叭遠一點，避免嘯叫。",
       "exclusive": "超低延遲（獨佔模式）",
-      "exclusiveHint": "麥克風開啟時，其他軟體在這些音訊裝置上沒有聲音。裝置不支援時自動使用一般模式。"
+      "exclusiveHint": "開啟後其他軟體會沒有聲音。",
+      "phoneUseRemote": "掃上面「手機點歌台」的 QR Code，在手機的麥克風頁開始。"
     },
     "phoneRemote": {
       "label": "手機點歌台",
-      "description": "用手機瀏覽器點歌、排隊和控制播放，就像 KTV 點歌台。",
+      "description": "掃碼用手機點歌、控制播放、當麥克風。",
       "enable": "允許手機連線",
       "startFailed": "無法啟動手機點歌台：{{error}}",
-      "off": "開啟後顯示 QR 碼。結束 OpenKara 時自動關閉。",
       "clients": "已連線手機：{{count}}",
-      "separateAfterDownload": "手機點歌下載後自動分軌"
+      "separateAfterDownload": "手機點歌下載後自動分軌",
+      "trouble": "手機打不開頁面？"
     },
     "language": {
       "label": "語言"

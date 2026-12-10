@@ -676,9 +676,8 @@
     },
     "microphone": {
       "label": "Microphone",
-      "description": "Diffuse ta voix en direct sur les haut-parleurs avec la musique, comme un micro de karaoké.",
+      "description": "Votre voix sort des enceintes avec la musique.",
       "enable": "Activer le microphone",
-      "active": "En direct depuis {{device}}",
       "openFailed": "Impossible d’ouvrir le microphone : {{error}}",
       "device": "Périphérique d’entrée",
       "systemDefault": "Microphone par défaut du système",
@@ -686,8 +685,7 @@
       "reverb": "Réverbération",
       "source": "Source du micro",
       "sourceDevice": "Micro de l’ordinateur",
-      "sourcePhone": "Téléphone (scanner un QR code)",
-      "phoneOff": "Activez le micro pour afficher le QR code.",
+      "sourcePhone": "Téléphone",
       "phoneScan": "Scannez avec l’appareil photo du téléphone. Le téléphone et cet ordinateur doivent être sur le même Wi-Fi.",
       "phoneWaiting": "En attente d’un téléphone…",
       "phoneConnected": "Téléphone connecté",
@@ -698,16 +696,17 @@
       "phoneNetworkHint": "Si le téléphone n’ouvre pas la page, autorisez OpenKara dans le pare-feu pour les réseaux privés. Les Wi-Fi invités et publics bloquent souvent cela ; utilisez plutôt un partage de connexion.",
       "hint": "Éloignez le micro des haut-parleurs pour éviter l’effet Larsen.",
       "exclusive": "Latence ultra-faible (mode exclusif)",
-      "exclusiveHint": "Quand le micro est activé, les autres applications sont muettes sur ces périphériques audio. Les périphériques non compatibles gardent le mode normal."
+      "exclusiveHint": "Les autres applications sont muettes pendant ce temps.",
+      "phoneUseRemote": "Scannez le code de la télécommande ci-dessus, puis démarrez dans l'onglet Micro du téléphone."
     },
     "phoneRemote": {
       "label": "Télécommande mobile",
-      "description": "Choisissez des chansons, gérez la file et contrôlez la lecture depuis le navigateur d’un téléphone, comme une télécommande de karaoké.",
+      "description": "Scannez pour choisir des chansons, piloter la lecture ou chanter avec le téléphone.",
       "enable": "Autoriser les téléphones à se connecter",
       "startFailed": "Impossible de démarrer la télécommande : {{error}}",
-      "off": "Activez cette option pour afficher le QR code. Elle se désactive quand OpenKara se ferme.",
       "clients": "Téléphones connectés : {{count}}",
-      "separateAfterDownload": "Séparer la voix après un téléchargement depuis un téléphone"
+      "separateAfterDownload": "Séparer la voix après un téléchargement depuis un téléphone",
+      "trouble": "La page ne s'ouvre pas sur le téléphone ?"
     },
     "language": {
       "label": "Langue"

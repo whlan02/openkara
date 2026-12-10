@@ -676,9 +676,8 @@
     },
     "microphone": {
       "label": "Micrófono",
-      "description": "Reproduce tu voz en directo por los altavoces junto con la música, como un micrófono de karaoke.",
+      "description": "Tu voz suena con la música por los altavoces.",
       "enable": "Activar micrófono",
-      "active": "En directo desde {{device}}",
       "openFailed": "No se pudo abrir el micrófono: {{error}}",
       "device": "Dispositivo de entrada",
       "systemDefault": "Micrófono predeterminado del sistema",
@@ -686,8 +685,7 @@
       "reverb": "Reverberación",
       "source": "Fuente del micrófono",
       "sourceDevice": "Micrófono del ordenador",
-      "sourcePhone": "Teléfono (escanear código QR)",
-      "phoneOff": "Activa el micrófono para ver el código QR.",
+      "sourcePhone": "Móvil",
       "phoneScan": "Escanéalo con la cámara del teléfono. El teléfono y este ordenador deben estar en la misma Wi-Fi.",
       "phoneWaiting": "Esperando un teléfono…",
       "phoneConnected": "Teléfono conectado",
@@ -698,16 +696,17 @@
       "phoneNetworkHint": "Si el teléfono no abre la página, permite OpenKara en el firewall para redes privadas. Las redes Wi-Fi de invitados y públicas suelen bloquearlo; usa la zona Wi-Fi del teléfono.",
       "hint": "Mantén el micrófono lejos de los altavoces para evitar acoples.",
       "exclusive": "Latencia ultrabaja (modo exclusivo)",
-      "exclusiveHint": "Con el micrófono encendido, otras aplicaciones no suenan en estos dispositivos de audio. Los dispositivos no compatibles usan el modo normal."
+      "exclusiveHint": "Las demás apps quedan en silencio mientras está activado.",
+      "phoneUseRemote": "Escanea arriba el código del control desde el móvil y empieza en la pestaña Micrófono."
     },
     "phoneRemote": {
       "label": "Control remoto del teléfono",
-      "description": "Elige canciones, cambia la cola y controla la reproducción desde el navegador del teléfono, como el mando de un karaoke.",
+      "description": "Escanea para elegir canciones, controlar la reproducción o cantar desde el móvil.",
       "enable": "Permitir que se conecten teléfonos",
       "startFailed": "No se pudo iniciar el control remoto: {{error}}",
-      "off": "Actívalo para ver el código QR. Se apaga al cerrar OpenKara.",
       "clients": "Teléfonos conectados: {{count}}",
-      "separateAfterDownload": "Separar la voz cuando un teléfono descarga una canción"
+      "separateAfterDownload": "Separar la voz cuando un teléfono descarga una canción",
+      "trouble": "¿El móvil no abre la página?"
     },
     "language": {
       "label": "Idioma"

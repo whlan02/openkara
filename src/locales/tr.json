@@ -675,9 +675,8 @@
     },
     "microphone": {
       "label": "Mikrofon",
-      "description": "Canlı sesini müzikle birlikte hoparlörlerden çalar, karaoke mikrofonu gibi.",
+      "description": "Sesiniz müzikle birlikte hoparlörlerden duyulur.",
       "enable": "Mikrofonu aç",
-      "active": "Canlı: {{device}}",
       "openFailed": "Mikrofon açılamadı: {{error}}",
       "device": "Giriş aygıtı",
       "systemDefault": "Sistem varsayılan mikrofonu",
@@ -685,8 +684,7 @@
       "reverb": "Yankı",
       "source": "Mikrofon kaynağı",
       "sourceDevice": "Bilgisayar mikrofonu",
-      "sourcePhone": "Telefon (QR kodu tara)",
-      "phoneOff": "QR kodunu görmek için mikrofonu açın.",
+      "sourcePhone": "Telefon",
       "phoneScan": "Telefon kamerasıyla tarayın. Telefon ve bu bilgisayar aynı Wi-Fi ağında olmalı.",
       "phoneWaiting": "Telefon bekleniyor…",
       "phoneConnected": "Telefon bağlandı",
@@ -697,16 +695,17 @@
       "phoneNetworkHint": "Telefon sayfayı açamıyorsa güvenlik duvarında özel ağlar için OpenKara'ya izin verin. Misafir ve herkese açık Wi-Fi ağları bunu sıkça engeller; telefonun erişim noktasını kullanın.",
       "hint": "Geri beslemeyi önlemek için mikrofonu hoparlörlerden uzak tutun.",
       "exclusive": "Çok düşük gecikme (özel mod)",
-      "exclusiveHint": "Mikrofon açıkken diğer uygulamalar bu ses aygıtlarında ses çıkaramaz. Desteklemeyen aygıtlar normal modda kalır."
+      "exclusiveHint": "Açıkken diğer uygulamaların sesi çıkmaz.",
+      "phoneUseRemote": "Yukarıdaki telefon kumandası kodunu tarayın, ardından telefonda Mikrofon sekmesinden başlayın."
     },
     "phoneRemote": {
       "label": "Telefon kumandası",
-      "description": "Telefon tarayıcısından şarkı seçin, sırayı değiştirin ve çalmayı kontrol edin; tıpkı bir karaoke kumandası gibi.",
+      "description": "Telefondan şarkı seçmek, çalmayı yönetmek veya söylemek için tarayın.",
       "enable": "Telefonların bağlanmasına izin ver",
       "startFailed": "Telefon kumandası başlatılamadı: {{error}}",
-      "off": "QR kodunu göstermek için açın. OpenKara kapanınca kapanır.",
       "clients": "Bağlı telefonlar: {{count}}",
-      "separateAfterDownload": "Telefondan indirilen şarkının vokalini ayır"
+      "separateAfterDownload": "Telefondan indirilen şarkının vokalini ayır",
+      "trouble": "Telefon sayfayı açamıyor mu?"
     },
     "language": {
       "label": "Dil"

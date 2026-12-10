@@ -675,9 +675,8 @@
     },
     "microphone": {
       "label": "Mikrofon",
-      "description": "Putar suara langsungmu lewat speaker bersama musik, seperti mikrofon karaoke.",
+      "description": "Suara Anda keluar bersama musik lewat speaker.",
       "enable": "Nyalakan mikrofon",
-      "active": "Langsung dari {{device}}",
       "openFailed": "Tidak dapat membuka mikrofon: {{error}}",
       "device": "Perangkat input",
       "systemDefault": "Mikrofon bawaan sistem",
@@ -685,8 +684,7 @@
       "reverb": "Gema",
       "source": "Sumber mikrofon",
       "sourceDevice": "Mikrofon komputer",
-      "sourcePhone": "Ponsel (pindai kode QR)",
-      "phoneOff": "Nyalakan mikrofon untuk menampilkan kode QR.",
+      "sourcePhone": "Ponsel",
       "phoneScan": "Pindai dengan kamera ponsel. Ponsel dan komputer ini harus berada di Wi-Fi yang sama.",
       "phoneWaiting": "Menunggu ponsel…",
       "phoneConnected": "Ponsel terhubung",
@@ -697,16 +695,17 @@
       "phoneNetworkHint": "Jika ponsel tidak bisa membuka halaman, izinkan OpenKara di firewall untuk jaringan pribadi. Wi-Fi tamu dan publik sering memblokirnya; gunakan hotspot ponsel.",
       "hint": "Jauhkan mikrofon dari speaker agar tidak berdenging.",
       "exclusive": "Latensi sangat rendah (mode eksklusif)",
-      "exclusiveHint": "Saat mikrofon aktif, aplikasi lain tidak bersuara di perangkat audio ini. Perangkat yang tidak mendukung tetap memakai mode biasa."
+      "exclusiveHint": "Aplikasi lain tidak bersuara selama ini aktif.",
+      "phoneUseRemote": "Pindai kode Remote Ponsel di atas, lalu mulai di tab Mikrofon pada ponsel."
     },
     "phoneRemote": {
       "label": "Remote ponsel",
-      "description": "Pilih lagu, atur antrean, dan kendalikan pemutaran dari browser ponsel, seperti remote karaoke.",
+      "description": "Pindai untuk memilih lagu, mengatur pemutaran, atau bernyanyi dari ponsel.",
       "enable": "Izinkan ponsel terhubung",
       "startFailed": "Tidak dapat memulai remote ponsel: {{error}}",
-      "off": "Nyalakan untuk menampilkan kode QR. Akan mati saat OpenKara ditutup.",
       "clients": "Ponsel terhubung: {{count}}",
-      "separateAfterDownload": "Pisahkan vokal setelah ponsel mengunduh lagu"
+      "separateAfterDownload": "Pisahkan vokal setelah ponsel mengunduh lagu",
+      "trouble": "Ponsel tidak bisa membuka halaman?"
     },
     "language": {
       "label": "Bahasa"

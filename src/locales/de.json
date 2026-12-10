@@ -675,9 +675,8 @@
     },
     "microphone": {
       "label": "Mikrofon",
-      "description": "Gibt deine Live-Stimme zusammen mit der Musik über die Lautsprecher aus – wie ein Karaoke-Mikrofon.",
+      "description": "Deine Stimme läuft mit der Musik über die Lautsprecher.",
       "enable": "Mikrofon einschalten",
-      "active": "Live über {{device}}",
       "openFailed": "Mikrofon konnte nicht geöffnet werden: {{error}}",
       "device": "Eingabegerät",
       "systemDefault": "Standardmikrofon des Systems",
@@ -685,8 +684,7 @@
       "reverb": "Hall",
       "source": "Mikrofonquelle",
       "sourceDevice": "Computermikrofon",
-      "sourcePhone": "Smartphone (QR-Code scannen)",
-      "phoneOff": "Schalte das Mikrofon ein, um den QR-Code anzuzeigen.",
+      "sourcePhone": "Handy",
       "phoneScan": "Mit der Smartphone-Kamera scannen. Smartphone und Computer müssen im selben WLAN sein.",
       "phoneWaiting": "Warte auf ein Smartphone…",
       "phoneConnected": "Smartphone verbunden",
@@ -697,16 +695,17 @@
       "phoneNetworkHint": "Wenn sich die Seite nicht öffnet, erlaube OpenKara in der Firewall für private Netzwerke. Gast- und öffentliche WLANs blockieren das oft; nutze dann einen Smartphone-Hotspot.",
       "hint": "Halte das Mikrofon von den Lautsprechern fern, um Rückkopplungen zu vermeiden.",
       "exclusive": "Extrem niedrige Latenz (Exklusivmodus)",
-      "exclusiveHint": "Solange das Mikrofon an ist, bleiben andere Apps auf diesen Audiogeräten stumm. Nicht unterstützte Geräte nutzen den normalen Modus."
+      "exclusiveHint": "Andere Apps sind währenddessen stumm.",
+      "phoneUseRemote": "Scanne oben den Code der Handy-Fernbedienung und starte im Mikrofon-Tab auf dem Handy."
     },
     "phoneRemote": {
       "label": "Smartphone-Fernbedienung",
-      "description": "Wähle Songs, ändere die Warteschlange und steuere die Wiedergabe im Smartphone-Browser – wie eine Karaoke-Fernbedienung.",
+      "description": "Scannen, um am Handy Songs zu wählen, die Wiedergabe zu steuern oder zu singen.",
       "enable": "Smartphones verbinden lassen",
       "startFailed": "Smartphone-Fernbedienung konnte nicht starten: {{error}}",
-      "off": "Schalte dies ein, um den QR-Code anzuzeigen. Beim Beenden von OpenKara wird es ausgeschaltet.",
       "clients": "Verbundene Smartphones: {{count}}",
-      "separateAfterDownload": "Gesang trennen, nachdem ein Smartphone einen Song lädt"
+      "separateAfterDownload": "Gesang trennen, nachdem ein Smartphone einen Song lädt",
+      "trouble": "Seite öffnet sich auf dem Handy nicht?"
     },
     "language": {
       "label": "Sprache"

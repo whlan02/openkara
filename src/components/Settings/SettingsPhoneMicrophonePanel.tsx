@@ -1,4 +1,5 @@
 import { useTranslation } from "react-i18next";
+import { usePhoneRemoteStore } from "@/runtime/phone-remote/phone-remote-store";
 import type { MicrophoneState } from "@/types/ipc";
 import { PhoneLinkQr } from "./PhoneLinkQr";
 
@@ -16,17 +17,39 @@ export function SettingsPhoneMicrophonePanel({
   selectClassName,
 }: SettingsPhoneMicrophonePanelProps) {
   const { t } = useTranslation();
+  const remoteOn = usePhoneRemoteStore((store) => store.enabled);
   const urls = state.phone?.urls ?? [];
+  const connected = state.phone?.connected ?? false;
+  const status = (
+    <p
+      role="status"
+      className={
+        connected
+          ? "text-[12px] font-medium text-[var(--color-accent)]"
+          : "text-[12px] text-[var(--color-text-dim)]"
+      }
+    >
+      {connected
+        ? t("settings.microphone.phoneConnected")
+        : t("settings.microphone.phoneWaiting")}
+    </p>
+  );
 
-  if (!state.enabled || urls.length === 0) {
+  // Phone Remote already shows a code that opens the same page.
+  if (remoteOn) {
     return (
-      <p className="text-[12px] text-[var(--color-text-dim)]">
-        {t("settings.microphone.phoneOff")}
-      </p>
+      <div className="space-y-1">
+        {status}
+        {connected ? null : (
+          <p className="text-[11px] text-[var(--color-text-dim)]">
+            {t("settings.microphone.phoneUseRemote")}
+          </p>
+        )}
+      </div>
     );
   }
+  if (urls.length === 0) return status;
 
-  const connected = state.phone?.connected ?? false;
   return (
     <PhoneLinkQr
       idPrefix="settings-microphone"
@@ -34,20 +57,7 @@ export function SettingsPhoneMicrophonePanel({
       busy={busy}
       onRenew={onRenew}
       selectClassName={selectClassName}
-      status={
-        <p
-          role="status"
-          className={
-            connected
-              ? "text-[12px] font-medium text-[var(--color-accent)]"
-              : "text-[12px] text-[var(--color-text-dim)]"
-          }
-        >
-          {connected
-            ? t("settings.microphone.phoneConnected")
-            : t("settings.microphone.phoneWaiting")}
-        </p>
-      }
+      status={status}
     />
   );
 }

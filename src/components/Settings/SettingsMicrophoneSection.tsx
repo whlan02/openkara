@@ -1,13 +1,18 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { Switch } from "@/components/ui/switch";
 import { useBackend } from "@/lib/backend";
-import type { MicrophoneState, MicSource } from "@/types/ipc";
+import type { MicrophoneState } from "@/types/ipc";
 import { SettingsPhoneMicrophonePanel } from "./SettingsPhoneMicrophonePanel";
 import { SettingsSectionCard } from "./SettingsSectionCard";
 
 const LEVELS_DEBOUNCE_MS = 75;
 const PHONE_POLL_MS = 2000;
 const DEFAULT_DEVICE = "";
+const SOURCES = [
+  ["device", "settings.microphone.sourceDevice"],
+  ["phone", "settings.microphone.sourcePhone"],
+] as const;
 
 const selectClassName =
   "w-full rounded-md border border-[var(--color-border-light)] bg-[var(--color-surface)] px-2 py-1.5 text-[13px] text-[var(--color-text)] focus:border-[var(--color-accent)] focus:outline-none";
@@ -116,87 +121,63 @@ export function SettingsMicrophoneSection() {
     <SettingsSectionCard
       title={t("settings.microphone.label")}
       description={t("settings.microphone.description")}
+      action={
+        <Switch
+          size="md"
+          aria-label={t("settings.microphone.enable")}
+          checked={enabled}
+          disabled={state === null || busy}
+          onCheckedChange={(next) =>
+            void run(() => microphone.setEnabled(next))
+          }
+        />
+      }
     >
-      <div className="space-y-4">
-        <label className="flex items-center gap-3">
-          <input
-            type="checkbox"
-            checked={enabled}
-            disabled={state === null || busy}
-            onChange={(event) => {
-              const next = event.target.checked;
-              void run(() => microphone.setEnabled(next));
-            }}
-            className="h-4 w-4 rounded border-[var(--color-border-light)] bg-[var(--color-surface)] accent-[var(--color-accent)]"
-          />
-          <span className="text-[13px] text-[var(--color-text)]">
-            {t("settings.microphone.enable")}
-          </span>
-        </label>
+      {state?.error ? (
+        <p role="alert" className="text-[11px] text-[var(--color-destructive)]">
+          {t("settings.microphone.openFailed", { error: state.error })}
+        </p>
+      ) : null}
 
-        {state?.error ? (
-          <p
-            role="alert"
-            className="text-[11px] text-[var(--color-destructive)]"
+      {state && enabled ? (
+        <div className="space-y-4">
+          <div
+            role="group"
+            aria-label={t("settings.microphone.source")}
+            className="flex gap-1 rounded-lg bg-[var(--color-surface-muted)] p-1"
           >
-            {t("settings.microphone.openFailed", { error: state.error })}
-          </p>
-        ) : enabled &&
-          state?.source === "device" &&
-          state.active_device_name ? (
-          <p className="text-[11px] text-[var(--color-text-dim)]">
-            {t("settings.microphone.active", {
-              device: state.active_device_name,
-            })}
-          </p>
-        ) : null}
+            {SOURCES.map(([source, label]) => (
+              <button
+                key={source}
+                type="button"
+                aria-pressed={state.source === source}
+                disabled={busy}
+                onClick={() => void run(() => microphone.setSource(source))}
+                className={`flex-1 rounded-md py-1.5 text-[12px] font-medium transition-colors ${
+                  state.source === source
+                    ? "bg-[var(--color-border-light)] text-[var(--color-text)] shadow-sm"
+                    : "text-[var(--color-text-dim)] hover:text-[var(--color-text)]"
+                }`}
+              >
+                {t(label)}
+              </button>
+            ))}
+          </div>
 
-        <div className="space-y-2 border-t border-[var(--color-border)] pt-4">
-          <label
-            htmlFor="settings-microphone-source"
-            className="text-[12px] font-medium text-[var(--color-text-dim)]"
-          >
-            {t("settings.microphone.source")}
-          </label>
-          <select
-            id="settings-microphone-source"
-            className={selectClassName}
-            value={state?.source ?? "device"}
-            disabled={state === null || busy}
-            onChange={(event) => {
-              const value = event.target.value as MicSource;
-              void run(() => microphone.setSource(value));
-            }}
-          >
-            <option value="device">
-              {t("settings.microphone.sourceDevice")}
-            </option>
-            <option value="phone">
-              {t("settings.microphone.sourcePhone")}
-            </option>
-          </select>
-        </div>
-
-        {state?.source === "phone" ? (
-          <SettingsPhoneMicrophonePanel
-            state={state}
-            busy={busy}
-            selectClassName={selectClassName}
-            onRenew={() => void run(() => microphone.renewPhoneLink())}
-          />
-        ) : (
-          <div className="space-y-2">
-            <label
-              htmlFor="settings-microphone-device"
-              className="text-[12px] font-medium text-[var(--color-text-dim)]"
-            >
-              {t("settings.microphone.device")}
-            </label>
+          {state.source === "phone" ? (
+            <SettingsPhoneMicrophonePanel
+              state={state}
+              busy={busy}
+              selectClassName={selectClassName}
+              onRenew={() => void run(() => microphone.renewPhoneLink())}
+            />
+          ) : (
             <select
               id="settings-microphone-device"
+              aria-label={t("settings.microphone.device")}
               className={selectClassName}
-              value={state?.device_id ?? DEFAULT_DEVICE}
-              disabled={state === null || busy}
+              value={state.device_id ?? DEFAULT_DEVICE}
+              disabled={busy}
               onChange={(event) => {
                 const value = event.target.value;
                 void run(() =>
@@ -207,61 +188,56 @@ export function SettingsMicrophoneSection() {
               <option value={DEFAULT_DEVICE}>
                 {t("settings.microphone.systemDefault")}
               </option>
-              {state?.devices.map((device) => (
+              {state.devices.map((device) => (
                 <option key={device.id} value={device.id}>
                   {device.name}
                 </option>
               ))}
             </select>
+          )}
+
+          <div className="space-y-2">
+            <LevelSlider
+              id="settings-microphone-gain"
+              label={t("settings.microphone.volume")}
+              value={draft.gain}
+              max={maxGain}
+              onChange={(gain) => update({ gain })}
+              onCommit={flush}
+            />
+            <LevelSlider
+              id="settings-microphone-reverb"
+              label={t("settings.microphone.reverb")}
+              value={draft.reverb}
+              max={1}
+              onChange={(reverb) => update({ reverb })}
+              onCommit={flush}
+            />
           </div>
-        )}
 
-        <LevelSlider
-          id="settings-microphone-gain"
-          label={t("settings.microphone.volume")}
-          value={draft.gain}
-          max={maxGain}
-          disabled={state === null}
-          onChange={(gain) => update({ gain })}
-          onCommit={flush}
-        />
-        <LevelSlider
-          id="settings-microphone-reverb"
-          label={t("settings.microphone.reverb")}
-          value={draft.reverb}
-          max={1}
-          disabled={state === null}
-          onChange={(reverb) => update({ reverb })}
-          onCommit={flush}
-        />
-
-        {state?.exclusive_supported ? (
-          <div className="space-y-1">
-            <label className="flex items-center gap-3">
-              <input
-                type="checkbox"
+          {state.exclusive_supported ? (
+            <div className="flex items-center justify-between gap-4 border-t border-[var(--color-border)] pt-3">
+              <div className="min-w-0 space-y-0.5">
+                <p className="text-[13px] text-[var(--color-text)]">
+                  {t("settings.microphone.exclusive")}
+                </p>
+                <p className="text-[11px] text-[var(--color-text-dim)]">
+                  {t("settings.microphone.exclusiveHint")}
+                </p>
+              </div>
+              <Switch
+                size="md"
+                aria-label={t("settings.microphone.exclusive")}
                 checked={state.exclusive}
                 disabled={busy}
-                onChange={(event) => {
-                  const next = event.target.checked;
-                  void run(() => microphone.setExclusive(next));
-                }}
-                className="h-4 w-4 rounded border-[var(--color-border-light)] bg-[var(--color-surface)] accent-[var(--color-accent)]"
+                onCheckedChange={(next) =>
+                  void run(() => microphone.setExclusive(next))
+                }
               />
-              <span className="text-[13px] text-[var(--color-text)]">
-                {t("settings.microphone.exclusive")}
-              </span>
-            </label>
-            <p className="text-[11px] text-[var(--color-text-dim)]">
-              {t("settings.microphone.exclusiveHint")}
-            </p>
-          </div>
-        ) : null}
-
-        <p className="text-[11px] text-[var(--color-text-dim)]">
-          {t("settings.microphone.hint")}
-        </p>
-      </div>
+            </div>
+          ) : null}
+        </div>
+      ) : null}
     </SettingsSectionCard>
   );
 }
@@ -271,7 +247,6 @@ interface LevelSliderProps {
   label: string;
   value: number;
   max: number;
-  disabled: boolean;
   onChange: (value: number) => void;
   onCommit: () => void;
 }
@@ -281,23 +256,17 @@ function LevelSlider({
   label,
   value,
   max,
-  disabled,
   onChange,
   onCommit,
 }: LevelSliderProps) {
   return (
-    <div className="space-y-2">
-      <div className="flex items-center justify-between">
-        <label
-          htmlFor={id}
-          className="text-[12px] font-medium text-[var(--color-text-dim)]"
-        >
-          {label}
-        </label>
-        <span className="text-[11px] tabular-nums text-[var(--color-text-dim)]">
-          {Math.round(value * 100)}%
-        </span>
-      </div>
+    <div className="flex items-center gap-3">
+      <label
+        htmlFor={id}
+        className="w-20 shrink-0 text-[12px] text-[var(--color-text-dim)]"
+      >
+        {label}
+      </label>
       <input
         id={id}
         type="range"
@@ -306,12 +275,14 @@ function LevelSlider({
         step={0.01}
         value={value}
         aria-label={label}
-        disabled={disabled}
         onChange={(event) => onChange(parseFloat(event.target.value))}
         onPointerUp={onCommit}
         onKeyUp={onCommit}
-        className="w-full accent-[var(--color-accent)]"
+        className="min-w-0 flex-1 accent-[var(--color-accent)]"
       />
+      <span className="w-10 shrink-0 text-right text-[11px] tabular-nums text-[var(--color-text-dim)]">
+        {Math.round(value * 100)}%
+      </span>
     </div>
   );
 }

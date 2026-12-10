@@ -823,9 +823,8 @@
     },
     "microphone": {
       "label": "Microphone",
-      "description": "Play your live voice through the speakers on top of the music, like a KTV mic.",
+      "description": "Your voice plays with the music through the speakers.",
       "enable": "Turn on microphone",
-      "active": "Live from {{device}}",
       "openFailed": "Couldn't open the microphone: {{error}}",
       "device": "Input device",
       "systemDefault": "System default microphone",
@@ -833,8 +832,7 @@
       "reverb": "Reverb",
       "source": "Microphone source",
       "sourceDevice": "Computer microphone",
-      "sourcePhone": "Phone (scan a QR code)",
-      "phoneOff": "Turn on the microphone to show the QR code.",
+      "sourcePhone": "Phone",
       "phoneScan": "Scan with the phone camera. The phone and this computer must be on the same Wi-Fi.",
       "phoneWaiting": "Waiting for a phone…",
       "phoneConnected": "Phone connected",
@@ -845,16 +843,17 @@
       "phoneNetworkHint": "If the phone cannot open the page, allow OpenKara through the firewall on private networks. Guest and public Wi-Fi often block this; use a phone hotspot instead.",
       "hint": "Keep the mic away from the speakers to avoid feedback.",
       "exclusive": "Ultra low latency (exclusive mode)",
-      "exclusiveHint": "While the microphone is on, other apps are silent on these audio devices. Unsupported devices keep the normal mode."
+      "exclusiveHint": "Other apps go silent while this is on.",
+      "phoneUseRemote": "Scan the Phone Remote code above, then start on the phone's Mic tab."
     },
     "phoneRemote": {
       "label": "Phone Remote",
-      "description": "Pick songs, change the queue and control playback from a phone browser, like a KTV song-request remote.",
+      "description": "Scan to pick songs, control playback, or sing from your phone.",
       "enable": "Allow phones to connect",
       "startFailed": "Couldn't start Phone Remote: {{error}}",
-      "off": "Turn this on to show the QR code. It turns off when OpenKara quits.",
       "clients": "Phones connected: {{count}}",
-      "separateAfterDownload": "Separate vocals after a phone downloads a song"
+      "separateAfterDownload": "Separate vocals after a phone downloads a song",
+      "trouble": "Phone can't open the page?"
     },
     "language": {
       "label": "Language"

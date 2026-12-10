@@ -685,9 +685,8 @@
     },
     "microphone": {
       "label": "话筒",
-      "description": "像 KTV 话筒一样，把你的实时人声和伴奏一起从音箱播放出来。",
+      "description": "你的人声和伴奏一起从音箱播放。",
       "enable": "开启话筒",
-      "active": "正在使用：{{device}}",
       "openFailed": "无法打开麦克风：{{error}}",
       "device": "输入设备",
       "systemDefault": "系统默认麦克风",
@@ -695,8 +694,7 @@
       "reverb": "混响",
       "source": "话筒来源",
       "sourceDevice": "电脑麦克风",
-      "sourcePhone": "手机（扫二维码）",
-      "phoneOff": "打开话筒后会显示二维码。",
+      "sourcePhone": "手机",
       "phoneScan": "用手机相机扫码。手机和这台电脑要连同一个 Wi-Fi。",
       "phoneWaiting": "等待手机连接…",
       "phoneConnected": "手机已连接",
@@ -707,16 +705,17 @@
       "phoneNetworkHint": "如果手机打不开页面，请在防火墙里允许 OpenKara 使用专用网络。访客和公共 Wi-Fi 常会拦截设备互连，可以改用手机热点。",
       "hint": "话筒离音箱远一点，避免啸叫。",
       "exclusive": "超低延迟（独占模式）",
-      "exclusiveHint": "话筒开启时，其他软件在这些音频设备上没有声音。设备不支持时自动使用普通模式。"
+      "exclusiveHint": "开启后其他软件会没有声音。",
+      "phoneUseRemote": "扫上面“手机点歌台”的二维码，在手机的“话筒”页开始。"
     },
     "phoneRemote": {
       "label": "手机点歌台",
-      "description": "用手机浏览器点歌、排队和控制播放，就像 KTV 点歌台。",
+      "description": "扫码用手机点歌、控制播放、当话筒。",
       "enable": "允许手机连接",
       "startFailed": "无法启动手机点歌台：{{error}}",
-      "off": "打开后显示二维码。退出 OpenKara 时自动关闭。",
       "clients": "已连接手机：{{count}}",
-      "separateAfterDownload": "手机点歌下载后自动分轨"
+      "separateAfterDownload": "手机点歌下载后自动分轨",
+      "trouble": "手机打不开页面？"
     },
     "language": {
       "label": "语言"
