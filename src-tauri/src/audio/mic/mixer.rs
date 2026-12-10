@@ -9,6 +9,11 @@ const DRIFT_WINDOW_MS: u64 = 250;
 /// Playback speed-up while draining excess backlog: 3% is inaudible on voice
 /// and drains 30 ms of excess in about a second.
 const CATCH_UP_RATE: f64 = 1.03;
+/// Margin added after each dropout: the input arrived later than the margin
+/// allowed for, so wait a little longer from now on.
+const MARGIN_BUMP_MS: u32 = 4;
+/// Dropout-free time after which the margin shrinks by 1 ms again.
+const MARGIN_RELAX_MS: u64 = 8_000;
 
 /// Output-callback side of the microphone path. Owned by the realtime
 /// closure; every buffer it touches is allocated in `new`.
@@ -23,6 +28,10 @@ pub struct MicMixer {
     window_frames: u64,
     window_min: usize,
     catching_up: bool,
+    /// Adaptive jitter margin; 0 until the first primed callback sets it to
+    /// the source's floor.
+    margin_ms: u32,
+    stable_frames: u64,
 }
 
 impl MicMixer {
@@ -38,6 +47,8 @@ impl MicMixer {
             window_frames: 0,
             window_min: usize::MAX,
             catching_up: false,
+            margin_ms: 0,
+            stable_frames: 0,
         }
     }
 
@@ -58,9 +69,11 @@ impl MicMixer {
 
         let ring = bus.ring();
         let latency = bus.latency();
-        self.bound_latency(ring, input_rate, latency);
         let frames = output.len() / channels;
-        self.track_drift(ring.available(), input_rate, latency, frames);
+        self.adapt_margin(latency, frames);
+        let target = frames_for(input_rate, self.margin_ms);
+        self.bound_latency(ring, target, frames_for(input_rate, latency.max_ms));
+        self.track_drift(ring.available(), target, frames);
         let mut step = f64::from(input_rate) / f64::from(self.output_rate);
         if self.catching_up {
             step *= CATCH_UP_RATE;
@@ -72,6 +85,7 @@ impl MicMixer {
             let dry = if self.primed {
                 self.next_sample(ring, step).unwrap_or_else(|| {
                     self.primed = false;
+                    self.on_dropout(latency);
                     0.0
                 })
             } else {
@@ -88,9 +102,29 @@ impl MicMixer {
         }
     }
 
-    fn bound_latency(&mut self, ring: &MicRing, input_rate: u32, latency: Latency) {
-        let target = (u64::from(input_rate) * u64::from(latency.target_ms) / 1000) as usize;
-        let max = (u64::from(input_rate) * u64::from(latency.max_ms) / 1000) as usize;
+    /// Starts at the source's floor; grows after a dropout and relaxes after
+    /// a quiet stretch, so a steady link earns the smallest safe delay.
+    fn adapt_margin(&mut self, latency: Latency, frames: usize) {
+        if self.margin_ms == 0 {
+            self.margin_ms = latency.target_ms;
+            self.stable_frames = 0;
+        }
+        if !self.primed {
+            return;
+        }
+        self.stable_frames += frames as u64;
+        if self.stable_frames * 1000 >= u64::from(self.output_rate) * MARGIN_RELAX_MS {
+            self.stable_frames = 0;
+            self.margin_ms = self.margin_ms.saturating_sub(1).max(latency.target_ms);
+        }
+    }
+
+    fn on_dropout(&mut self, latency: Latency) {
+        self.stable_frames = 0;
+        self.margin_ms = (self.margin_ms + MARGIN_BUMP_MS).min(latency.max_ms / 2);
+    }
+
+    fn bound_latency(&mut self, ring: &MicRing, target: usize, max: usize) {
         let available = ring.available();
         if !self.primed && available >= target {
             self.primed = true;
@@ -104,14 +138,13 @@ impl MicMixer {
     /// it sits above the target (clock drift, a burst that never drained),
     /// play slightly fast until it is back. Bursts alone never trigger this,
     /// because the low point ignores them.
-    fn track_drift(&mut self, available: usize, input_rate: u32, latency: Latency, frames: usize) {
+    fn track_drift(&mut self, available: usize, target: usize, frames: usize) {
         if !self.primed {
             self.window_frames = 0;
             self.window_min = usize::MAX;
             self.catching_up = false;
             return;
         }
-        let target = (u64::from(input_rate) * u64::from(latency.target_ms) / 1000) as usize;
         self.window_min = self.window_min.min(available);
         if self.catching_up && available <= target {
             self.catching_up = false;
@@ -147,7 +180,13 @@ impl MicMixer {
         self.window_frames = 0;
         self.window_min = usize::MAX;
         self.catching_up = false;
+        self.margin_ms = 0;
+        self.stable_frames = 0;
     }
+}
+
+fn frames_for(rate: u32, ms: u32) -> usize {
+    (u64::from(rate) * u64::from(ms) / 1000) as usize
 }
 
 #[cfg(test)]
@@ -186,7 +225,7 @@ mod tests {
         let mut mixer = MicMixer::new(48_000);
         let mut output = vec![0.0f32; 4];
         mixer.mix_into(&bus, &mut output, 2);
-        bus.push_input(OWNER, [0.25; 2_000]);
+        bus.push_input(OWNER, [0.25; 1_500]);
         let mut output = vec![0.0f32; 512];
         mixer.mix_into(&bus, &mut output, 2);
         let tail = &output[256..];
@@ -212,7 +251,28 @@ mod tests {
         mixer.mix_into(&bus, &mut [0.0; 2], 2);
         bus.push_input(OWNER, [0.1; 20_000]);
         mixer.mix_into(&bus, &mut [0.0; 2], 2);
-        assert!(bus.ring().available() <= 48_000 * 6 / 1000);
+        assert!(bus.ring().available() <= 48_000 * 3 / 1000);
+    }
+
+    #[test]
+    fn dropouts_grow_the_margin_and_quiet_relaxes_it() {
+        let bus = bus_with_latency(48_000, Latency::NETWORK);
+        let mut mixer = MicMixer::new(48_000);
+        mixer.mix_into(&bus, &mut [0.0; 2], 2);
+        assert_eq!(mixer.margin_ms, Latency::NETWORK.target_ms);
+        for _ in 0..3 {
+            bus.push_input(OWNER, vec![0.1; 48_000 * 30 / 1000]);
+            // Drain past the backlog: a dropout.
+            mixer.mix_into(&bus, &mut vec![0.0; 48_000 * 40 / 1000 * 2], 2);
+        }
+        let grown = mixer.margin_ms;
+        assert_eq!(grown, Latency::NETWORK.target_ms + 3 * 4);
+        let block = 480;
+        for _ in 0..(48_000 * 9 / block) {
+            bus.push_input(OWNER, vec![0.1; block]);
+            mixer.mix_into(&bus, &mut vec![0.0; block * 2], 2);
+        }
+        assert_eq!(mixer.margin_ms, grown - 1);
     }
 
     #[test]
@@ -220,7 +280,7 @@ mod tests {
         let bus = bus_with_input(48_000);
         let mut mixer = MicMixer::new(48_000);
         mixer.mix_into(&bus, &mut [0.0; 2], 2);
-        // 30 ms standing above the 6 ms target, but under the 40 ms trim.
+        // 33 ms standing above the 3 ms floor, but under the 40 ms trim.
         let standing = 48_000 * 36 / 1000;
         bus.push_input(OWNER, vec![0.1; standing]);
         let block = 256;
@@ -229,7 +289,7 @@ mod tests {
             mixer.mix_into(&bus, &mut vec![0.0; block * 2], 2);
         }
         let left = bus.ring().available();
-        assert!(left <= 48_000 * 6 / 1000 + block, "left {left}");
+        assert!(left <= 48_000 * 3 / 1000 + block, "left {left}");
     }
 
     #[test]
@@ -263,10 +323,10 @@ mod tests {
         mixer.mix_into(&bus, &mut [0.0; 2], 2);
         bus.push_input(OWNER, [0.1; 4_000]);
         mixer.mix_into(&bus, &mut [0.0; 2], 2);
-        assert!(bus.ring().available() > 48_000 * 6 / 1000);
+        assert!(bus.ring().available() > 48_000 * 3 / 1000);
         bus.push_input(OWNER, [0.1; 20_000]);
         mixer.mix_into(&bus, &mut [0.0; 2], 2);
-        assert!(bus.ring().available() <= 48_000 * 25 / 1000);
+        assert!(bus.ring().available() <= 48_000 * 8 / 1000);
     }
 
     #[test]

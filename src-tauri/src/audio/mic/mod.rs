@@ -27,15 +27,16 @@ pub struct Latency {
 }
 
 impl Latency {
-    /// The target is the jitter margin kept at the backlog's low point; the
-    /// mixer drains anything standing above it (see `MicMixer::track_drift`).
+    /// `target_ms` is the floor of the adaptive jitter margin kept at the
+    /// backlog's low point: the mixer grows it after dropouts, relaxes it back
+    /// on a steady link and drains anything standing above it.
     pub const WIRED: Latency = Latency {
-        target_ms: 6,
+        target_ms: 3,
         max_ms: 40,
     };
     /// Wi-Fi jitter and TCP head-of-line blocking need more room (ADR 0053).
     pub const NETWORK: Latency = Latency {
-        target_ms: 25,
+        target_ms: 8,
         max_ms: 120,
     };
 }

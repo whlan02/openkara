@@ -90,13 +90,17 @@ local network as the computer. This decision does not add a cloud relay.
 
 - Wi-Fi adds jitter. TCP holds back later packets when one packet is lost. So
   the jitter buffer for a phone source is larger than for a wired device. A
-  phone source keeps a 25 ms margin and limits the backlog to 120 ms. A wired
-  device keeps 6 ms and 40 ms.
+  phone source starts with an 8 ms margin and limits the backlog to 120 ms. A
+  wired device starts with 3 ms and 40 ms.
+- The margin adapts. Each dropout adds 4 ms, and 8 s without one takes 1 ms
+  back, never below the starting value.
 - The margin is held at the backlog's low point. When the low point stays
   above it for 250 ms, from clock drift or a burst that never drained, the
   mixer plays the voice 3% fast until the backlog is back at the margin.
-- While monitoring is on, the output device runs a 256-frame buffer (about
-  5 ms). Without the microphone it keeps the host default.
+- While monitoring is on, Windows output asks `IAudioClient3` for a shorter
+  shared-mode engine period (about 5 ms). Exclusive mode is not used, so other
+  apps keep their sound. A driver without a shorter period falls back to cpal
+  with a 256-frame buffer.
 - These numbers are starting values. Device tests on real phones decide the
   final values.
 
