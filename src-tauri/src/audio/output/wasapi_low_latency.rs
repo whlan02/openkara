@@ -258,6 +258,7 @@ unsafe fn float_layout(format: *const WAVEFORMATEX) -> Result<(u32, u16), String
     let is_float = if tag == WAVE_FORMAT_IEEE_FLOAT {
         true
     } else if tag == WAVE_FORMAT_EXTENSIBLE {
+        // SAFETY: the extensible tag guarantees the longer header is present.
         let extensible = unsafe { std::ptr::read_unaligned(format.cast::<WAVEFORMATEXTENSIBLE>()) };
         // The struct is packed: copy the field out before comparing.
         let subformat = extensible.SubFormat;
