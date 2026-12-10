@@ -104,7 +104,7 @@ local network as the computer. This decision does not add a cloud relay.
   a shorter engine period where the driver has one. Other apps keep their
   sound.
 - An opt-in setting, off by default, opens the output and a wired microphone in
-  WASAPI exclusive mode, with periods of about 5 ms and 3 ms. Other apps are
+  WASAPI exclusive mode, with periods of about 3 ms. Other apps are
   silent on those devices while monitoring is on. A device that refuses keeps
   the shared mode.
 - These numbers are starting values. Device tests on real phones decide the

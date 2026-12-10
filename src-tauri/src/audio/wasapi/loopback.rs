@@ -8,7 +8,7 @@
 //! app adds its own jitter backlog on top.
 
 use super::{exclusive, report_ready, ProAudio, Worker};
-use cpal::traits::HostTrait;
+use cpal::traits::{DeviceTrait, HostTrait};
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{mpsc, Arc};
 use std::time::{Duration, Instant};
@@ -19,9 +19,13 @@ const SETTLE: Duration = Duration::from_millis(1_000);
 const SPACING: Duration = Duration::from_millis(400);
 const INPUT_FLOOR_HNS: i64 = 30_000;
 
-fn clicker(floor: i64, clicks: mpsc::Sender<Instant>) -> Result<Worker, String> {
+fn clicker(
+    id: Option<String>,
+    floor: i64,
+    clicks: mpsc::Sender<Instant>,
+) -> Result<Worker, String> {
     Worker::spawn("loopback-render", Arc::default(), move |stop, ready| {
-        let device = exclusive::endpoint(eRender, None)?;
+        let device = exclusive::endpoint(eRender, id.as_deref())?;
         let stream = exclusive::open(&device, floor)?;
         // SAFETY: the client was initialized for rendering just above.
         let render: IAudioRenderClient =
@@ -164,7 +168,23 @@ fn capture(
 fn measure_round_trip() {
     let host = cpal::default_host();
     let name = |device: Option<cpal::Device>| device.map(|d| d.to_string());
-    println!("speakers: {:?}", name(host.default_output_device()));
+    // `LOOPBACK_OUTPUT=<part of a device name>` measures another output.
+    let wanted = std::env::var("LOOPBACK_OUTPUT").ok();
+    let chosen = wanted.as_ref().map(|part| {
+        host.output_devices()
+            .expect("output devices")
+            .find(|d| d.to_string().contains(part))
+            .expect("no output device with that name")
+    });
+    let id = chosen.as_ref().map(|d| {
+        let id = d.id().expect("device id").to_string();
+        id.split_once(':')
+            .map_or(id.clone(), |(_, rest)| rest.to_owned())
+    });
+    println!(
+        "speakers: {:?}",
+        name(chosen.or_else(|| host.default_output_device()))
+    );
     println!("microphone: {:?}", name(host.default_input_device()));
 
     for floor in [50_000, 30_000] {
@@ -172,7 +192,7 @@ fn measure_round_trip() {
         let (click_tx, clicks) = mpsc::channel();
         let (heard_tx, heard) = mpsc::channel();
         let listening = listener(heard_tx).expect("capture");
-        let playing = clicker(floor, click_tx).expect("render");
+        let playing = clicker(id.clone(), floor, click_tx).expect("render");
         std::thread::sleep(SETTLE + SPACING * (CLICKS as u32 + 1));
         drop(playing);
         drop(listening);
