@@ -6,5 +6,7 @@
 	<string>OpenKara</string>
 	<key>CFBundleIconName</key>
 	<string>OpenKara</string>
+	<key>NSMicrophoneUsageDescription</key>
+	<string>OpenKara uses the microphone so you can hear yourself while singing.</string>
 </dict>
 </plist>
