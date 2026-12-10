@@ -11,6 +11,7 @@ import {
   X,
 } from "lucide-react";
 import { useTranslation } from "react-i18next";
+import { StreamingCover } from "@/components/Catalog/StreamingCover";
 import { BrowseTab } from "./BrowseTab";
 import { connect, send, token, useConnection } from "./connection";
 import { MicTab } from "./MicTab";
@@ -90,35 +91,74 @@ function MiniPlayer({ onOpen }: { onOpen: () => void }) {
   const { t } = useTranslation();
   const now = useConnection((s) => s.state?.now ?? null);
   if (!now) return null;
+  const progress = now.durationMs > 0 ? now.positionMs / now.durationMs : 0;
   return (
-    <div className="mx-2 mb-1.5 flex items-center gap-1 rounded-xl border border-[var(--color-border)] bg-[var(--color-surface-muted)] py-1.5 pl-3 pr-1.5">
+    <div className="mx-3 flex items-center gap-1 rounded-full bg-[var(--color-surface-muted)] py-1.5 pl-1.5 pr-2 shadow-[0_6px_20px_rgb(0_0_0/0.45)] ring-1 ring-inset ring-[var(--color-border)]">
       <button
         type="button"
         onClick={onOpen}
-        className="min-w-0 flex-1 text-left"
+        className="flex min-w-0 flex-1 items-center gap-2.5 text-left"
       >
-        <div className="truncate text-[14px] font-semibold">{now.title}</div>
-        <div className="truncate text-[12px] text-[var(--color-text-dim)]">
-          {now.artist}
-        </div>
+        <span
+          className={`flex size-11 shrink-0 animate-spin items-center justify-center rounded-full bg-black [animation-duration:14s] motion-reduce:animate-none ${now.playing ? "" : "[animation-play-state:paused]"}`}
+        >
+          {/* A library song's art; other songs fall back to the note tile. */}
+          <StreamingCover
+            url={`library-${now.songId}`}
+            size={64}
+            eager
+            className="size-8 rounded-full"
+          />
+        </span>
+        <span className="min-w-0 truncate text-[14px]">
+          <span className="font-semibold">{now.title}</span>
+          {now.artist ? (
+            <span className="text-[12px] text-[var(--color-text-dim)]">
+              {" "}
+              - {now.artist}
+            </span>
+          ) : null}
+        </span>
       </button>
       <button
         type="button"
         aria-label={now.playing ? t("player.pause") : t("player.play")}
         onClick={() => send("player.toggle")}
-        className="inline-flex size-10 items-center justify-center rounded-full active:bg-[var(--color-ghost-hover)]"
+        className="relative inline-flex size-10 shrink-0 items-center justify-center rounded-full active:bg-[var(--color-ghost-hover)]"
       >
+        <svg
+          viewBox="0 0 36 36"
+          aria-hidden="true"
+          fill="none"
+          strokeWidth="2"
+          className="absolute inset-0.5 -rotate-90"
+        >
+          <circle
+            cx="18"
+            cy="18"
+            r="16"
+            className="stroke-[var(--color-border-light)]"
+          />
+          <circle
+            cx="18"
+            cy="18"
+            r="16"
+            pathLength={1}
+            strokeDasharray={`${Math.min(1, progress)} 1`}
+            className="stroke-[var(--color-text)]"
+          />
+        </svg>
         {now.playing ? (
-          <Pause size={20} fill="currentColor" />
+          <Pause size={15} fill="currentColor" />
         ) : (
-          <Play size={20} fill="currentColor" />
+          <Play size={15} fill="currentColor" className="ml-0.5" />
         )}
       </button>
       <button
         type="button"
         aria-label={t("player.next")}
         onClick={() => send("player.next")}
-        className="inline-flex size-10 items-center justify-center rounded-full active:bg-[var(--color-ghost-hover)]"
+        className="inline-flex size-10 shrink-0 items-center justify-center rounded-full active:bg-[var(--color-ghost-hover)]"
       >
         <SkipForward size={20} fill="currentColor" />
       </button>
@@ -144,7 +184,7 @@ function TabButton({
       type="button"
       aria-current={active ? "page" : undefined}
       onClick={onClick}
-      className={`relative flex flex-1 flex-col items-center gap-0.5 pb-1 pt-2 text-[11px] font-medium transition-colors [&_svg]:size-[22px] ${
+      className={`relative flex flex-1 flex-col items-center gap-1 pb-1.5 pt-2.5 text-[11px] font-medium transition-colors [&_svg]:size-[22px] ${
         active ? "text-[var(--color-accent)]" : "text-[var(--color-text-dim)]"
       }`}
     >
@@ -180,7 +220,7 @@ export function PhoneApp() {
         {tab === "queue" ? <QueueTab /> : null}
         {tab === "mic" ? <MicTab /> : null}
       </main>
-      <div className="shrink-0 border-t border-[var(--color-border)] bg-[var(--color-surface)] pb-[env(safe-area-inset-bottom)]">
+      <div className="shrink-0 pb-[env(safe-area-inset-bottom)] pt-1.5">
         {tab !== "now" ? <MiniPlayer onOpen={() => setTab("now")} /> : null}
         <nav className="flex" aria-label={t("phone.tabs")}>
           <TabButton
