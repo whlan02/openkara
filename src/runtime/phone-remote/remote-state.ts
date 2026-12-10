@@ -1,5 +1,6 @@
 import { visibleRomanizedText } from "@/lib/lyrics-roman-visibility";
 import { isOnlinePreviewQueueId, selectCurrentPositionMs } from "@/playback";
+import i18next from "@/lib/i18n";
 import { songDisplayTitle } from "@/lib/song-display";
 import { useCatalogStore } from "@/stores/catalog-store";
 import { useLibraryStore } from "@/stores/library-store";
@@ -101,6 +102,7 @@ export function buildRemoteState() {
   const remote = usePhoneRemoteStore.getState();
   return {
     version: REMOTE_STATE_VERSION,
+    language: i18next.language,
     now,
     lyrics: lyrics(now?.songId ?? null),
     queue: useQueueStore.getState().queue.map((id) => ({

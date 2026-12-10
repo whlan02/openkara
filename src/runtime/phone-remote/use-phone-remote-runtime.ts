@@ -1,6 +1,7 @@
 import { useEffect } from "react";
 import { useEventSubscriptions } from "@/hooks/use-event-subscription";
 import { useBackend } from "@/lib/backend";
+import i18next from "@/lib/i18n";
 import { message } from "@/stores/catalog/types";
 import { useCatalogStore } from "@/stores/catalog-store";
 import { useLibraryStore } from "@/stores/library-store";
@@ -117,6 +118,7 @@ export function usePhoneRemoteRuntime(enabled: boolean) {
       usePhoneRemoteStore.subscribe(schedule),
       watchSongRequests(backend),
     ];
+    i18next.on("languageChanged", schedule);
     const heartbeat = setInterval(() => {
       if (usePlayerStore.getState().snapshot?.is_playing) schedule();
     }, HEARTBEAT_MS);
@@ -125,6 +127,7 @@ export function usePhoneRemoteRuntime(enabled: boolean) {
     schedule();
     return () => {
       unsubscribers.forEach((unsubscribe) => unsubscribe());
+      i18next.off("languageChanged", schedule);
       clearInterval(heartbeat);
       clearInterval(micTimer);
       if (timer !== null) clearTimeout(timer);

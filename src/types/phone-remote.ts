@@ -115,6 +115,8 @@ export interface PhoneMicrophone {
 
 export interface PhoneRemoteState {
   version: number;
+  /** The computer app's language; the phone page follows it. */
+  language: string;
   now: PhoneNowPlaying | null;
   lyrics: {
     songId: string;
