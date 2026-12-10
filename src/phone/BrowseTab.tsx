@@ -63,7 +63,7 @@ function SourceChips() {
       className={`h-8 shrink-0 rounded-full px-3.5 text-[13px] font-medium transition-colors ${
         active === id
           ? "bg-[var(--color-text)] text-[var(--color-surface)]"
-          : "bg-[var(--color-surface-muted)] text-[var(--color-text-dim)] ring-1 ring-[var(--color-border)]"
+          : "bg-[var(--color-surface-muted)] text-[var(--color-text-dim)] ring-1 ring-inset ring-[var(--color-border)]"
       }`}
     >
       {label}
