@@ -698,6 +698,8 @@
       "hint": "Halte das Mikrofon von den Lautsprechern fern, um Rückkopplungen zu vermeiden.",
       "exclusive": "Extrem niedrige Latenz (Exklusivmodus)",
       "exclusiveHint": "Andere Apps sind währenddessen stumm.",
+      "popFilter": "Plosivfilter",
+      "popFilterHint": "Dämpft die Ploppgeräusche bei „p“ und „b“.",
       "phoneUseRemote": "Scanne oben den Code der Handy-Fernbedienung und starte im Mikrofon-Tab auf dem Handy."
     },
     "phoneRemote": {

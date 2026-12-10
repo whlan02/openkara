@@ -91,6 +91,7 @@ function microphone() {
     devices: mic.devices.map(({ id, name }) => ({ id, name })),
     exclusive: mic.exclusive,
     exclusiveSupported: mic.exclusive_supported,
+    popFilter: mic.pop_filter,
   };
 }
 

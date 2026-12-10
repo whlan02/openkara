@@ -846,6 +846,8 @@
       "hint": "Keep the mic away from the speakers to avoid feedback.",
       "exclusive": "Ultra low latency (exclusive mode)",
       "exclusiveHint": "Other apps go silent while this is on.",
+      "popFilter": "Pop filter",
+      "popFilterHint": "Softens the thump of \"p\" and \"b\" up close.",
       "phoneUseRemote": "Scan the Phone Remote code above, then start on the phone's Mic tab."
     },
     "phoneRemote": {

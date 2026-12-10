@@ -698,6 +698,8 @@
       "hint": "Jauhkan mikrofon dari speaker agar tidak berdenging.",
       "exclusive": "Latensi sangat rendah (mode eksklusif)",
       "exclusiveHint": "Aplikasi lain tidak bersuara selama ini aktif.",
+      "popFilter": "Filter pop",
+      "popFilterHint": "Meredam letupan huruf \"p\" dan \"b\" saat mikrofon terlalu dekat.",
       "phoneUseRemote": "Pindai kode Remote Ponsel di atas, lalu mulai di tab Mikrofon pada ponsel."
     },
     "phoneRemote": {

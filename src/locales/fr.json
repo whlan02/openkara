@@ -699,6 +699,8 @@
       "hint": "Éloignez le micro des haut-parleurs pour éviter l’effet Larsen.",
       "exclusive": "Latence ultra-faible (mode exclusif)",
       "exclusiveHint": "Les autres applications sont muettes pendant ce temps.",
+      "popFilter": "Filtre anti-pop",
+      "popFilterHint": "Atténue les « p » et les « b » qui claquent de près.",
       "phoneUseRemote": "Scannez le code de la télécommande ci-dessus, puis démarrez dans l'onglet Micro du téléphone."
     },
     "phoneRemote": {

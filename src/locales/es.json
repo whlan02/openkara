@@ -699,6 +699,8 @@
       "hint": "Mantén el micrófono lejos de los altavoces para evitar acoples.",
       "exclusive": "Latencia ultrabaja (modo exclusivo)",
       "exclusiveHint": "Las demás apps quedan en silencio mientras está activado.",
+      "popFilter": "Filtro antipop",
+      "popFilterHint": "Suaviza los golpes de la «p» y la «b» al cantar de cerca.",
       "phoneUseRemote": "Escanea arriba el código del control desde el móvil y empieza en la pestaña Micrófono."
     },
     "phoneRemote": {

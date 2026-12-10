@@ -699,6 +699,8 @@
       "hint": "Tieni il microfono lontano dagli altoparlanti per evitare il feedback.",
       "exclusive": "Latenza bassissima (modalità esclusiva)",
       "exclusiveHint": "Le altre app restano mute mentre è attivo.",
+      "popFilter": "Filtro antipop",
+      "popFilterHint": "Attenua i colpi di «p» e «b» quando canti da vicino.",
       "phoneUseRemote": "Scansiona sopra il codice del telecomando, poi avvia dalla scheda Microfono del telefono."
     },
     "phoneRemote": {

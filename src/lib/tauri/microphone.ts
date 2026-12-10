@@ -14,6 +14,8 @@ export function createMicrophoneCommands(
       invoke<MicrophoneState>("set_microphone_levels", { gain, reverb }),
     setSource: (source) =>
       invoke<MicrophoneState>("set_microphone_source", { source }),
+    setPopFilter: (enabled) =>
+      invoke<MicrophoneState>("set_microphone_pop_filter", { enabled }),
     setExclusive: (exclusive) =>
       invoke<MicrophoneState>("set_microphone_exclusive", { exclusive }),
     renewPhoneLink: () =>

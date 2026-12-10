@@ -1,3 +1,4 @@
+use super::pop_filter::PopFilter;
 use super::reverb::Reverb;
 use super::ring::MicRing;
 use super::{Latency, MicBus};
@@ -18,6 +19,7 @@ const MARGIN_RELAX_MS: u64 = 8_000;
 /// Output-callback side of the microphone path. Owned by the realtime
 /// closure; every buffer it touches is allocated in `new`.
 pub struct MicMixer {
+    pop_filter: PopFilter,
     reverb: Reverb,
     output_rate: u32,
     position: f64,
@@ -37,6 +39,7 @@ pub struct MicMixer {
 impl MicMixer {
     pub fn new(output_rate: u32) -> Self {
         Self {
+            pop_filter: PopFilter::new(output_rate),
             reverb: Reverb::new(output_rate),
             output_rate,
             position: 1.0,
@@ -89,6 +92,7 @@ impl MicMixer {
         }
         let gain = bus.gain();
         let wet_amount = bus.reverb();
+        let pop_filtered = bus.pop_filter();
 
         for frame in output.chunks_exact_mut(channels) {
             let dry = if self.primed {
@@ -101,7 +105,9 @@ impl MicMixer {
             } else {
                 0.0
             };
-            let voice = dry * gain;
+            // Runs either way so that switching it on mid-song does not click.
+            let filtered = self.pop_filter.process(dry);
+            let voice = if pop_filtered { filtered } else { dry } * gain;
             let sample = voice + self.reverb.process(voice) * wet_amount;
             if sample == 0.0 {
                 continue;
@@ -183,6 +189,7 @@ impl MicMixer {
     }
 
     fn restart(&mut self) {
+        self.pop_filter.reset();
         self.reverb.reset();
         self.position = 1.0;
         self.previous = 0.0;
@@ -215,6 +222,8 @@ mod tests {
         let bus = MicBus::new();
         bus.set_enabled(true);
         bus.set_reverb(0.0);
+        // The tests feed constant levels, which the high-pass would remove.
+        bus.set_pop_filter(false);
         assert_eq!(bus.attach_input(rate, latency), OWNER);
         bus
     }

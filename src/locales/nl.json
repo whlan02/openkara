@@ -698,6 +698,8 @@
       "hint": "Houd de microfoon uit de buurt van de luidsprekers om rondzingen te voorkomen.",
       "exclusive": "Ultralage latentie (exclusieve modus)",
       "exclusiveHint": "Andere apps zijn stil zolang dit aanstaat.",
+      "popFilter": "Popfilter",
+      "popFilterHint": "Dempt de ploffen van de \"p\" en \"b\" van dichtbij.",
       "phoneUseRemote": "Scan hierboven de code van de telefoonafstandsbediening en start op het microfoontabblad."
     },
     "phoneRemote": {

@@ -258,6 +258,7 @@ export interface MicrophoneBackend {
   setLevels(gain: number, reverb: number): Promise<MicrophoneState>;
   setSource(source: MicSource): Promise<MicrophoneState>;
   setExclusive(exclusive: boolean): Promise<MicrophoneState>;
+  setPopFilter(enabled: boolean): Promise<MicrophoneState>;
   renewPhoneLink(): Promise<MicrophoneState>;
 }
 

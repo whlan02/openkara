@@ -698,6 +698,8 @@
       "hint": "Geri beslemeyi önlemek için mikrofonu hoparlörlerden uzak tutun.",
       "exclusive": "Çok düşük gecikme (özel mod)",
       "exclusiveHint": "Açıkken diğer uygulamaların sesi çıkmaz.",
+      "popFilter": "Pop filtresi",
+      "popFilterHint": "Yakından söylerken \"p\" ve \"b\" patlamalarını yumuşatır.",
       "phoneUseRemote": "Yukarıdaki telefon kumandası kodunu tarayın, ardından telefonda Mikrofon sekmesinden başlayın."
     },
     "phoneRemote": {

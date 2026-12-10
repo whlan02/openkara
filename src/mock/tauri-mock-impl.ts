@@ -195,6 +195,7 @@ export function createTauriMock(data: any): TauriMockResult {
     reverb: 0.3,
     exclusive: false,
     exclusive_supported: true,
+    pop_filter: true,
     max_gain: 4,
     active_device_name: null as string | null,
     error: null as string | null,
@@ -1541,6 +1542,13 @@ export function createTauriMock(data: any): TauriMockResult {
       microphoneSnapshot = {
         ...microphoneSnapshot,
         device_id: (args && args.deviceId) ?? null,
+      };
+      return microphoneSnapshot;
+    },
+    set_microphone_pop_filter: (args: any) => {
+      microphoneSnapshot = {
+        ...microphoneSnapshot,
+        pop_filter: !!args?.enabled,
       };
       return microphoneSnapshot;
     },

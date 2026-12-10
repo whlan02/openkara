@@ -662,6 +662,7 @@ export interface MicrophoneState {
   reverb: number;
   exclusive: boolean;
   exclusive_supported: boolean;
+  pop_filter: boolean;
   max_gain: number;
   active_device_name: string | null;
   error: string | null;

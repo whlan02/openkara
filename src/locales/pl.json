@@ -700,6 +700,8 @@
       "hint": "Trzymaj mikrofon z dala od głośników, aby uniknąć sprzężenia.",
       "exclusive": "Bardzo małe opóźnienie (tryb wyłączny)",
       "exclusiveHint": "Inne aplikacje milkną, gdy to jest włączone.",
+      "popFilter": "Filtr pop",
+      "popFilterHint": "Łagodzi uderzenia „p” i „b” przy śpiewaniu z bliska.",
       "phoneUseRemote": "Zeskanuj kod pilota powyżej i zacznij na karcie Mikrofon w telefonie."
     },
     "phoneRemote": {

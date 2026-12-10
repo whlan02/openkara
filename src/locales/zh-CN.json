@@ -708,6 +708,8 @@
       "hint": "话筒离音箱远一点，避免啸叫。",
       "exclusive": "超低延迟（独占模式）",
       "exclusiveHint": "开启后其他软件会没有声音。",
+      "popFilter": "防喷麦",
+      "popFilterHint": "减轻贴近话筒唱“p”“b”时的喷气声。",
       "phoneUseRemote": "扫上面“手机点歌台”的二维码，在手机的“话筒”页开始。"
     },
     "phoneRemote": {

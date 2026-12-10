@@ -4,6 +4,7 @@
 
 mod input;
 mod mixer;
+mod pop_filter;
 mod reverb;
 mod ring;
 #[cfg(windows)]
@@ -52,6 +53,7 @@ pub struct MicBus {
     max_ms: AtomicU32,
     enabled: AtomicBool,
     exclusive: AtomicBool,
+    pop_filter: AtomicBool,
     gain_bits: AtomicU32,
     reverb_bits: AtomicU32,
     reset_requested: AtomicBool,
@@ -72,6 +74,7 @@ impl MicBus {
             max_ms: AtomicU32::new(Latency::WIRED.max_ms),
             enabled: AtomicBool::new(false),
             exclusive: AtomicBool::new(false),
+            pop_filter: AtomicBool::new(true),
             gain_bits: AtomicU32::new(1.0f32.to_bits()),
             reverb_bits: AtomicU32::new(0.3f32.to_bits()),
             reset_requested: AtomicBool::new(false),
@@ -103,6 +106,14 @@ impl MicBus {
 
     pub fn exclusive(&self) -> bool {
         self.exclusive.load(Ordering::Acquire)
+    }
+
+    pub fn set_pop_filter(&self, enabled: bool) {
+        self.pop_filter.store(enabled, Ordering::Release);
+    }
+
+    pub fn pop_filter(&self) -> bool {
+        self.pop_filter.load(Ordering::Acquire)
     }
 
     pub fn set_gain(&self, gain: f32) {

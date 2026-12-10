@@ -699,6 +699,8 @@
       "hint": "Mantenha o microfone longe das caixas de som para evitar microfonia.",
       "exclusive": "Latência ultrabaixa (modo exclusivo)",
       "exclusiveHint": "Outros apps ficam sem som enquanto estiver ligado.",
+      "popFilter": "Filtro antipop",
+      "popFilterHint": "Suaviza os estouros de \"p\" e \"b\" ao cantar de perto.",
       "phoneUseRemote": "Escaneie acima o código do controle pelo celular e comece na aba Microfone."
     },
     "phoneRemote": {

@@ -158,6 +158,11 @@ export function createRemoteActions(
           args.deviceId === "" ? null : str(args, "deviceId"),
         ),
       ),
+    "mic.popFilter": (args) =>
+      refreshMicrophone(
+        backend,
+        backend.microphone.setPopFilter(args.enabled === true),
+      ),
     "mic.exclusive": (args) =>
       refreshMicrophone(
         backend,

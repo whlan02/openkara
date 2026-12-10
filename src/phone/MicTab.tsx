@@ -249,6 +249,22 @@ export function MicTab() {
               send("mic.levels", { gain: mic.gain, reverb })
             }
           />
+          <div className="flex items-center gap-3 border-t border-[var(--color-border)] pt-3.5">
+            <span className="min-w-0 flex-1">
+              <span className="block text-[14px]">
+                {t("settings.microphone.popFilter")}
+              </span>
+              <span className="mt-0.5 block text-[12px] text-[var(--color-text-dim)]">
+                {t("settings.microphone.popFilterHint")}
+              </span>
+            </span>
+            <Switch
+              size="lg"
+              aria-label={t("settings.microphone.popFilter")}
+              checked={mic.popFilter}
+              onCheckedChange={(enabled) => send("mic.popFilter", { enabled })}
+            />
+          </div>
           {mic.exclusiveSupported ? (
             <div className="flex items-center gap-3 border-t border-[var(--color-border)] pt-3.5">
               <span className="min-w-0 flex-1">

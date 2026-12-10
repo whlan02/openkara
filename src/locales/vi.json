@@ -698,6 +698,8 @@
       "hint": "Để micrô xa loa để tránh hú.",
       "exclusive": "Độ trễ cực thấp (chế độ độc quyền)",
       "exclusiveHint": "Ứng dụng khác sẽ mất tiếng khi đang bật.",
+      "popFilter": "Bộ lọc tiếng bụp",
+      "popFilterHint": "Giảm tiếng bụp của âm \"p\" và \"b\" khi hát gần mic.",
       "phoneUseRemote": "Quét mã điều khiển bằng điện thoại ở trên, rồi bắt đầu ở thẻ Micrô trên điện thoại."
     },
     "phoneRemote": {

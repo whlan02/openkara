@@ -27,6 +27,8 @@ struct SavedMicrophone {
     reverb: f32,
     /// Take the audio devices over while monitoring (Windows only).
     exclusive: bool,
+    /// Cut the thump of "p" and "b" sung close to the microphone.
+    pop_filter: bool,
 }
 
 impl Default for SavedMicrophone {
@@ -37,6 +39,7 @@ impl Default for SavedMicrophone {
             gain: 1.0,
             reverb: 0.3,
             exclusive: false,
+            pop_filter: true,
         }
     }
 }
@@ -67,6 +70,7 @@ pub struct MicrophoneState {
     pub reverb: f32,
     pub exclusive: bool,
     pub exclusive_supported: bool,
+    pub pop_filter: bool,
     pub max_gain: f32,
     pub active_device_name: Option<String>,
     pub error: Option<String>,
@@ -119,6 +123,7 @@ fn with_session<T>(
     bus.set_gain(session.saved.gain);
     bus.set_reverb(session.saved.reverb);
     bus.set_exclusive(session.saved.exclusive);
+    bus.set_pop_filter(session.saved.pop_filter);
     Ok(snapshot(&session))
 }
 
@@ -141,6 +146,7 @@ fn snapshot(session: &Session) -> MicrophoneState {
         reverb: bus.reverb(),
         exclusive: session.saved.exclusive,
         exclusive_supported: cfg!(windows),
+        pop_filter: session.saved.pop_filter,
         max_gain: MAX_GAIN,
         active_device_name: session.active_device_name.clone(),
         error: session.error.clone(),
@@ -261,6 +267,17 @@ pub async fn set_microphone_exclusive(
     })
 }
 
+#[tauri::command]
+pub async fn set_microphone_pop_filter(
+    app_handle: AppHandle,
+    enabled: bool,
+) -> CommandResult<MicrophoneState> {
+    with_session(&app_handle, |session, path| {
+        session.saved.pop_filter = enabled;
+        store_saved(path, &session.saved)
+    })
+}
+
 /// New QR code: a new pairing token, and every phone has to scan again.
 #[tauri::command]
 pub async fn renew_phone_microphone_link(app_handle: AppHandle) -> CommandResult<MicrophoneState> {
@@ -301,6 +318,7 @@ mod tests {
             gain: 1.5,
             reverb: 0.6,
             exclusive: true,
+            pop_filter: false,
         };
         store_saved(&path, &saved).expect("save");
         assert_eq!(load_saved(&path), saved);

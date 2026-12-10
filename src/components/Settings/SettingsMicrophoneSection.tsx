@@ -215,6 +215,26 @@ export function SettingsMicrophoneSection() {
             />
           </div>
 
+          <div className="flex items-center justify-between gap-4 border-t border-[var(--color-border)] pt-3">
+            <div className="min-w-0 space-y-0.5">
+              <p className="text-[13px] text-[var(--color-text)]">
+                {t("settings.microphone.popFilter")}
+              </p>
+              <p className="text-[11px] text-[var(--color-text-dim)]">
+                {t("settings.microphone.popFilterHint")}
+              </p>
+            </div>
+            <Switch
+              size="md"
+              aria-label={t("settings.microphone.popFilter")}
+              checked={state.pop_filter}
+              disabled={busy}
+              onCheckedChange={(next) =>
+                void run(() => microphone.setPopFilter(next))
+              }
+            />
+          </div>
+
           {state.exclusive_supported ? (
             <div className="flex items-center justify-between gap-4 border-t border-[var(--color-border)] pt-3">
               <div className="min-w-0 space-y-0.5">

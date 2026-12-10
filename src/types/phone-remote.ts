@@ -110,6 +110,7 @@ export interface PhoneMicrophone {
   devices: { id: string; name: string }[];
   exclusive: boolean;
   exclusiveSupported: boolean;
+  popFilter: boolean;
 }
 
 export interface PhoneRemoteState {

@@ -702,6 +702,8 @@
       "hint": "麥克風離喇叭遠一點，避免嘯叫。",
       "exclusive": "超低延遲（獨佔模式）",
       "exclusiveHint": "開啟後其他軟體會沒有聲音。",
+      "popFilter": "防噴麥",
+      "popFilterHint": "減輕貼近麥克風唱「p」「b」時的噴氣聲。",
       "phoneUseRemote": "掃上面「手機點歌台」的 QR Code，在手機的麥克風頁開始。"
     },
     "phoneRemote": {
