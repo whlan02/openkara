@@ -4,25 +4,25 @@
     "models": [
       {
         "arch": null,
-        "archive_digest": "c3395410b1319976683bc874d97461655a9ea6089bbb0f3bd163d3829db13d02",
+        "archive_digest": "04a23794e105cea01912862d6979e10231908a7a352f33b518e5bf39b192c2f5",
         "artifact_id": "htdemucs.spectral.fp32.onnx",
-        "byte_size": 209469333,
+        "byte_size": 209466450,
         "deprecation": {
           "deprecated": false,
           "replacement_artifact_id": null,
           "sunset_generation": null
         },
-        "download_url": "https://github.com/thedavidweng/openkara-models/releases/download/model-spectral-v1.0.0/htdemucs.spectral.onnx",
+        "download_url": "https://github.com/whlan02/openkara-models/releases/download/webgpu-model-spectral-v1.0.1/htdemucs.spectral.onnx",
         "extracted_file_digests": {
           "htdemucs.spectral.onnx": {
-            "sha256": "c3395410b1319976683bc874d97461655a9ea6089bbb0f3bd163d3829db13d02",
-            "size": 209469333
+            "sha256": "04a23794e105cea01912862d6979e10231908a7a352f33b518e5bf39b192c2f5",
+            "size": 209466450
           }
         },
         "filename": "htdemucs.spectral.onnx",
         "kind": "model",
         "model": {
-          "cache_key": "htdemucs-spectral-fp32-model-spectral-v1.0.0",
+          "cache_key": "htdemucs-spectral-fp32-webgpu-model-spectral-v1.0.1",
           "compatible_runtime_ids": [
             "onnxruntime-1.32.0-aarch64-apple-darwin-98f8aa4d830354f9",
             "onnxruntime-1.32.0-aarch64-unknown-linux-gnu-adc292766ca900b1",
@@ -721,14 +721,14 @@
       "target_triple": "x86_64-apple-darwin"
     }
   ],
-  "created_at": "2026-11-25T11:35:59Z",
-  "generation": 19,
+  "created_at": "2026-12-10T17:43:48Z",
+  "generation": 20,
   "producer": {
-    "commit_sha": "84aa39247c983c8ccc15698fe1e95fd3df56a0cb",
-    "repo": "thedavidweng/openkara-models",
-    "run_id": "45605192933",
-    "workflow": "Publish v2 catalog"
+    "commit_sha": "1c061066d49161db2a063fba8f24eb7f389dc8ad",
+    "repo": "whlan02/openkara-models",
+    "run_id": "local",
+    "workflow": "manual fork release"
   },
-  "release_id": "2026-11-25-002",
+  "release_id": "2026-12-10-001",
   "schema_version": "openkara.catalog/release-v2"
 }
