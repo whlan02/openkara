@@ -105,7 +105,9 @@ function SearchForm({ placeholder }: { placeholder: string }) {
           placeholder={placeholder}
           value={draft}
           onChange={(event) => setDraft(event.target.value)}
-          className="h-10 pl-8 pr-9 text-base"
+          // Safari zooms into a focused field whose text is under 16px, and the
+          // 13px root makes `text-base` smaller than that.
+          className="h-10 pl-8 pr-9 text-[16px] md:text-[16px]"
         />
         {draft ? (
           <Button
