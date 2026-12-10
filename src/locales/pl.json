@@ -697,7 +697,9 @@
       "phoneRenewHint": "Nowy kod QR rozłącza bieżący telefon.",
       "phoneCertHint": "Przeglądarka telefonu ostrzeże, że połączenie nie jest prywatne. To normalne: OpenKara używa własnego certyfikatu. Stuknij Zaawansowane, a potem przejdź do strony.",
       "phoneNetworkHint": "Jeśli telefon nie otwiera strony, zezwól OpenKara w zaporze dla sieci prywatnych. Sieci Wi-Fi dla gości i publiczne często to blokują; użyj hotspotu w telefonie.",
-      "hint": "Trzymaj mikrofon z dala od głośników, aby uniknąć sprzężenia."
+      "hint": "Trzymaj mikrofon z dala od głośników, aby uniknąć sprzężenia.",
+      "exclusive": "Bardzo małe opóźnienie (tryb wyłączny)",
+      "exclusiveHint": "Gdy mikrofon jest włączony, inne aplikacje nie odtwarzają dźwięku na tych urządzeniach. Nieobsługiwane urządzenia działają w zwykłym trybie."
     },
     "phoneRemote": {
       "label": "Pilot w telefonie",

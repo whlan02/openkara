@@ -7,46 +7,22 @@
 
 use super::cpal_stream::{make_renderer, OutputSources};
 use crate::audio::mic::MicBus;
+use crate::audio::wasapi::{report_ready, CoFormat, Event, ProAudio, Ready, Worker};
 use std::sync::atomic::{AtomicBool, Ordering};
-use std::sync::{mpsc, Arc};
-use std::thread::{self, JoinHandle};
+use std::sync::Arc;
 use std::time::Duration;
-use windows::core::{w, GUID};
-use windows::Win32::Foundation::{CloseHandle, HANDLE, WAIT_OBJECT_0};
+use windows::core::GUID;
 use windows::Win32::Media::Audio::{
     eConsole, eRender, IAudioClient3, IAudioRenderClient, IMMDeviceEnumerator, MMDeviceEnumerator,
     AUDCLNT_STREAMFLAGS_EVENTCALLBACK, WAVEFORMATEX, WAVEFORMATEXTENSIBLE,
 };
 use windows::Win32::Media::KernelStreaming::WAVE_FORMAT_EXTENSIBLE;
 use windows::Win32::Media::Multimedia::{KSDATAFORMAT_SUBTYPE_IEEE_FLOAT, WAVE_FORMAT_IEEE_FLOAT};
-use windows::Win32::System::Com::{
-    CoCreateInstance, CoInitializeEx, CoTaskMemFree, CoUninitialize, CLSCTX_ALL,
-    COINIT_MULTITHREADED,
-};
-use windows::Win32::System::Threading::{
-    AvRevertMmThreadCharacteristics, AvSetMmThreadCharacteristicsW, CreateEventW,
-    WaitForSingleObject,
-};
+use windows::Win32::System::Com::{CoCreateInstance, CLSCTX_ALL};
 
 /// Shortest engine period worth asking for: about 5 ms at 48 kHz. Shorter
 /// periods leave the render (stems, pitch shift, EQ) too little time.
 const MIN_PERIOD_FRAMES: u32 = 240;
-const WAIT_TIMEOUT_MS: u32 = 200;
-
-/// A running low-latency output. Dropping it stops the render thread.
-pub(super) struct LowLatencyOutput {
-    stop: Arc<AtomicBool>,
-    thread: Option<JoinHandle<()>>,
-}
-
-impl Drop for LowLatencyOutput {
-    fn drop(&mut self) {
-        self.stop.store(true, Ordering::SeqCst);
-        if let Some(thread) = self.thread.take() {
-            let _ = thread.join();
-        }
-    }
-}
 
 /// Opens the default render endpoint with the shortest supported engine
 /// period and a short queue. Fails, so the caller falls back to cpal, when the
@@ -54,77 +30,16 @@ impl Drop for LowLatencyOutput {
 pub(super) fn start(
     sources: OutputSources,
     device_lost: Arc<AtomicBool>,
-) -> Result<LowLatencyOutput, String> {
-    let stop = Arc::new(AtomicBool::new(false));
-    let (ready_tx, ready_rx) = mpsc::sync_channel(1);
-    let thread_stop = stop.clone();
-    let thread = thread::Builder::new()
-        .name("wasapi-low-latency".to_owned())
-        .spawn(move || {
-            let mut ready = Some(ready_tx);
-            if let Err(error) = run(sources, &thread_stop, &mut ready) {
-                match ready.take() {
-                    Some(tx) => {
-                        let _ = tx.send(Err(error));
-                    }
-                    None => {
-                        tracing::warn!("low-latency output stopped: {error}");
-                        device_lost.store(true, Ordering::SeqCst);
-                    }
-                }
-            }
-        })
-        .map_err(|e| format!("failed to spawn the output thread: {e}"))?;
-
-    match ready_rx.recv() {
-        Ok(Ok(())) => Ok(LowLatencyOutput {
-            stop,
-            thread: Some(thread),
-        }),
-        Ok(Err(error)) => {
-            let _ = thread.join();
-            Err(error)
-        }
-        Err(_) => {
-            let _ = thread.join();
-            Err("the output thread exited before starting".to_owned())
-        }
-    }
-}
-
-type Ready = Option<mpsc::SyncSender<Result<(), String>>>;
-
-fn run(sources: OutputSources, stop: &AtomicBool, ready: &mut Ready) -> Result<(), String> {
-    // SAFETY: called once on this thread before any other COM call on it, and
-    // balanced by the `CoUninitialize` in `ComGuard::drop`.
-    let initialized = unsafe { CoInitializeEx(None, COINIT_MULTITHREADED) };
-    initialized.ok().map_err(|e| format!("COM init: {e}"))?;
-    let _com = ComGuard;
-    // SAFETY: plain COM calls on interfaces this thread owns; every out
-    // pointer handed to WASAPI points at a live local.
-    unsafe { render_loop(sources, stop, ready) }
-}
-
-struct ComGuard;
-
-impl Drop for ComGuard {
-    fn drop(&mut self) {
-        // SAFETY: balances the successful `CoInitializeEx` in `run`.
-        unsafe { CoUninitialize() };
-    }
-}
-
-struct EventGuard(HANDLE);
-
-impl Drop for EventGuard {
-    fn drop(&mut self) {
-        // SAFETY: the handle came from `CreateEventW` and is closed only here.
-        let _ = unsafe { CloseHandle(self.0) };
-    }
+) -> Result<Worker, String> {
+    Worker::spawn("wasapi-low-latency", device_lost, |stop, ready| {
+        // SAFETY: plain COM calls on interfaces the worker thread owns; every
+        // out pointer handed to WASAPI points at a live local.
+        unsafe { render_loop(sources, stop, ready) }
+    })
 }
 
 // Every block below is the same kind of call, covered by the `SAFETY` note at
-// the one call site in `run`.
+// the one call site in `start`.
 #[allow(clippy::undocumented_unsafe_blocks)]
 unsafe fn render_loop(
     sources: OutputSources,
@@ -140,7 +55,7 @@ unsafe fn render_loop(
         unsafe { device.Activate(CLSCTX_ALL, None) }.map_err(|e| format!("IAudioClient3: {e}"))?;
 
     let format = unsafe { client.GetMixFormat() }.map_err(|e| format!("mix format: {e}"))?;
-    let format_guard = MixFormat(format);
+    let format_guard = CoFormat(format);
     let (sample_rate, channels) = unsafe { float_layout(format_guard.0) }?;
 
     let (mut default_period, mut fundamental, mut min_period, mut max_period) = (0, 0, 0, 0);
@@ -168,10 +83,8 @@ unsafe fn render_loop(
     .map_err(|e| format!("initialize: {e}"))?;
     drop(format_guard);
 
-    let event = EventGuard(
-        unsafe { CreateEventW(None, false, false, None) }.map_err(|e| format!("event: {e}"))?,
-    );
-    unsafe { client.SetEventHandle(event.0) }.map_err(|e| format!("event handle: {e}"))?;
+    let event = Event::new()?;
+    unsafe { client.SetEventHandle(event.handle()) }.map_err(|e| format!("event handle: {e}"))?;
     let buffer_frames = unsafe { client.GetBufferSize() }.map_err(|e| format!("buffer: {e}"))?;
     let stream_latency = unsafe { client.GetStreamLatency() }
         .map(|hundred_ns| Duration::from_nanos(u64::try_from(hundred_ns).unwrap_or(0) * 100))
@@ -182,16 +95,13 @@ unsafe fn render_loop(
     let mut render = make_renderer(sources, sample_rate, channels);
     let channels = usize::from(channels);
 
-    let mut task_index = 0u32;
-    let mmcss = unsafe { AvSetMmThreadCharacteristicsW(w!("Pro Audio"), &mut task_index) }.ok();
+    let _priority = ProAudio::join();
 
     unsafe { client.Start() }.map_err(|e| format!("start: {e}"))?;
     tracing::info!(
         "low-latency output: {period} frames per period (default {default_period}), {buffer_frames}-frame buffer at {sample_rate} Hz"
     );
-    if let Some(tx) = ready.take() {
-        let _ = tx.send(Ok(()));
-    }
+    report_ready(ready);
 
     // Frames kept queued: what the engine takes in one pass plus a margin that
     // grows if the render thread ever wakes to an empty buffer.
@@ -200,7 +110,7 @@ unsafe fn render_loop(
 
     let result = (|| {
         while !stop.load(Ordering::SeqCst) {
-            if unsafe { WaitForSingleObject(event.0, WAIT_TIMEOUT_MS) } != WAIT_OBJECT_0 {
+            if !event.wait() {
                 continue;
             }
             let padding =
@@ -233,19 +143,7 @@ unsafe fn render_loop(
     })();
 
     let _ = unsafe { client.Stop() };
-    if let Some(handle) = mmcss {
-        let _ = unsafe { AvRevertMmThreadCharacteristics(handle) };
-    }
     result
-}
-
-struct MixFormat(*mut WAVEFORMATEX);
-
-impl Drop for MixFormat {
-    fn drop(&mut self) {
-        // SAFETY: allocated by `GetMixFormat` with the COM task allocator.
-        unsafe { CoTaskMemFree(Some(self.0.cast_const().cast())) };
-    }
 }
 
 /// Sample rate and channel count when the mix format is 32-bit float, the

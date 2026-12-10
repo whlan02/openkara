@@ -695,7 +695,9 @@
       "phoneRenewHint": "Ein neuer QR-Code trennt das aktuelle Smartphone.",
       "phoneCertHint": "Der Browser des Smartphones meldet, dass die Verbindung nicht privat ist. Das ist normal: OpenKara nutzt ein eigenes Zertifikat. Tippe auf „Erweitert“ und fahre dann fort.",
       "phoneNetworkHint": "Wenn sich die Seite nicht öffnet, erlaube OpenKara in der Firewall für private Netzwerke. Gast- und öffentliche WLANs blockieren das oft; nutze dann einen Smartphone-Hotspot.",
-      "hint": "Halte das Mikrofon von den Lautsprechern fern, um Rückkopplungen zu vermeiden."
+      "hint": "Halte das Mikrofon von den Lautsprechern fern, um Rückkopplungen zu vermeiden.",
+      "exclusive": "Extrem niedrige Latenz (Exklusivmodus)",
+      "exclusiveHint": "Solange das Mikrofon an ist, bleiben andere Apps auf diesen Audiogeräten stumm. Nicht unterstützte Geräte nutzen den normalen Modus."
     },
     "phoneRemote": {
       "label": "Smartphone-Fernbedienung",

@@ -695,7 +695,9 @@
       "phoneRenewHint": "Kode QR baru memutus ponsel yang sedang terhubung.",
       "phoneCertHint": "Browser ponsel akan menyebut koneksi tidak pribadi. Ini wajar: OpenKara memakai sertifikatnya sendiri. Ketuk Lanjutan, lalu lanjutkan ke halaman.",
       "phoneNetworkHint": "Jika ponsel tidak bisa membuka halaman, izinkan OpenKara di firewall untuk jaringan pribadi. Wi-Fi tamu dan publik sering memblokirnya; gunakan hotspot ponsel.",
-      "hint": "Jauhkan mikrofon dari speaker agar tidak berdenging."
+      "hint": "Jauhkan mikrofon dari speaker agar tidak berdenging.",
+      "exclusive": "Latensi sangat rendah (mode eksklusif)",
+      "exclusiveHint": "Saat mikrofon aktif, aplikasi lain tidak bersuara di perangkat audio ini. Perangkat yang tidak mendukung tetap memakai mode biasa."
     },
     "phoneRemote": {
       "label": "Remote ponsel",

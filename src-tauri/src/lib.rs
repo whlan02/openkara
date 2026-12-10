@@ -316,6 +316,7 @@ pub fn run() {
             commands::microphone::set_microphone_enabled,
             commands::microphone::set_microphone_device,
             commands::microphone::set_microphone_levels,
+            commands::microphone::set_microphone_exclusive,
             commands::microphone::set_microphone_source,
             commands::microphone::renew_phone_microphone_link,
             commands::phone_remote::get_phone_remote_state,

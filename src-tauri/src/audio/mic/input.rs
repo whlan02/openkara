@@ -90,8 +90,18 @@ impl MicInput {
     }
 }
 
+/// The running capture, held so that dropping it stops it.
+enum Capture {
+    Cpal(#[expect(dead_code, reason = "held to keep the stream running")] Stream),
+    #[cfg(windows)]
+    Exclusive(
+        #[expect(dead_code, reason = "held to keep the capture thread running")]
+        crate::audio::wasapi::Worker,
+    ),
+}
+
 struct OpenStream {
-    _stream: Stream,
+    _stream: Capture,
     lost: Arc<AtomicBool>,
     owner: u64,
 }
@@ -175,6 +185,13 @@ fn open_stream(device_id: Option<String>) -> Result<(OpenStream, String), String
             .ok_or_else(|| "no microphone is available".to_owned())?,
     };
     let name = device.to_string();
+    #[cfg(windows)]
+    if MicBus::global().exclusive() {
+        match open_exclusive(device_id.as_deref()) {
+            Ok(stream) => return Ok((stream, name)),
+            Err(error) => tracing::warn!("exclusive capture unavailable: {error}"),
+        }
+    }
     let supported = device
         .default_input_config()
         .map_err(|e| format!("failed to read microphone format: {e}"))?;
@@ -210,12 +227,25 @@ fn open_stream(device_id: Option<String>) -> Result<(OpenStream, String), String
     tracing::info!("microphone open: {name} at {} Hz", config.sample_rate);
     Ok((
         OpenStream {
-            _stream: stream,
+            _stream: Capture::Cpal(stream),
             lost,
             owner,
         },
         name,
     ))
+}
+
+#[cfg(windows)]
+fn open_exclusive(device_id: Option<&str>) -> Result<OpenStream, String> {
+    // cpal ids read "wasapi:<endpoint id>".
+    let endpoint = device_id.map(|id| id.split_once(':').map_or(id, |(_, rest)| rest).to_owned());
+    let lost = Arc::new(AtomicBool::new(false));
+    let (worker, owner) = super::wasapi_exclusive::start(endpoint, lost.clone())?;
+    Ok(OpenStream {
+        _stream: Capture::Exclusive(worker),
+        lost,
+        owner,
+    })
 }
 
 fn build_for_format(

@@ -695,7 +695,9 @@
       "phoneRenewHint": "Een nieuwe QR-code verbreekt de huidige telefoon.",
       "phoneCertHint": "De browser op de telefoon meldt dat de verbinding niet privé is. Dat is normaal: OpenKara gebruikt een eigen certificaat. Tik op Geavanceerd en ga verder naar de pagina.",
       "phoneNetworkHint": "Als de telefoon de pagina niet opent, sta OpenKara toe in de firewall voor privénetwerken. Gast- en openbare wifi blokkeren dit vaak; gebruik dan een telefoonhotspot.",
-      "hint": "Houd de microfoon uit de buurt van de luidsprekers om rondzingen te voorkomen."
+      "hint": "Houd de microfoon uit de buurt van de luidsprekers om rondzingen te voorkomen.",
+      "exclusive": "Ultralage latentie (exclusieve modus)",
+      "exclusiveHint": "Terwijl de microfoon aan staat, zijn andere apps stil op deze audioapparaten. Niet-ondersteunde apparaten houden de normale modus."
     },
     "phoneRemote": {
       "label": "Telefoonafstandsbediening",

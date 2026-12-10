@@ -660,6 +660,8 @@ export interface MicrophoneState {
   device_id: string | null;
   gain: number;
   reverb: number;
+  exclusive: boolean;
+  exclusive_supported: boolean;
   max_gain: number;
   active_device_name: string | null;
   error: string | null;

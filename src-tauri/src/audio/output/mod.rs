@@ -11,6 +11,8 @@ mod resampler_continuity_tests;
 #[cfg(test)]
 mod transport_tests;
 #[cfg(windows)]
+mod wasapi_exclusive;
+#[cfg(windows)]
 mod wasapi_low_latency;
 
 pub use resampler_cache::ResamplerCache;

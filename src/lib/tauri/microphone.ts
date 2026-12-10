@@ -14,6 +14,8 @@ export function createMicrophoneCommands(
       invoke<MicrophoneState>("set_microphone_levels", { gain, reverb }),
     setSource: (source) =>
       invoke<MicrophoneState>("set_microphone_source", { source }),
+    setExclusive: (exclusive) =>
+      invoke<MicrophoneState>("set_microphone_exclusive", { exclusive }),
     renewPhoneLink: () =>
       invoke<MicrophoneState>("renew_phone_microphone_link"),
   };

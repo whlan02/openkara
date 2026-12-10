@@ -695,7 +695,9 @@
       "phoneRenewHint": "Yeni QR kodu mevcut telefonun bağlantısını keser.",
       "phoneCertHint": "Telefon tarayıcısı bağlantının gizli olmadığını söyleyecek. Bu normaldir: OpenKara kendi sertifikasını kullanır. Gelişmiş'e dokunun, ardından sayfaya devam edin.",
       "phoneNetworkHint": "Telefon sayfayı açamıyorsa güvenlik duvarında özel ağlar için OpenKara'ya izin verin. Misafir ve herkese açık Wi-Fi ağları bunu sıkça engeller; telefonun erişim noktasını kullanın.",
-      "hint": "Geri beslemeyi önlemek için mikrofonu hoparlörlerden uzak tutun."
+      "hint": "Geri beslemeyi önlemek için mikrofonu hoparlörlerden uzak tutun.",
+      "exclusive": "Çok düşük gecikme (özel mod)",
+      "exclusiveHint": "Mikrofon açıkken diğer uygulamalar bu ses aygıtlarında ses çıkaramaz. Desteklemeyen aygıtlar normal modda kalır."
     },
     "phoneRemote": {
       "label": "Telefon kumandası",

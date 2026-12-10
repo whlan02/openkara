@@ -257,6 +257,7 @@ export interface MicrophoneBackend {
   setDevice(deviceId: string | null): Promise<MicrophoneState>;
   setLevels(gain: number, reverb: number): Promise<MicrophoneState>;
   setSource(source: MicSource): Promise<MicrophoneState>;
+  setExclusive(exclusive: boolean): Promise<MicrophoneState>;
   renewPhoneLink(): Promise<MicrophoneState>;
 }
 

@@ -696,7 +696,9 @@
       "phoneRenewHint": "Um novo código QR desconecta o celular atual.",
       "phoneCertHint": "O navegador do celular vai dizer que a conexão não é particular. Isso é esperado: o OpenKara usa um certificado próprio. Toque em Avançado e continue para a página.",
       "phoneNetworkHint": "Se o celular não abrir a página, permita o OpenKara no firewall para redes privadas. Wi-Fi de visitantes e públicas costumam bloquear isso; use o roteador do celular.",
-      "hint": "Mantenha o microfone longe das caixas de som para evitar microfonia."
+      "hint": "Mantenha o microfone longe das caixas de som para evitar microfonia.",
+      "exclusive": "Latência ultrabaixa (modo exclusivo)",
+      "exclusiveHint": "Com o microfone ligado, outros apps ficam sem som nesses dispositivos de áudio. Dispositivos sem suporte continuam no modo normal."
     },
     "phoneRemote": {
       "label": "Controle pelo celular",

@@ -171,9 +171,9 @@ where
 enum OutputHandle {
     Cpal(Stream),
     #[cfg(windows)]
-    LowLatency(
+    Wasapi(
         #[expect(dead_code, reason = "held so that dropping it stops the render thread")]
-        super::wasapi_low_latency::LowLatencyOutput,
+        crate::audio::wasapi::Worker,
     ),
 }
 
@@ -182,7 +182,7 @@ impl OutputHandle {
         match self {
             OutputHandle::Cpal(stream) => stream.play().map_err(|e| e.to_string()),
             #[cfg(windows)]
-            OutputHandle::LowLatency(_) => Ok(()),
+            OutputHandle::Wasapi(_) => Ok(()),
         }
     }
 }
@@ -209,7 +209,8 @@ pub(super) fn start_output_thread(
     while !shutdown.load(Ordering::Relaxed) {
         let device_lost = Arc::new(AtomicBool::new(false));
         let low_latency = MicBus::global().enabled();
-        let stream = match open_output(low_latency, &sources, &device_lost) {
+        let exclusive = MicBus::global().exclusive();
+        let stream = match open_output(low_latency, exclusive, &sources, &device_lost) {
             Ok(stream) => stream,
             Err(error) => {
                 // First open failure is startup; later failures retry on replug.
@@ -259,6 +260,7 @@ pub(super) fn start_output_thread(
         while !shutdown.load(Ordering::Relaxed)
             && !device_lost.load(Ordering::SeqCst)
             && MicBus::global().enabled() == low_latency
+            && MicBus::global().exclusive() == exclusive
         {
             thread::sleep(OUTPUT_DEVICE_POLL_INTERVAL);
             polls = polls.wrapping_add(1);
@@ -286,6 +288,7 @@ pub(super) fn start_output_thread(
 
 fn open_output(
     low_latency: bool,
+    exclusive: bool,
     sources: &OutputSources,
     device_lost: &Arc<AtomicBool>,
 ) -> Result<OutputHandle, PlaybackError> {
@@ -293,11 +296,19 @@ fn open_output(
     // mixer's default period when the driver offers a shorter one.
     #[cfg(windows)]
     if low_latency {
+        if exclusive {
+            match super::wasapi_exclusive::start(sources.clone(), device_lost.clone()) {
+                Ok(output) => return Ok(OutputHandle::Wasapi(output)),
+                Err(error) => tracing::warn!("exclusive output unavailable: {error}"),
+            }
+        }
         match super::wasapi_low_latency::start(sources.clone(), device_lost.clone()) {
-            Ok(output) => return Ok(OutputHandle::LowLatency(output)),
+            Ok(output) => return Ok(OutputHandle::Wasapi(output)),
             Err(error) => tracing::info!("low-latency output unavailable, using cpal: {error}"),
         }
     }
+    #[cfg(not(windows))]
+    let _ = exclusive;
     open_output_stream(low_latency, sources, device_lost).map(OutputHandle::Cpal)
 }
 

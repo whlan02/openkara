@@ -12,4 +12,6 @@ pub mod peaks;
 pub mod playback;
 pub mod remote_source;
 pub mod streaming;
+#[cfg(windows)]
+mod wasapi;
 pub mod waveform;

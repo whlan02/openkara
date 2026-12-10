@@ -235,6 +235,29 @@ export function SettingsMicrophoneSection() {
           onCommit={flush}
         />
 
+        {state?.exclusive_supported ? (
+          <div className="space-y-1">
+            <label className="flex items-center gap-3">
+              <input
+                type="checkbox"
+                checked={state.exclusive}
+                disabled={busy}
+                onChange={(event) => {
+                  const next = event.target.checked;
+                  void run(() => microphone.setExclusive(next));
+                }}
+                className="h-4 w-4 rounded border-[var(--color-border-light)] bg-[var(--color-surface)] accent-[var(--color-accent)]"
+              />
+              <span className="text-[13px] text-[var(--color-text)]">
+                {t("settings.microphone.exclusive")}
+              </span>
+            </label>
+            <p className="text-[11px] text-[var(--color-text-dim)]">
+              {t("settings.microphone.exclusiveHint")}
+            </p>
+          </div>
+        ) : null}
+
         <p className="text-[11px] text-[var(--color-text-dim)]">
           {t("settings.microphone.hint")}
         </p>

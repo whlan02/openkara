@@ -695,7 +695,9 @@
       "phoneRenewHint": "Mã QR mới sẽ ngắt điện thoại hiện tại.",
       "phoneCertHint": "Trình duyệt điện thoại sẽ báo kết nối không riêng tư. Điều này là bình thường: OpenKara dùng chứng chỉ riêng. Nhấn Nâng cao rồi tiếp tục vào trang.",
       "phoneNetworkHint": "Nếu điện thoại không mở được trang, hãy cho phép OpenKara qua tường lửa trên mạng riêng. Wi-Fi khách và công cộng thường chặn việc này; hãy dùng điểm phát sóng của điện thoại.",
-      "hint": "Để micrô xa loa để tránh hú."
+      "hint": "Để micrô xa loa để tránh hú.",
+      "exclusive": "Độ trễ cực thấp (chế độ độc quyền)",
+      "exclusiveHint": "Khi micrô đang bật, các ứng dụng khác sẽ không phát được âm thanh trên các thiết bị này. Thiết bị không hỗ trợ sẽ dùng chế độ thường."
     },
     "phoneRemote": {
       "label": "Điều khiển bằng điện thoại",

@@ -696,7 +696,9 @@
       "phoneRenewHint": "Un nuovo codice QR disconnette il telefono attuale.",
       "phoneCertHint": "Il browser del telefono dirà che la connessione non è privata. È normale: OpenKara usa un proprio certificato. Tocca Avanzate e prosegui alla pagina.",
       "phoneNetworkHint": "Se il telefono non apre la pagina, consenti OpenKara nel firewall per le reti private. Le Wi-Fi ospiti e pubbliche spesso lo bloccano; usa l’hotspot del telefono.",
-      "hint": "Tieni il microfono lontano dagli altoparlanti per evitare il feedback."
+      "hint": "Tieni il microfono lontano dagli altoparlanti per evitare il feedback.",
+      "exclusive": "Latenza bassissima (modalità esclusiva)",
+      "exclusiveHint": "Con il microfono acceso, le altre app sono mute su questi dispositivi audio. I dispositivi non supportati usano la modalità normale."
     },
     "phoneRemote": {
       "label": "Telecomando dal telefono",

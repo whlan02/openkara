@@ -25,6 +25,8 @@ struct SavedMicrophone {
     device_id: Option<String>,
     gain: f32,
     reverb: f32,
+    /// Take the audio devices over while monitoring (Windows only).
+    exclusive: bool,
 }
 
 impl Default for SavedMicrophone {
@@ -34,6 +36,7 @@ impl Default for SavedMicrophone {
             device_id: None,
             gain: 1.0,
             reverb: 0.3,
+            exclusive: false,
         }
     }
 }
@@ -62,6 +65,8 @@ pub struct MicrophoneState {
     pub device_id: Option<String>,
     pub gain: f32,
     pub reverb: f32,
+    pub exclusive: bool,
+    pub exclusive_supported: bool,
     pub max_gain: f32,
     pub active_device_name: Option<String>,
     pub error: Option<String>,
@@ -113,6 +118,7 @@ fn with_session<T>(
     let bus = MicBus::global();
     bus.set_gain(session.saved.gain);
     bus.set_reverb(session.saved.reverb);
+    bus.set_exclusive(session.saved.exclusive);
     Ok(snapshot(&session))
 }
 
@@ -133,6 +139,8 @@ fn snapshot(session: &Session) -> MicrophoneState {
         device_id: session.saved.device_id.clone(),
         gain: bus.gain(),
         reverb: bus.reverb(),
+        exclusive: session.saved.exclusive,
+        exclusive_supported: cfg!(windows),
         max_gain: MAX_GAIN,
         active_device_name: session.active_device_name.clone(),
         error: session.error.clone(),
@@ -141,6 +149,8 @@ fn snapshot(session: &Session) -> MicrophoneState {
 }
 
 fn start_monitor(session: &mut Session, settings_path: &Path) {
+    // Before the devices open: both capture and output read it.
+    MicBus::global().set_exclusive(session.saved.exclusive);
     let started = match session.saved.source {
         MicSource::Device => {
             stop_phone_microphone();
@@ -234,6 +244,23 @@ pub async fn set_microphone_source(
     })
 }
 
+#[tauri::command]
+pub async fn set_microphone_exclusive(
+    app_handle: AppHandle,
+    exclusive: bool,
+) -> CommandResult<MicrophoneState> {
+    with_session(&app_handle, |session, path| {
+        session.saved.exclusive = exclusive;
+        store_saved(path, &session.saved)?;
+        // The output thread sees the change itself; capture must be reopened.
+        MicBus::global().set_exclusive(exclusive);
+        if MicBus::global().enabled() && session.saved.source == MicSource::Device {
+            start_monitor(session, path);
+        }
+        Ok(())
+    })
+}
+
 /// New QR code: a new pairing token, and every phone has to scan again.
 #[tauri::command]
 pub async fn renew_phone_microphone_link(app_handle: AppHandle) -> CommandResult<MicrophoneState> {
@@ -273,6 +300,7 @@ mod tests {
             device_id: Some("wasapi:mic".to_owned()),
             gain: 1.5,
             reverb: 0.6,
+            exclusive: true,
         };
         store_saved(&path, &saved).expect("save");
         assert_eq!(load_saved(&path), saved);

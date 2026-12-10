@@ -696,7 +696,9 @@
       "phoneRenewHint": "Un nouveau QR code déconnecte le téléphone actuel.",
       "phoneCertHint": "Le navigateur du téléphone indiquera que la connexion n’est pas privée. C’est normal : OpenKara utilise son propre certificat. Touchez « Paramètres avancés », puis continuez vers la page.",
       "phoneNetworkHint": "Si le téléphone n’ouvre pas la page, autorisez OpenKara dans le pare-feu pour les réseaux privés. Les Wi-Fi invités et publics bloquent souvent cela ; utilisez plutôt un partage de connexion.",
-      "hint": "Éloignez le micro des haut-parleurs pour éviter l’effet Larsen."
+      "hint": "Éloignez le micro des haut-parleurs pour éviter l’effet Larsen.",
+      "exclusive": "Latence ultra-faible (mode exclusif)",
+      "exclusiveHint": "Quand le micro est activé, les autres applications sont muettes sur ces périphériques audio. Les périphériques non compatibles gardent le mode normal."
     },
     "phoneRemote": {
       "label": "Télécommande mobile",

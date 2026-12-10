@@ -843,7 +843,9 @@
       "phoneRenewHint": "A new QR code disconnects the current phone.",
       "phoneCertHint": "The phone browser will say the connection is not private. This is expected: OpenKara uses its own certificate. Tap Advanced, then continue to the page.",
       "phoneNetworkHint": "If the phone cannot open the page, allow OpenKara through the firewall on private networks. Guest and public Wi-Fi often block this; use a phone hotspot instead.",
-      "hint": "Keep the mic away from the speakers to avoid feedback."
+      "hint": "Keep the mic away from the speakers to avoid feedback.",
+      "exclusive": "Ultra low latency (exclusive mode)",
+      "exclusiveHint": "While the microphone is on, other apps are silent on these audio devices. Unsupported devices keep the normal mode."
     },
     "phoneRemote": {
       "label": "Phone Remote",

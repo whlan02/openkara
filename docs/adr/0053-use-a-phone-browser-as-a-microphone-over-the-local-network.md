@@ -99,8 +99,12 @@ local network as the computer. This decision does not add a cloud relay.
   mixer plays the voice 3% fast until the backlog is back at the margin.
 - While monitoring is on, Windows output keeps only a period and a quarter
   queued, adding more if the buffer ever runs dry, and asks `IAudioClient3` for
-  a shorter engine period where the driver has one. Exclusive mode is not used,
-  so other apps keep their sound.
+  a shorter engine period where the driver has one. Other apps keep their
+  sound.
+- An opt-in setting, off by default, opens the output and a wired microphone in
+  WASAPI exclusive mode, with periods of about 5 ms and 3 ms. Other apps are
+  silent on those devices while monitoring is on. A device that refuses keeps
+  the shared mode.
 - These numbers are starting values. Device tests on real phones decide the
   final values.
 
