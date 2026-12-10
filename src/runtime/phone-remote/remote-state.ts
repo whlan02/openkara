@@ -1,3 +1,4 @@
+import { visibleRomanizedText } from "@/lib/lyrics-roman-visibility";
 import { isOnlinePreviewQueueId, selectCurrentPositionMs } from "@/playback";
 import { songDisplayTitle } from "@/lib/song-display";
 import { useCatalogStore } from "@/stores/catalog-store";
@@ -5,6 +6,7 @@ import { useLibraryStore } from "@/stores/library-store";
 import { useLyricsStore } from "@/stores/lyrics-store";
 import { usePlayerStore } from "@/stores/player-store";
 import { useQueueStore } from "@/stores/queue-store";
+import { useSettingsStore } from "@/stores/settings-store";
 import { type SongInfo, usePhoneRemoteStore } from "./phone-remote-store";
 
 /** Bump with the phone page when the snapshot shape changes. */
@@ -60,6 +62,18 @@ function lyrics(songId: string | null) {
     songId,
     offsetMs: state.offsetMs,
     lines: state.lines.map((line) => [line.time_ms, line.text] as const),
+    showRomanized: state.showRomanized,
+    romanizing: state.isRomanizing,
+    roman: state.showRomanized
+      ? state.lines.map(
+          (line, index) =>
+            visibleRomanizedText(
+              line.text,
+              state.romanizedLines[index] || line.roman || undefined,
+            ) ?? null,
+        )
+      : [],
+    fontStep: useSettingsStore.getState().lyricsFontStep,
   };
 }
 

@@ -319,7 +319,8 @@
     "singer1": "Wokalista 1",
     "singer2": "Wokalista 2",
     "both": "Oboje",
-    "singer": "Wokalista"
+    "singer": "Wokalista",
+    "scanToRequest": "Zeskanuj, by zamówić utwór"
   },
   "songEdit": {
     "title": "Edytuj informacje o utworze",
@@ -1170,6 +1171,10 @@
         "off": "Mikrofon telefonu jest wyłączony na komputerze.",
         "lost": "Utracono połączenie z OpenKara."
       }
-    }
+    },
+    "romanize": "Romaji",
+    "lyricsSettings": "Ustawienia tekstu",
+    "lyricsOffset": "Przesunięcie",
+    "lyricsSize": "Rozmiar"
   }
 }

@@ -120,6 +120,12 @@ export interface PhoneRemoteState {
     offsetMs: number;
     lines: (readonly [number, string])[];
   } | null;
+    showRomanized: boolean;
+    romanizing: boolean;
+    /** One entry per line while romanization is shown, else empty. */
+    roman: (string | null)[];
+    /** Desktop lyrics size, -2 to 2. */
+    fontStep: number;
   queue: PhoneQueueSong[];
   requests: PhoneRequest[];
   separateAfterDownload: boolean;

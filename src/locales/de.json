@@ -317,7 +317,8 @@
     "singer1": "Sänger 1",
     "singer2": "Sänger 2",
     "both": "Beide",
-    "singer": "Sänger"
+    "singer": "Sänger",
+    "scanToRequest": "Scannen und Songs wünschen"
   },
   "songEdit": {
     "title": "Songinfos bearbeiten",
@@ -1166,6 +1167,10 @@
         "off": "Das Handy-Mikrofon ist am Computer aus.",
         "lost": "Verbindung zu OpenKara verloren."
       }
-    }
+    },
+    "romanize": "Umschrift",
+    "lyricsSettings": "Songtext-Einstellungen",
+    "lyricsOffset": "Versatz",
+    "lyricsSize": "Schriftgröße"
   }
 }

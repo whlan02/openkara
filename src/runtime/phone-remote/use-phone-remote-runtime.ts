@@ -6,6 +6,7 @@ import { useCatalogStore } from "@/stores/catalog-store";
 import { useLibraryStore } from "@/stores/library-store";
 import { useLyricsStore } from "@/stores/lyrics-store";
 import { usePlayerStore } from "@/stores/player-store";
+import { useSettingsStore } from "@/stores/settings-store";
 import { useQueueStore } from "@/stores/queue-store";
 import { eventSubscription } from "@/runtime/event-source";
 import type { PhoneRemoteCommandEvent } from "@/types/ipc";
@@ -93,9 +94,15 @@ export function usePhoneRemoteRuntime(enabled: boolean) {
       useLyricsStore.subscribe((state, previous) => {
         if (
           state.lines !== previous.lines ||
-          state.offsetMs !== previous.offsetMs
+          state.offsetMs !== previous.offsetMs ||
+          state.showRomanized !== previous.showRomanized ||
+          state.isRomanizing !== previous.isRomanizing ||
+          state.romanizedLines !== previous.romanizedLines
         )
           schedule();
+      }),
+      useSettingsStore.subscribe((state, previous) => {
+        if (state.lyricsFontStep !== previous.lyricsFontStep) schedule();
       }),
       useLibraryStore.subscribe((state, previous) => {
         if (

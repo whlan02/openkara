@@ -317,7 +317,8 @@
     "singer1": "Şarkıcı 1",
     "singer2": "Şarkıcı 2",
     "both": "İkisi de",
-    "singer": "Şarkıcı"
+    "singer": "Şarkıcı",
+    "scanToRequest": "Şarkı istemek için tara"
   },
   "songEdit": {
     "title": "Şarkı Bilgisini Düzenle",
@@ -1166,6 +1167,10 @@
         "off": "Telefon mikrofonu bilgisayarda kapalı.",
         "lost": "OpenKara bağlantısı koptu."
       }
-    }
+    },
+    "romanize": "Romaji",
+    "lyricsSettings": "Söz ayarları",
+    "lyricsOffset": "Zamanlama",
+    "lyricsSize": "Yazı boyutu"
   }
 }

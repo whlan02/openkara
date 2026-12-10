@@ -317,7 +317,8 @@
     "singer1": "歌手 1",
     "singer2": "歌手 2",
     "both": "合唱",
-    "singer": "歌手"
+    "singer": "歌手",
+    "scanToRequest": "掃碼點歌"
   },
   "songEdit": {
     "title": "編輯歌曲資訊",
@@ -1165,6 +1166,10 @@
         "off": "電腦上的手機麥克風沒有開啟。",
         "lost": "與 OpenKara 的連線中斷了。"
       }
-    }
+    },
+    "romanize": "羅馬拼音",
+    "lyricsSettings": "歌詞設定",
+    "lyricsOffset": "歌詞偏移",
+    "lyricsSize": "歌詞字級"
   }
 }

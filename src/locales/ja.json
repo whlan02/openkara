@@ -317,7 +317,8 @@
     "singer1": "歌手 1",
     "singer2": "歌手 2",
     "both": "両方",
-    "singer": "歌手"
+    "singer": "歌手",
+    "scanToRequest": "QRで曲を予約"
   },
   "songEdit": {
     "title": "曲情報を編集",
@@ -1165,6 +1166,10 @@
         "off": "パソコンでスマホマイクがオフです。",
         "lost": "OpenKara との接続が切れました。"
       }
-    }
+    },
+    "romanize": "ローマ字",
+    "lyricsSettings": "歌詞の設定",
+    "lyricsOffset": "タイミング",
+    "lyricsSize": "文字サイズ"
   }
 }

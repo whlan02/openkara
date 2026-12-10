@@ -1,7 +1,9 @@
 import type { Backend } from "@/lib/backend";
 import { sourceAllows, useCatalogStore } from "@/stores/catalog-store";
+import { useLyricsStore } from "@/stores/lyrics-store";
 import { usePlayerStore } from "@/stores/player-store";
 import { useQueueStore } from "@/stores/queue-store";
+import { useSettingsStore } from "@/stores/settings-store";
 import type { MicSource } from "@/types/ipc";
 import { usePhoneRemoteStore } from "./phone-remote-store";
 import {
@@ -104,6 +106,24 @@ export function createRemoteActions(
       player().setPitchSemitones(
         Math.round(num(args, "semitones", -KEY_LIMIT, KEY_LIMIT)),
       ),
+    // Offset 0 resets; the song is whatever the desktop shows lyrics for.
+    "lyrics.offset": async (args) => {
+      const deltaMs = Math.round(num(args, "deltaMs", -10_000, 10_000));
+      const { songId, adjustOffset, resetOffset } = useLyricsStore.getState();
+      if (!songId) return;
+      await (deltaMs === 0
+        ? resetOffset(songId)
+        : adjustOffset(songId, deltaMs));
+    },
+    "lyrics.romanize": async (args) =>
+      useLyricsStore.getState().setRomanizedVisibility(args.show === true),
+    "lyrics.font": async (args) => {
+      const delta = Math.round(num(args, "delta", -1, 1));
+      const settings = useSettingsStore.getState();
+      await (delta === 0
+        ? settings.resetLyricsFontStep()
+        : settings.adjustLyricsFontStep(delta));
+    },
     "queue.play": playFromQueue,
     "queue.next": async (args) =>
       useQueueStore.getState().playNext(str(args, "id")),

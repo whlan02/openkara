@@ -455,7 +455,8 @@
     "singer1": "Singer 1",
     "singer2": "Singer 2",
     "both": "Both",
-    "singer": "Singer"
+    "singer": "Singer",
+    "scanToRequest": "Scan to request songs"
   },
   "songEdit": {
     "title": "Edit Song Info",
@@ -1166,6 +1167,10 @@
         "off": "The phone microphone is off on the computer.",
         "lost": "Lost the connection to OpenKara."
       }
-    }
+    },
+    "romanize": "Romaji",
+    "lyricsSettings": "Lyrics settings",
+    "lyricsOffset": "Timing",
+    "lyricsSize": "Text size"
   }
 }

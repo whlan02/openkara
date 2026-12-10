@@ -317,7 +317,8 @@
     "singer1": "Zanger 1",
     "singer2": "Zanger 2",
     "both": "Beide",
-    "singer": "Zanger"
+    "singer": "Zanger",
+    "scanToRequest": "Scan om nummers aan te vragen"
   },
   "songEdit": {
     "title": "Nummerinfo bewerken",
@@ -1166,6 +1167,10 @@
         "off": "De telefoonmicrofoon staat uit op de computer.",
         "lost": "Verbinding met OpenKara verbroken."
       }
-    }
+    },
+    "romanize": "Romaji",
+    "lyricsSettings": "Songtekstinstellingen",
+    "lyricsOffset": "Timing",
+    "lyricsSize": "Tekstgrootte"
   }
 }

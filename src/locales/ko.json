@@ -317,7 +317,8 @@
     "singer1": "가수 1",
     "singer2": "가수 2",
     "both": "둘 다",
-    "singer": "가수"
+    "singer": "가수",
+    "scanToRequest": "QR로 선곡"
   },
   "songEdit": {
     "title": "노래 정보 편집",
@@ -1165,6 +1166,10 @@
         "off": "컴퓨터에서 휴대폰 마이크가 꺼져 있습니다.",
         "lost": "OpenKara와 연결이 끊겼습니다."
       }
-    }
+    },
+    "romanize": "로마자",
+    "lyricsSettings": "가사 설정",
+    "lyricsOffset": "싱크",
+    "lyricsSize": "글자 크기"
   }
 }

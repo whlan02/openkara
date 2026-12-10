@@ -317,7 +317,8 @@
     "singer1": "Ca sĩ 1",
     "singer2": "Ca sĩ 2",
     "both": "Cả hai",
-    "singer": "Ca sĩ"
+    "singer": "Ca sĩ",
+    "scanToRequest": "Quét để chọn bài"
   },
   "songEdit": {
     "title": "Sửa thông tin bài hát",
@@ -1166,6 +1167,10 @@
         "off": "Mic điện thoại đang tắt trên máy tính.",
         "lost": "Mất kết nối với OpenKara."
       }
-    }
+    },
+    "romanize": "Phiên âm",
+    "lyricsSettings": "Cài đặt lời",
+    "lyricsOffset": "Độ trễ",
+    "lyricsSize": "Cỡ chữ"
   }
 }

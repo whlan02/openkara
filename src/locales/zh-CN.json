@@ -317,7 +317,8 @@
     "singer1": "歌手 1",
     "singer2": "歌手 2",
     "both": "合唱",
-    "singer": "歌手"
+    "singer": "歌手",
+    "scanToRequest": "扫码点歌"
   },
   "songEdit": {
     "title": "编辑歌曲信息",
@@ -1165,6 +1166,10 @@
         "off": "电脑上的手机话筒没有打开。",
         "lost": "和 OpenKara 的连接断了。"
       }
-    }
+    },
+    "romanize": "罗马音",
+    "lyricsSettings": "歌词设置",
+    "lyricsOffset": "歌词偏移",
+    "lyricsSize": "歌词字号"
   }
 }

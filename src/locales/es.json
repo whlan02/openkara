@@ -318,7 +318,8 @@
     "singer1": "Cantante 1",
     "singer2": "Cantante 2",
     "both": "Ambos",
-    "singer": "Cantante"
+    "singer": "Cantante",
+    "scanToRequest": "Escanea para pedir canciones"
   },
   "songEdit": {
     "title": "Editar información de la canción",
@@ -1168,6 +1169,10 @@
         "off": "El micrófono del teléfono está desactivado en el ordenador.",
         "lost": "Se perdió la conexión con OpenKara."
       }
-    }
+    },
+    "romanize": "Romaji",
+    "lyricsSettings": "Ajustes de letra",
+    "lyricsOffset": "Desfase",
+    "lyricsSize": "Tamaño"
   }
 }

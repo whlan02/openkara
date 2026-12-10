@@ -317,7 +317,8 @@
     "singer1": "Penyanyi 1",
     "singer2": "Penyanyi 2",
     "both": "Keduanya",
-    "singer": "Penyanyi"
+    "singer": "Penyanyi",
+    "scanToRequest": "Pindai untuk pilih lagu"
   },
   "songEdit": {
     "title": "Edit Info Lagu",
@@ -1165,6 +1166,10 @@
         "off": "Mikrofon ponsel nonaktif di komputer.",
         "lost": "Koneksi ke OpenKara terputus."
       }
-    }
+    },
+    "romanize": "Romaji",
+    "lyricsSettings": "Pengaturan lirik",
+    "lyricsOffset": "Waktu",
+    "lyricsSize": "Ukuran teks"
   }
 }
