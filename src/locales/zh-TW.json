@@ -1105,6 +1105,8 @@
     "popoverHint": "公開的影片或播放清單。內容從 YouTube 播放，OpenKara 不會下載音訊。"
   },
   "phone": {
+    "language": "語言",
+    "followComputer": "跟隨電腦",
     "tabs": "分區",
     "tab": {
       "now": "正在播放",

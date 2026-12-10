@@ -1105,6 +1105,8 @@
     "popoverHint": "วิดีโอหรือเพลย์ลิสต์สาธารณะ เล่นจาก YouTube — OpenKara ไม่ดาวน์โหลดเสียง"
   },
   "phone": {
+    "language": "ภาษา",
+    "followComputer": "ตามคอมพิวเตอร์",
     "tabs": "ส่วน",
     "tab": {
       "now": "กำลังเล่น",

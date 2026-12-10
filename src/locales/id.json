@@ -1105,6 +1105,8 @@
     "popoverHint": "Video atau playlist publik. Diputar dari YouTube — OpenKara tidak mengunduh audionya."
   },
   "phone": {
+    "language": "Bahasa",
+    "followComputer": "Ikuti komputer",
     "tabs": "Bagian",
     "tab": {
       "now": "Diputar",

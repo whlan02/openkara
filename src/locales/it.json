@@ -1108,6 +1108,8 @@
     "popoverHint": "Video o playlist pubblici. Si riproduce da YouTube: OpenKara non scarica l’audio."
   },
   "phone": {
+    "language": "Lingua",
+    "followComputer": "Come il computer",
     "tabs": "Sezioni",
     "tab": {
       "now": "In riproduzione",

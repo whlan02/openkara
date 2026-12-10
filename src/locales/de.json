@@ -1106,6 +1106,8 @@
     "popoverHint": "Öffentliches Video oder öffentliche Playlist. Die Wiedergabe erfolgt über YouTube – OpenKara lädt das Audio nicht herunter."
   },
   "phone": {
+    "language": "Sprache",
+    "followComputer": "Wie der Computer",
     "tabs": "Bereiche",
     "tab": {
       "now": "Läuft",

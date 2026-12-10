@@ -1106,6 +1106,8 @@
     "popoverHint": "Herkese açık video veya çalma listesi. YouTube’dan oynatılır — OpenKara sesi indirmez."
   },
   "phone": {
+    "language": "Dil",
+    "followComputer": "Bilgisayarı izle",
     "tabs": "Bölümler",
     "tab": {
       "now": "Çalıyor",

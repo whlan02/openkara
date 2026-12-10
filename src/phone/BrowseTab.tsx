@@ -19,6 +19,7 @@ import {
   useBrowse,
   viewsOf,
 } from "./browse-store";
+import { LanguageButton } from "./LanguageButton";
 import { command, CommandError, send, useConnection } from "./connection";
 import { canRequest, useRowStatus } from "./row-status";
 import { TrackList } from "./TrackList";
@@ -70,9 +71,12 @@ function SourceChips() {
     </button>
   );
   return (
-    <div className="flex gap-2 overflow-x-auto px-4 pb-3 [scrollbar-width:none]">
-      {(sources ?? []).map((source) => chip(source.id, source.name))}
-      {chip(LIBRARY, t("phone.library"))}
+    <div className="flex items-center gap-2 px-4 pb-3">
+      <div className="flex min-w-0 flex-1 gap-2 overflow-x-auto [scrollbar-width:none]">
+        {(sources ?? []).map((source) => chip(source.id, source.name))}
+        {chip(LIBRARY, t("phone.library"))}
+      </div>
+      <LanguageButton />
     </div>
   );
 }

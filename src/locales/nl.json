@@ -1106,6 +1106,8 @@
     "popoverHint": "Openbare video of afspeellijst. Wordt afgespeeld via YouTube — OpenKara downloadt de audio niet."
   },
   "phone": {
+    "language": "Taal",
+    "followComputer": "Volg de computer",
     "tabs": "Onderdelen",
     "tab": {
       "now": "Speelt nu",

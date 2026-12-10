@@ -1108,6 +1108,8 @@
     "popoverHint": "Vídeo o lista públicos. Se reproduce desde YouTube; OpenKara no descarga el audio."
   },
   "phone": {
+    "language": "Idioma",
+    "followComputer": "Igual que el ordenador",
     "tabs": "Secciones",
     "tab": {
       "now": "Sonando",

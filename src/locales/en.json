@@ -1106,6 +1106,8 @@
     "catalogUpgradeRequired": "This catalog requires a newer OpenKara version. Update OpenKara to continue."
   },
   "phone": {
+    "language": "Language",
+    "followComputer": "Follow the computer",
     "tabs": "Sections",
     "tab": {
       "now": "Playing",

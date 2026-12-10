@@ -1105,6 +1105,8 @@
     "popoverHint": "公開されている動画またはプレイリスト。YouTube から再生され、OpenKara は音声をダウンロードしません。"
   },
   "phone": {
+    "language": "言語",
+    "followComputer": "パソコンに合わせる",
     "tabs": "セクション",
     "tab": {
       "now": "再生中",

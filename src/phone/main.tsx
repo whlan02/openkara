@@ -1,7 +1,7 @@
 import React from "react";
 import ReactDOM from "react-dom/client";
-import i18next, { resolveAppLanguage } from "@/lib/i18n";
 import { createBrowserPlatform, PlatformProvider } from "@/platform";
+import { applyLanguage } from "./language";
 import { PhoneApp } from "./PhoneApp";
 import "@/styles/globals.css";
 
@@ -11,7 +11,7 @@ const platform = {
   resolveFileSrc: (key: string) => `/art/${encodeURIComponent(key)}`,
 };
 
-void i18next.changeLanguage(resolveAppLanguage(null));
+applyLanguage();
 
 ReactDOM.createRoot(document.getElementById("root") as HTMLElement).render(
   <React.StrictMode>

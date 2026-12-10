@@ -1110,6 +1110,8 @@
     "popoverHint": "Publiczny film lub playlista. Odtwarzanie z YouTube — OpenKara nie pobiera dźwięku."
   },
   "phone": {
+    "language": "Język",
+    "followComputer": "Jak na komputerze",
     "tabs": "Sekcje",
     "tab": {
       "now": "Odtwarzane",

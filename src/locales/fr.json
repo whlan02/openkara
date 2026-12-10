@@ -1108,6 +1108,8 @@
     "popoverHint": "Vidéo ou playlist publique. Lecture depuis YouTube — OpenKara ne télécharge pas l’audio."
   },
   "phone": {
+    "language": "Langue",
+    "followComputer": "Comme l’ordinateur",
     "tabs": "Sections",
     "tab": {
       "now": "En cours",

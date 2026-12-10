@@ -1,5 +1,5 @@
 import { create } from "zustand";
-import i18next from "@/lib/i18n";
+import { followComputerLanguage } from "./language";
 import type { PhoneRemoteState } from "@/types/phone-remote";
 
 export const PROTOCOL_VERSION = 1;
@@ -66,9 +66,7 @@ function receive(text: string) {
       useConnection.setState({ refused: "version" });
       return;
     }
-    if (state?.language && state.language !== i18next.language) {
-      void i18next.changeLanguage(state.language);
-    }
+    if (state?.language) followComputerLanguage(state.language);
     useConnection.setState({ state, receivedAt: performance.now() });
   } else if (message.type === "reply" && message.id !== undefined) {
     pending.get(message.id)?.({

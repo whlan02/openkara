@@ -1106,6 +1106,8 @@
     "popoverHint": "Video hoặc danh sách phát công khai. Phát từ YouTube — OpenKara không tải xuống âm thanh."
   },
   "phone": {
+    "language": "Ngôn ngữ",
+    "followComputer": "Theo máy tính",
     "tabs": "Mục",
     "tab": {
       "now": "Đang phát",

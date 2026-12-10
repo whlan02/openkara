@@ -1105,6 +1105,8 @@
     "popoverHint": "공개 동영상 또는 재생목록입니다. YouTube에서 재생되며 OpenKara는 오디오를 다운로드하지 않습니다."
   },
   "phone": {
+    "language": "언어",
+    "followComputer": "컴퓨터 설정 따르기",
     "tabs": "섹션",
     "tab": {
       "now": "재생 중",
