@@ -68,7 +68,7 @@ local network as the computer. This decision does not add a cloud relay.
   `noiseSuppression` and `autoGainControl` set to `false`. Voice processing for
   calls damages singing.
 - An `AudioWorklet` reads mono float samples. The page converts them to 16-bit
-  PCM. It sends one binary message per 256 samples after the server answers
+  PCM. It sends one binary message per 128 samples after the server answers
   `ready`.
 - The page does not use Opus. Raw 16-bit PCM at 48 kHz is about 96 KB/s. A LAN
   carries this easily. An Opus codec adds a dependency and more latency.
@@ -90,8 +90,13 @@ local network as the computer. This decision does not add a cloud relay.
 
 - Wi-Fi adds jitter. TCP holds back later packets when one packet is lost. So
   the jitter buffer for a phone source is larger than for a wired device. A
-  phone source starts at about 40 ms and limits the backlog to about 150 ms. A
-  wired device keeps the current 15 ms and 60 ms values.
+  phone source keeps a 25 ms margin and limits the backlog to 120 ms. A wired
+  device keeps 6 ms and 40 ms.
+- The margin is held at the backlog's low point. When the low point stays
+  above it for 250 ms, from clock drift or a burst that never drained, the
+  mixer plays the voice 3% fast until the backlog is back at the margin.
+- While monitoring is on, the output device runs a 256-frame buffer (about
+  5 ms). Without the microphone it keeps the host default.
 - These numbers are starting values. Device tests on real phones decide the
   final values.
 

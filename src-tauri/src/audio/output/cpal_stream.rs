@@ -7,7 +7,7 @@ use crate::audio::output_format::{OutputFormatSnapshot, OutputFormatState};
 use crate::audio::peaks::{PeakAccumulator, PeakRing};
 use crate::audio::playback::PlaybackController;
 use cpal::traits::{DeviceTrait, HostTrait, StreamTrait};
-use cpal::{Sample, SampleFormat, SizedSample, Stream};
+use cpal::{BufferSize, Sample, SampleFormat, SizedSample, Stream, SupportedBufferSize};
 use std::{
     sync::{
         atomic::{AtomicBool, Ordering},
@@ -21,6 +21,10 @@ use super::{render_output_buffer, ResamplerCache};
 
 const OUTPUT_DEVICE_POLL_INTERVAL: Duration = Duration::from_millis(200);
 const OUTPUT_DEVICE_RETRY_INTERVAL: Duration = Duration::from_secs(1);
+/// Device buffer while the microphone is monitored: about 5 ms at 48 kHz, so
+/// the singer hears themself without a lag. Music-only playback keeps the
+/// host default, which tolerates heavier rendering without dropouts.
+const MIC_OUTPUT_BUFFER_FRAMES: u32 = 256;
 
 fn build_output_stream<T>(
     device: &cpal::Device,
@@ -148,7 +152,9 @@ pub(super) fn start_output_thread(
     let mut rebuild_failure_logged = false;
     while !shutdown.load(Ordering::Relaxed) {
         let device_lost = Arc::new(AtomicBool::new(false));
+        let low_latency = MicBus::global().enabled();
         let stream = match open_output_stream(
+            low_latency,
             &playback,
             &airplay_audio_tap,
             &airplay_local_output_suppressed,
@@ -199,7 +205,12 @@ pub(super) fn start_output_thread(
             let _ = tx.send(Ok(()));
         }
 
-        while !shutdown.load(Ordering::Relaxed) && !device_lost.load(Ordering::SeqCst) {
+        // Toggling microphone monitoring rebuilds the stream with the
+        // matching buffer size.
+        while !shutdown.load(Ordering::Relaxed)
+            && !device_lost.load(Ordering::SeqCst)
+            && MicBus::global().enabled() == low_latency
+        {
             thread::sleep(OUTPUT_DEVICE_POLL_INTERVAL);
         }
 
@@ -213,6 +224,7 @@ pub(super) fn start_output_thread(
 }
 
 fn open_output_stream(
+    low_latency: bool,
     playback: &Arc<Mutex<PlaybackController>>,
     airplay_audio_tap: &Arc<AirPlayAudioTap>,
     airplay_local_output_suppressed: &Arc<AtomicBool>,
@@ -226,16 +238,19 @@ fn open_output_stream(
             "no default output audio device is available".to_owned(),
         )
     })?;
-    let config = device.default_output_config().map_err(|e| {
+    let supported = device.default_output_config().map_err(|e| {
         PlaybackError::AudioOutputUnavailable(format!(
             "failed to read default audio output config: {e}"
         ))
     })?;
+    let sample_format = supported.sample_format();
+    let buffer_range = *supported.buffer_size();
+    let default_config: cpal::StreamConfig = supported.into();
 
-    match config.sample_format() {
+    let build = |config: cpal::StreamConfig| match sample_format {
         SampleFormat::F32 => build_output_stream::<f32>(
             &device,
-            config.into(),
+            config,
             playback.clone(),
             airplay_audio_tap.clone(),
             airplay_local_output_suppressed.clone(),
@@ -245,7 +260,7 @@ fn open_output_stream(
         ),
         SampleFormat::I16 => build_output_stream::<i16>(
             &device,
-            config.into(),
+            config,
             playback.clone(),
             airplay_audio_tap.clone(),
             airplay_local_output_suppressed.clone(),
@@ -255,7 +270,7 @@ fn open_output_stream(
         ),
         SampleFormat::U16 => build_output_stream::<u16>(
             &device,
-            config.into(),
+            config,
             playback.clone(),
             airplay_audio_tap.clone(),
             airplay_local_output_suppressed.clone(),
@@ -266,7 +281,21 @@ fn open_output_stream(
         sample_format => Err(PlaybackError::AudioOutputUnavailable(format!(
             "unsupported audio output sample format: {sample_format:?}"
         ))),
+    };
+
+    if low_latency {
+        if let SupportedBufferSize::Range { min, max } = buffer_range {
+            let mut config = default_config;
+            config.buffer_size = BufferSize::Fixed(MIC_OUTPUT_BUFFER_FRAMES.clamp(min, max));
+            match build(config) {
+                Ok(stream) => return Ok(stream),
+                Err(error) => {
+                    tracing::warn!("low-latency output buffer refused, using default: {error}");
+                }
+            }
+        }
     }
+    build(default_config)
 }
 
 fn forward_rendered_audio_to_airplay(

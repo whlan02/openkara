@@ -1,4 +1,4 @@
-const FRAME = 256;
+const FRAME = 128;
 
 class PcmCapture extends AudioWorkletProcessor {
   constructor() {
