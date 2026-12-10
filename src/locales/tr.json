@@ -1122,6 +1122,7 @@
     },
     "nothingPlaying": "Çalan bir şey yok",
     "lyrics": "Şarkı sözleri",
+    "sound": "Ses",
     "noStems": "Vokal ve altyapıyı ayrı ayarlamak için bu şarkının vokalini ayırın.",
     "library": "Kitaplık",
     "searchLibrary": "Kitaplıkta ara",
@@ -1147,6 +1148,9 @@
       "stop": "Söylemeyi bırak",
       "ready": "Bu telefonu mikrofon yapın.",
       "level": "Giriş seviyesi",
+      "start": "Şarkı söylemek için dokunun",
+      "singing": "Söylüyorsunuz",
+      "tapStop": "Durdurmak için tekrar dokunun",
       "thisPhone": "Bu telefon",
       "keepOpen": "Şarkı söylerken bu sayfayı açık ve ekranı açık tutun.",
       "message": {

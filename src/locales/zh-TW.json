@@ -1121,6 +1121,7 @@
     },
     "nothingPlaying": "沒有在播放",
     "lyrics": "歌詞",
+    "sound": "調音",
     "noStems": "分離人聲後才能分別調整人聲和伴奏。",
     "library": "曲庫",
     "searchLibrary": "搜尋曲庫",
@@ -1146,6 +1147,9 @@
       "stop": "停止唱",
       "ready": "把這支手機當麥克風。",
       "level": "輸入音量",
+      "start": "點一下開始唱",
+      "singing": "正在唱",
+      "tapStop": "再點一下停止",
       "thisPhone": "這支手機",
       "keepOpen": "唱歌時請保持這個頁面開啟、螢幕常亮。",
       "message": {

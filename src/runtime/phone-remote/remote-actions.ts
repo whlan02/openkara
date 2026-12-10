@@ -131,6 +131,18 @@ export function createRemoteActions(
       const source: MicSource = args.source === "phone" ? "phone" : "device";
       return refreshMicrophone(backend, backend.microphone.setSource(source));
     },
+    "mic.device": (args) =>
+      refreshMicrophone(
+        backend,
+        backend.microphone.setDevice(
+          args.deviceId === "" ? null : str(args, "deviceId"),
+        ),
+      ),
+    "mic.exclusive": (args) =>
+      refreshMicrophone(
+        backend,
+        backend.microphone.setExclusive(args.enabled === true),
+      ),
     "mic.levels": (args) =>
       refreshMicrophone(
         backend,

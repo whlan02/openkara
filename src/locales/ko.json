@@ -1121,6 +1121,7 @@
     },
     "nothingPlaying": "재생 중인 곡이 없습니다",
     "lyrics": "가사",
+    "sound": "음향",
     "noStems": "보컬을 분리하면 보컬과 반주를 따로 조절할 수 있습니다.",
     "library": "라이브러리",
     "searchLibrary": "라이브러리 검색",
@@ -1146,6 +1147,9 @@
       "stop": "노래 멈추기",
       "ready": "이 휴대폰을 마이크로 씁니다.",
       "level": "입력 레벨",
+      "start": "눌러서 노래하기",
+      "singing": "노래 중",
+      "tapStop": "다시 누르면 멈춥니다",
       "thisPhone": "이 휴대폰",
       "keepOpen": "노래하는 동안 이 페이지를 열어 두고 화면을 켜 두세요.",
       "message": {

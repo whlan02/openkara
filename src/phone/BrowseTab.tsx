@@ -32,7 +32,7 @@ function libraryTrack(song: PhoneLibrarySong): PhoneTrack {
     artist: song.artist,
     album: null,
     durationMs: null,
-    cover: null,
+    cover: song.cover,
     librarySongId: song.id,
     available: true,
   };

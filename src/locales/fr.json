@@ -1124,6 +1124,7 @@
     },
     "nothingPlaying": "Rien en lecture",
     "lyrics": "Paroles",
+    "sound": "Son",
     "noStems": "Séparez la voix de cette chanson pour régler la voix et l’accompagnement séparément.",
     "library": "Bibliothèque",
     "searchLibrary": "Rechercher dans la bibliothèque",
@@ -1149,6 +1150,9 @@
       "stop": "Arrêter de chanter",
       "ready": "Faites de ce téléphone le micro.",
       "level": "Niveau d’entrée",
+      "start": "Touchez pour chanter",
+      "singing": "Vous chantez",
+      "tapStop": "Touchez à nouveau pour arrêter",
       "thisPhone": "Ce téléphone",
       "keepOpen": "Gardez cette page ouverte et l’écran allumé pendant que vous chantez.",
       "message": {

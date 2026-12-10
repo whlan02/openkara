@@ -30,6 +30,8 @@ impl Caching {
     }
 }
 
+pub const LIBRARY_ART_PREFIX: &str = "library-";
+
 #[derive(Debug, PartialEq, Eq)]
 pub enum Route {
     Worklet,
@@ -37,7 +39,7 @@ pub enum Route {
     Page {
         path: String,
     },
-    /// Cover art by the key a streaming listing carries.
+    /// Cover art by the key a streaming listing carries, or `library-<hash>`.
     Art {
         key: String,
     },
@@ -54,6 +56,18 @@ fn asset_name(name: &str) -> bool {
         && name
             .bytes()
             .all(|b| b.is_ascii_alphanumeric() || matches!(b, b'.' | b'-' | b'_'))
+}
+
+/// A streaming art key is a SHA-256; a library one names the song.
+fn art_key(key: &str) -> bool {
+    match key.strip_prefix(LIBRARY_ART_PREFIX) {
+        Some(hash) => {
+            !hash.is_empty()
+                && hash.len() <= MAX_ASSET_NAME
+                && hash.bytes().all(|b| b.is_ascii_alphanumeric())
+        }
+        None => key.len() == 64 && key.bytes().all(|b| b.is_ascii_hexdigit()),
+    }
 }
 
 /// Reads one request head. Only `GET` is served; there is no request body.
@@ -106,15 +120,13 @@ fn parse_route(head: &[u8]) -> Result<Route, String> {
         });
     }
     if let Some(key) = path.strip_prefix("/art/") {
-        return Ok(
-            if key.len() == 64 && key.bytes().all(|b| b.is_ascii_hexdigit()) {
-                Route::Art {
-                    key: key.to_owned(),
-                }
-            } else {
-                Route::NotFound
-            },
-        );
+        return Ok(if art_key(key) {
+            Route::Art {
+                key: key.to_owned(),
+            }
+        } else {
+            Route::NotFound
+        });
     }
     Ok(match path {
         "/" | "/index.html" => Route::Page {
@@ -187,12 +199,16 @@ mod tests {
         assert_eq!(route("/worklet.js"), Route::Worklet);
         let key = "a".repeat(64);
         assert_eq!(route(&format!("/art/{key}")), Route::Art { key });
+        let key = "library-a1b2".to_owned();
+        assert_eq!(route(&format!("/art/{key}")), Route::Art { key });
         for bad in [
             "/assets/",
             "/assets/../x.js",
             "/assets/a/b.js",
             "/assets/.hidden",
             "/art/abc",
+            "/art/library-",
+            "/art/library-..",
             "/app.js",
         ] {
             assert_eq!(route(bad), Route::NotFound, "{bad}");

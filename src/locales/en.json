@@ -1122,6 +1122,7 @@
     },
     "nothingPlaying": "Nothing is playing",
     "lyrics": "Lyrics",
+    "sound": "Sound",
     "noStems": "Separate this song's vocals to adjust vocals and backing track.",
     "library": "Library",
     "searchLibrary": "Search your library",
@@ -1147,6 +1148,9 @@
       "stop": "Stop singing",
       "ready": "Turn this phone into the microphone.",
       "level": "Input level",
+      "start": "Tap to sing",
+      "singing": "Singing",
+      "tapStop": "Tap again to stop",
       "thisPhone": "This phone",
       "keepOpen": "Keep this page open and the screen on while you sing.",
       "message": {

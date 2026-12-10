@@ -154,6 +154,7 @@ async function searchLibrary(
     ...songInfo(song.hash),
     artist: song.artist ?? "",
     separated: statuses[song.hash]?.state === "completed",
+    cover: song.has_cover_art ? `library-${song.hash}` : null,
   }));
 }
 

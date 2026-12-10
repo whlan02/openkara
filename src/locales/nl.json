@@ -1122,6 +1122,7 @@
     },
     "nothingPlaying": "Er speelt niets",
     "lyrics": "Songtekst",
+    "sound": "Geluid",
     "noStems": "Scheid de zang van dit nummer om zang en begeleiding apart te regelen.",
     "library": "Bibliotheek",
     "searchLibrary": "Zoeken in bibliotheek",
@@ -1147,6 +1148,9 @@
       "stop": "Stoppen met zingen",
       "ready": "Maak van deze telefoon de microfoon.",
       "level": "Ingangsniveau",
+      "start": "Tik om te zingen",
+      "singing": "Je zingt",
+      "tapStop": "Tik nogmaals om te stoppen",
       "thisPhone": "Deze telefoon",
       "keepOpen": "Houd deze pagina open en het scherm aan terwijl je zingt.",
       "message": {

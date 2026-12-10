@@ -1122,6 +1122,7 @@
     },
     "nothingPlaying": "Es läuft nichts",
     "lyrics": "Songtext",
+    "sound": "Klang",
     "noStems": "Trenne den Gesang dieses Songs, um Gesang und Begleitung einzeln anzupassen.",
     "library": "Bibliothek",
     "searchLibrary": "Bibliothek durchsuchen",
@@ -1147,6 +1148,9 @@
       "stop": "Singen beenden",
       "ready": "Mach dieses Handy zum Mikrofon.",
       "level": "Eingangspegel",
+      "start": "Zum Singen tippen",
+      "singing": "Du singst",
+      "tapStop": "Zum Beenden erneut tippen",
       "thisPhone": "Dieses Handy",
       "keepOpen": "Lass diese Seite beim Singen geöffnet und den Bildschirm an.",
       "message": {

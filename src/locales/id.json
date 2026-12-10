@@ -1121,6 +1121,7 @@
     },
     "nothingPlaying": "Tidak ada yang diputar",
     "lyrics": "Lirik",
+    "sound": "Suara",
     "noStems": "Pisahkan vokal lagu ini untuk mengatur vokal dan iringan secara terpisah.",
     "library": "Pustaka",
     "searchLibrary": "Cari di pustaka",
@@ -1146,6 +1147,9 @@
       "stop": "Berhenti bernyanyi",
       "ready": "Jadikan ponsel ini mikrofon.",
       "level": "Level input",
+      "start": "Ketuk untuk bernyanyi",
+      "singing": "Sedang bernyanyi",
+      "tapStop": "Ketuk lagi untuk berhenti",
       "thisPhone": "Ponsel ini",
       "keepOpen": "Biarkan halaman ini terbuka dan layar menyala saat bernyanyi.",
       "message": {

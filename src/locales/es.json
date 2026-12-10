@@ -1124,6 +1124,7 @@
     },
     "nothingPlaying": "No suena nada",
     "lyrics": "Letra",
+    "sound": "Sonido",
     "noStems": "Separa la voz de esta canción para ajustar la voz y el acompañamiento por separado.",
     "library": "Biblioteca",
     "searchLibrary": "Buscar en la biblioteca",
@@ -1149,6 +1150,9 @@
       "stop": "Dejar de cantar",
       "ready": "Convierte este teléfono en el micrófono.",
       "level": "Nivel de entrada",
+      "start": "Toca para cantar",
+      "singing": "Cantando",
+      "tapStop": "Toca otra vez para parar",
       "thisPhone": "Este teléfono",
       "keepOpen": "Mantén esta página abierta y la pantalla encendida mientras cantas.",
       "message": {

@@ -73,6 +73,10 @@ function microphone() {
     reverb: mic.reverb,
     maxGain: mic.max_gain,
     phoneConnected: mic.phone?.connected ?? false,
+    deviceId: mic.device_id,
+    devices: mic.devices.map(({ id, name }) => ({ id, name })),
+    exclusive: mic.exclusive,
+    exclusiveSupported: mic.exclusive_supported,
   };
 }
 

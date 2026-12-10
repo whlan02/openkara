@@ -1122,6 +1122,7 @@
     },
     "nothingPlaying": "Không có bài nào đang phát",
     "lyrics": "Lời bài hát",
+    "sound": "Âm thanh",
     "noStems": "Tách giọng hát của bài này để chỉnh giọng hát và nhạc nền riêng.",
     "library": "Thư viện",
     "searchLibrary": "Tìm trong thư viện",
@@ -1147,6 +1148,9 @@
       "stop": "Dừng hát",
       "ready": "Dùng điện thoại này làm mic.",
       "level": "Mức đầu vào",
+      "start": "Chạm để hát",
+      "singing": "Đang hát",
+      "tapStop": "Chạm lần nữa để dừng",
       "thisPhone": "Điện thoại này",
       "keepOpen": "Hãy giữ trang này mở và màn hình sáng khi hát.",
       "message": {

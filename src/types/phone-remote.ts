@@ -59,6 +59,8 @@ export interface PhoneLibrarySong {
   title: string;
   artist: string;
   separated: boolean;
+  /** Artwork key, served at `/art/<key>`. */
+  cover: string | null;
 }
 
 export interface PhoneSong {
@@ -103,6 +105,11 @@ export interface PhoneMicrophone {
   reverb: number;
   maxGain: number;
   phoneConnected: boolean;
+  /** The computer input device in use, null for the system default. */
+  deviceId: string | null;
+  devices: { id: string; name: string }[];
+  exclusive: boolean;
+  exclusiveSupported: boolean;
 }
 
 export interface PhoneRemoteState {

@@ -8,6 +8,7 @@ import {
   Play,
   Plus,
   RotateCcw,
+  SlidersHorizontal,
   SkipBack,
   SkipForward,
   Volume2,
@@ -40,7 +41,7 @@ function Progress() {
   const position = dragMs ?? currentPositionMs();
   const duration = Math.max(now.durationMs, 1);
   return (
-    <div className="mt-6">
+    <div className="mt-2.5">
       <input
         type="range"
         min={0}
@@ -122,7 +123,7 @@ function Lyrics() {
   }, [current]);
   if (lines.length === 0) {
     return (
-      <p className="py-10 text-center text-[var(--color-text-dim)]">
+      <p className="flex flex-1 items-center justify-center text-[var(--color-text-dim)]">
         {t("lyrics.noLyrics")}
       </p>
     );
@@ -130,7 +131,7 @@ function Lyrics() {
   return (
     <div
       ref={list}
-      className="h-[42vh] overflow-y-auto py-[18vh] [scrollbar-width:none] text-center [mask-image:linear-gradient(transparent,#000_20%,#000_80%,transparent)]"
+      className="min-h-0 flex-1 overflow-y-auto py-[18vh] [scrollbar-width:none] text-center [mask-image:linear-gradient(transparent,#000_20%,#000_80%,transparent)]"
     >
       {lines.map(([time, text], index) => (
         <p
@@ -198,12 +199,52 @@ function KeyStepper({ pitch }: { pitch: number }) {
   );
 }
 
+/** The sound card, tucked behind a round button until it is wanted. */
+function SoundPopover() {
+  const { t } = useTranslation();
+  const [open, setOpen] = useState(false);
+  return (
+    <div className="relative flex justify-end">
+      {open ? (
+        <>
+          <button
+            type="button"
+            aria-label={t("common.close")}
+            onClick={() => setOpen(false)}
+            className="fixed inset-0 z-40 bg-black/45"
+          />
+          <div
+            role="dialog"
+            aria-label={t("phone.sound")}
+            className="absolute bottom-full right-0 z-50 mb-3 w-full"
+          >
+            <SoundControls />
+          </div>
+        </>
+      ) : null}
+      <button
+        type="button"
+        aria-label={t("phone.sound")}
+        aria-expanded={open}
+        onClick={() => setOpen(!open)}
+        className={`relative z-50 inline-flex size-10 items-center justify-center rounded-full border ${
+          open
+            ? "border-transparent bg-[var(--color-accent)] text-white"
+            : "border-[var(--color-border-light)] bg-[var(--color-surface-muted)]"
+        }`}
+      >
+        <SlidersHorizontal size={20} />
+      </button>
+    </div>
+  );
+}
+
 function SoundControls() {
   const { t } = useTranslation();
   const now = useConnection((s) => s.state?.now ?? null);
   if (!now) return null;
   return (
-    <Card className="space-y-4">
+    <Card className="space-y-4 shadow-[0_12px_32px_rgba(0,0,0,0.6)]">
       <LevelSlider
         icon={<Volume2 />}
         label={t("player.volume")}
@@ -255,7 +296,7 @@ export function NowTab() {
     );
   }
   return (
-    <div className="px-4 pb-6 pt-5">
+    <div className="flex h-full flex-col px-4 pb-3 pt-5">
       <div className="flex items-start gap-3">
         <div className="min-w-0 flex-1">
           <h1 className="truncate text-2xl font-semibold tracking-tight">
@@ -280,12 +321,10 @@ export function NowTab() {
           {t("phone.lyrics")}
         </button>
       </div>
-      {showLyrics ? <Lyrics /> : null}
+      {showLyrics ? <Lyrics /> : <div className="flex-1" />}
+      <SoundPopover />
       <Progress />
       <Transport />
-      <div className="mt-6">
-        <SoundControls />
-      </div>
     </div>
   );
 }

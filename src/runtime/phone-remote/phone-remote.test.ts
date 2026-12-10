@@ -87,7 +87,7 @@ describe("phone remote actions", () => {
     } as never);
     const actions = createRemoteActions(createMockBackend());
     await expect(actions["library.search"]({})).resolves.toEqual([
-      { id: "h1", title: "One", artist: "A", separated: true },
+      { id: "h1", title: "One", artist: "A", separated: true, cover: null },
     ]);
   });
 });

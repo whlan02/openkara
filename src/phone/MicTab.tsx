@@ -1,4 +1,4 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Mic, Volume2, Waves } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { Switch } from "@/components/ui/switch";
@@ -9,112 +9,91 @@ import {
   stopSinging,
   useMicCapture,
 } from "./mic-capture";
-import { Card, LevelSlider, PageHeader } from "./parts";
-
-const SEGMENTS = 24;
+import { Card, LevelSlider } from "./parts";
 
 /**
- * Segmented input meter on a −60…0 dBFS scale: normal singing lights the
- * green half, loud passages reach amber, clipping turns the end red.
+ * The mic button with the input level drawn around it: the two halos grow with
+ * loudness, turn amber when loud and red near clipping.
  */
-function LevelMeter({ live }: { live: boolean }) {
-  const { t } = useTranslation();
-  const bar = useRef<HTMLDivElement>(null);
+function MicButton({
+  live,
+  metered,
+  busy,
+  label,
+  onToggle,
+}: {
+  live: boolean;
+  /** The level is this phone's own, so there is something to draw. */
+  metered: boolean;
+  busy: boolean;
+  label: string;
+  onToggle: () => void;
+}) {
+  const inner = useRef<HTMLSpanElement>(null);
+  const outer = useRef<HTMLSpanElement>(null);
   useEffect(() => {
     let frame = 0;
     const draw = () => {
-      const lit = Math.round(micLevel() * SEGMENTS);
-      bar.current
-        ?.querySelectorAll<HTMLElement>("[data-seg]")
-        .forEach((seg, i) => {
-          seg.dataset.on = i < lit ? "true" : "false";
-        });
+      const level = metered ? micLevel() : 0;
+      const color =
+        level > 0.92
+          ? "var(--color-destructive)"
+          : level > 0.7
+            ? "#fbbf24"
+            : "var(--color-accent)";
+      for (const [halo, reach] of [
+        [inner.current, 0.34],
+        [outer.current, 0.68],
+      ] as const) {
+        if (!halo) continue;
+        halo.style.transform = `scale(${1 + level * reach})`;
+        halo.style.backgroundColor = color;
+      }
       frame = requestAnimationFrame(draw);
     };
     frame = requestAnimationFrame(draw);
     return () => cancelAnimationFrame(frame);
-  }, []);
+  }, [metered]);
+  const halo = `absolute size-36 rounded-full ${live ? "" : "invisible"}`;
   return (
-    <div
-      ref={bar}
-      aria-hidden="true"
-      title={t("phone.mic.level")}
-      className={`flex h-3 gap-[3px] ${live ? "" : "opacity-40"}`}
-    >
-      {Array.from({ length: SEGMENTS }, (_, i) => {
-        const color =
-          i >= SEGMENTS - 2
-            ? "data-[on=true]:bg-[var(--color-destructive)]"
-            : i >= SEGMENTS * 0.7
-              ? "data-[on=true]:bg-amber-400"
-              : "data-[on=true]:bg-[var(--color-success)]";
-        return (
-          <span
-            key={i}
-            data-seg
-            data-on="false"
-            className={`flex-1 rounded-[2px] bg-[var(--color-border)] transition-colors duration-75 ${color}`}
-          />
-        );
-      })}
+    <div className="relative flex size-60 items-center justify-center">
+      <span ref={outer} aria-hidden="true" className={`${halo} opacity-15`} />
+      <span ref={inner} aria-hidden="true" className={`${halo} opacity-30`} />
+      <button
+        type="button"
+        disabled={busy}
+        aria-label={label}
+        aria-pressed={live}
+        onClick={onToggle}
+        className={`relative inline-flex size-36 items-center justify-center rounded-full transition-transform active:scale-95 disabled:opacity-60 ${
+          live
+            ? "bg-[var(--color-accent)] text-white"
+            : "bg-[var(--color-text)] text-[var(--color-surface)]"
+        }`}
+      >
+        <Mic size={60} />
+      </button>
     </div>
   );
 }
 
-function SingButton() {
-  const { t } = useTranslation();
-  const phase = useMicCapture((s) => s.phase);
-  const message = useMicCapture((s) => s.message);
-  const failed = useMicCapture((s) => s.failed);
-  const live = phase === "live";
-  return (
-    <Card className="flex flex-col items-center gap-4 py-7">
-      <button
-        type="button"
-        disabled={phase === "starting"}
-        aria-pressed={live}
-        onClick={() => (live ? stopSinging() : void startSinging())}
-        className={`relative inline-flex size-28 items-center justify-center rounded-full transition-all active:scale-95 disabled:opacity-60 ${
-          live
-            ? "bg-[var(--color-accent)] text-white shadow-[0_0_0_10px_color-mix(in_srgb,var(--color-accent)_22%,transparent)]"
-            : "bg-[var(--color-text)] text-[var(--color-surface)]"
-        }`}
-      >
-        <Mic size={44} />
-      </button>
-      <div className="text-center">
-        <div className="text-[17px] font-semibold">
-          {live ? t("phone.mic.stop") : t("phone.mic.sing")}
-        </div>
-        <p
-          role="status"
-          className={`mt-1 text-[13px] ${
-            failed
-              ? "text-[var(--color-destructive)]"
-              : "text-[var(--color-text-dim)]"
-          }`}
-        >
-          {message ? t(`phone.mic.message.${message}`) : t("phone.mic.ready")}
-        </p>
-      </div>
-      <div className="w-full px-2">
-        <LevelMeter live={live} />
-      </div>
-    </Card>
-  );
-}
-
 function Segmented({
+  label,
   value,
   options,
   onChange,
 }: {
+  label: string;
   value: string;
   options: { value: string; label: string }[];
   onChange: (value: string) => void;
 }) {
   return (
-    <div className="flex rounded-lg bg-[var(--color-surface)] p-[3px] ring-1 ring-[var(--color-border)]">
+    <div
+      role="group"
+      aria-label={label}
+      className="flex rounded-lg bg-[var(--color-surface)] p-[3px] ring-1 ring-[var(--color-border)]"
+    >
       {options.map((option) => (
         <button
           key={option.value}
@@ -137,63 +116,160 @@ function Segmented({
 export function MicTab() {
   const { t } = useTranslation();
   const mic = useConnection((s) => s.state?.microphone ?? null);
-  const live = useMicCapture((s) => s.phase === "live");
+  const phase = useMicCapture((s) => s.phase);
+  const message = useMicCapture((s) => s.message);
+  const failed = useMicCapture((s) => s.failed);
+  const singing = phase === "live";
+  const [choice, setChoice] = useState<"device" | "phone" | null>(null);
+  // The computer starts out on its own mic; the phone page offers itself first
+  // unless that mic is already on.
+  const source =
+    phase !== "idle"
+      ? "phone"
+      : (choice ??
+        (mic?.enabled && mic.source === "device" ? "device" : "phone"));
+  const onComputer = source === "device";
+  const live = onComputer ? !!mic?.enabled && mic.source === "device" : singing;
+
+  const toggle = () => {
+    if (!onComputer) {
+      if (singing) stopSinging();
+      else void startSinging();
+      return;
+    }
+    if (live) {
+      send("mic.enable", { enabled: false });
+    } else {
+      send("mic.source", { source: "device" });
+      send("mic.enable", { enabled: true });
+    }
+  };
+  const pick = (next: string) => {
+    const picked = next === "device" ? "device" : "phone";
+    if (picked === "device" && phase !== "idle") stopSinging();
+    setChoice(picked);
+    send("mic.source", { source: picked });
+  };
+
+  const title = live ? t("phone.mic.singing") : t("phone.mic.start");
+  const status =
+    !onComputer && message && message !== "live" && message !== "stopped"
+      ? t(`phone.mic.message.${message}`)
+      : live
+        ? t("phone.mic.tapStop")
+        : t("settings.microphone.hint");
+
   return (
-    <div className="pb-6">
-      <PageHeader title={t("phone.tab.mic")} />
-      <div className="space-y-3 px-4">
-        <SingButton />
-        {mic ? (
-          <Card className="space-y-4">
-            <label className="flex items-center gap-3 text-[14px]">
+    <div className="flex min-h-full flex-col px-4 pb-3 pt-4">
+      <div className="flex flex-1 flex-col items-center justify-center gap-5">
+        <MicButton
+          live={live}
+          metered={singing && !onComputer}
+          busy={phase === "starting"}
+          label={
+            onComputer
+              ? t("settings.microphone.enable")
+              : singing
+                ? t("phone.mic.stop")
+                : t("phone.mic.sing")
+          }
+          onToggle={toggle}
+        />
+        <div className="text-center">
+          <div className="text-2xl font-semibold">{title}</div>
+          <p
+            role="status"
+            className={`mt-1.5 text-[14px] ${
+              failed && !onComputer
+                ? "text-[var(--color-destructive)]"
+                : "text-[var(--color-text-dim)]"
+            }`}
+          >
+            {status}
+          </p>
+          {singing ? (
+            <p className="mt-1 text-[12px] text-[var(--color-text-dim)]">
+              {t("phone.mic.keepOpen")}
+            </p>
+          ) : null}
+        </div>
+      </div>
+      {mic ? (
+        <Card className="space-y-4">
+          <Segmented
+            label={t("settings.microphone.source")}
+            value={source}
+            onChange={pick}
+            options={[
+              { value: "phone", label: t("phone.mic.thisPhone") },
+              {
+                value: "device",
+                label: t("settings.microphone.sourceDevice"),
+              },
+            ]}
+          />
+          {onComputer ? (
+            <label className="flex items-center gap-3 text-[13px]">
+              <span className="shrink-0 text-[var(--color-text-dim)]">
+                {t("settings.microphone.device")}
+              </span>
+              <select
+                value={mic.deviceId ?? ""}
+                onChange={(event) =>
+                  send("mic.device", { deviceId: event.target.value })
+                }
+                className="h-9 min-w-0 flex-1 rounded-lg border border-[var(--color-border)] bg-[var(--color-surface)] px-2"
+              >
+                <option value="">
+                  {t("settings.microphone.systemDefault")}
+                </option>
+                {mic.devices.map((device) => (
+                  <option key={device.id} value={device.id}>
+                    {device.name}
+                  </option>
+                ))}
+              </select>
+            </label>
+          ) : null}
+          <LevelSlider
+            icon={<Volume2 />}
+            label={t("settings.microphone.volume")}
+            value={mic.gain}
+            max={mic.maxGain}
+            format={(gain) => `${Math.round(gain * 100)}%`}
+            onChange={(gain) =>
+              send("mic.levels", { gain, reverb: mic.reverb })
+            }
+          />
+          <LevelSlider
+            icon={<Waves />}
+            label={t("settings.microphone.reverb")}
+            value={mic.reverb}
+            onChange={(reverb) =>
+              send("mic.levels", { gain: mic.gain, reverb })
+            }
+          />
+          {mic.exclusiveSupported ? (
+            <div className="flex items-center gap-3 border-t border-[var(--color-border)] pt-3.5">
               <span className="min-w-0 flex-1">
-                {t("settings.microphone.enable")}
+                <span className="block text-[14px]">
+                  {t("settings.microphone.exclusive")}
+                </span>
+                <span className="mt-0.5 block text-[12px] text-[var(--color-text-dim)]">
+                  {t("settings.microphone.exclusiveHint")}
+                </span>
               </span>
               <Switch
-                checked={mic.enabled}
-                onCheckedChange={(enabled) => send("mic.enable", { enabled })}
-              />
-            </label>
-            <div className="space-y-2">
-              <div className="text-[13px] text-[var(--color-text-dim)]">
-                {t("settings.microphone.source")}
-              </div>
-              <Segmented
-                value={mic.source}
-                onChange={(source) => send("mic.source", { source })}
-                options={[
-                  {
-                    value: "device",
-                    label: t("settings.microphone.sourceDevice"),
-                  },
-                  { value: "phone", label: t("phone.mic.thisPhone") },
-                ]}
+                aria-label={t("settings.microphone.exclusive")}
+                checked={mic.exclusive}
+                onCheckedChange={(enabled) =>
+                  send("mic.exclusive", { enabled })
+                }
               />
             </div>
-            <LevelSlider
-              icon={<Volume2 />}
-              label={t("settings.microphone.volume")}
-              value={mic.gain}
-              max={mic.maxGain}
-              format={(gain) => `${Math.round(gain * 100)}%`}
-              onChange={(gain) =>
-                send("mic.levels", { gain, reverb: mic.reverb })
-              }
-            />
-            <LevelSlider
-              icon={<Waves />}
-              label={t("settings.microphone.reverb")}
-              value={mic.reverb}
-              onChange={(reverb) =>
-                send("mic.levels", { gain: mic.gain, reverb })
-              }
-            />
-          </Card>
-        ) : null}
-        <p className="px-1 text-[12px] leading-relaxed text-[var(--color-text-dim)]">
-          {live ? t("phone.mic.keepOpen") : t("settings.microphone.hint")}
-        </p>
-      </div>
+          ) : null}
+        </Card>
+      ) : null}
     </div>
   );
 }

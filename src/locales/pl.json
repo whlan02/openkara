@@ -1126,6 +1126,7 @@
     },
     "nothingPlaying": "Nic nie jest odtwarzane",
     "lyrics": "Tekst",
+    "sound": "Dźwięk",
     "noStems": "Oddziel wokal tego utworu, aby osobno regulować wokal i podkład.",
     "library": "Biblioteka",
     "searchLibrary": "Szukaj w bibliotece",
@@ -1151,6 +1152,9 @@
       "stop": "Przestań śpiewać",
       "ready": "Użyj tego telefonu jako mikrofonu.",
       "level": "Poziom wejścia",
+      "start": "Dotknij, aby śpiewać",
+      "singing": "Śpiewasz",
+      "tapStop": "Dotknij ponownie, aby zatrzymać",
       "thisPhone": "Ten telefon",
       "keepOpen": "Podczas śpiewania nie zamykaj tej strony i nie wygaszaj ekranu.",
       "message": {

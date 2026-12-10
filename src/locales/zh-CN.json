@@ -1121,6 +1121,7 @@
     },
     "nothingPlaying": "没有在播放",
     "lyrics": "歌词",
+    "sound": "调音",
     "noStems": "分离人声后才能分别调人声和伴奏。",
     "library": "曲库",
     "searchLibrary": "搜索曲库",
@@ -1146,6 +1147,9 @@
       "stop": "停止唱",
       "ready": "把这部手机当话筒。",
       "level": "输入音量",
+      "start": "点一下开始唱",
+      "singing": "正在唱",
+      "tapStop": "再点一下停止",
       "thisPhone": "这部手机",
       "keepOpen": "唱歌时请保持这个页面打开、屏幕常亮。",
       "message": {

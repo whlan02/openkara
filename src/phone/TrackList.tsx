@@ -127,7 +127,7 @@ const TrackRow = memo(function TrackRow({
           url={track.cover}
           size={80}
           muted={dim}
-          className="size-10 rounded-md"
+          className="size-11 rounded-md"
         />
         <div className="min-w-0 flex-1">
           <div className="truncate text-[15px] font-semibold text-[var(--color-text)]">

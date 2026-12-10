@@ -1124,6 +1124,7 @@
     },
     "nothingPlaying": "Nessuna riproduzione",
     "lyrics": "Testo",
+    "sound": "Audio",
     "noStems": "Separa la voce di questo brano per regolare voce e base separatamente.",
     "library": "Libreria",
     "searchLibrary": "Cerca nella libreria",
@@ -1149,6 +1150,9 @@
       "stop": "Smetti di cantare",
       "ready": "Usa questo telefono come microfono.",
       "level": "Livello di ingresso",
+      "start": "Tocca per cantare",
+      "singing": "Stai cantando",
+      "tapStop": "Tocca di nuovo per fermare",
       "thisPhone": "Questo telefono",
       "keepOpen": "Tieni aperta questa pagina e lo schermo acceso mentre canti.",
       "message": {
