@@ -11,7 +11,7 @@ import { useSettingsStore } from "@/stores/settings-store";
 import { type SongInfo, usePhoneRemoteStore } from "./phone-remote-store";
 
 /** Bump with the phone page when the snapshot shape changes. */
-export const REMOTE_STATE_VERSION = 1;
+export const REMOTE_STATE_VERSION = 2;
 
 export function songInfo(id: string): SongInfo {
   const song = useLibraryStore

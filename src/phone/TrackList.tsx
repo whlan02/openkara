@@ -29,7 +29,10 @@ function RowAction({
       </span>
     );
   }
-  if (request?.status === "waiting") {
+  if (
+    request?.status === "waiting" ||
+    request?.status === "waitingSeparation"
+  ) {
     return (
       <span
         className={`${pill} border border-[var(--color-border)] text-[var(--color-text-dim)]`}
@@ -38,7 +41,7 @@ function RowAction({
       </span>
     );
   }
-  if (request?.status === "downloading") {
+  if (request?.status === "downloading" || request?.status === "separating") {
     return (
       <span
         className={`${pill} border border-[var(--color-accent)] text-[var(--color-accent)]`}

@@ -1197,6 +1197,11 @@
     "romanize": "Romaji",
     "lyricsSettings": "Ustawienia tekstu",
     "lyricsOffset": "Przesunięcie",
-    "lyricsSize": "Rozmiar"
+    "lyricsSize": "Rozmiar",
+    "separateAfterDownloadHint": "Włączone: utwory trafiają do kolejki po rozdzieleniu. Wyłączone: zaraz po pobraniu.",
+    "statusWaitingDownload": "Oczekiwanie na pobranie",
+    "statusWaitingSeparation": "Oczekiwanie na rozdzielenie",
+    "statusSeparating": "Rozdzielanie {{percent}}%",
+    "statusSeparatingUnknown": "Rozdzielanie…"
   }
 }

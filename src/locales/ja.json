@@ -1192,6 +1192,11 @@
     "romanize": "ローマ字",
     "lyricsSettings": "歌詞の設定",
     "lyricsOffset": "タイミング",
-    "lyricsSize": "文字サイズ"
+    "lyricsSize": "文字サイズ",
+    "separateAfterDownloadHint": "オンのときは音源分離が終わってから予約に入ります。オフならダウンロード完了ですぐ入ります。",
+    "statusWaitingDownload": "ダウンロード待ち",
+    "statusWaitingSeparation": "音源分離待ち",
+    "statusSeparating": "分離中 {{percent}}%",
+    "statusSeparatingUnknown": "分離中…"
   }
 }

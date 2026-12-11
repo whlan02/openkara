@@ -1193,6 +1193,11 @@
     "romanize": "Phiên âm",
     "lyricsSettings": "Cài đặt lời",
     "lyricsOffset": "Độ trễ",
-    "lyricsSize": "Cỡ chữ"
+    "lyricsSize": "Cỡ chữ",
+    "separateAfterDownloadHint": "Bật thì tách xong mới vào danh sách đã chọn; tắt thì tải xong là vào ngay.",
+    "statusWaitingDownload": "Đang chờ tải",
+    "statusWaitingSeparation": "Đang chờ tách",
+    "statusSeparating": "Đang tách {{percent}}%",
+    "statusSeparatingUnknown": "Đang tách…"
   }
 }

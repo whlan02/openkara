@@ -1192,6 +1192,11 @@
     "romanize": "로마자",
     "lyricsSettings": "가사 설정",
     "lyricsOffset": "싱크",
-    "lyricsSize": "글자 크기"
+    "lyricsSize": "글자 크기",
+    "separateAfterDownloadHint": "켜면 보컬 분리 후에 대기열에 넣고, 끄면 다운로드가 끝나는 대로 넣습니다.",
+    "statusWaitingDownload": "다운로드 대기",
+    "statusWaitingSeparation": "분리 대기",
+    "statusSeparating": "분리 중 {{percent}}%",
+    "statusSeparatingUnknown": "분리 중…"
   }
 }

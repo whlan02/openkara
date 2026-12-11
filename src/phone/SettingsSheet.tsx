@@ -88,6 +88,9 @@ export function SettingsSheet({ onClose }: { onClose: () => void }) {
               }
             />
           </div>
+          <p className="px-3.5 pb-2.5 text-[12px] text-[var(--color-text-dim)]">
+            {t("phone.separateAfterDownloadHint")}
+          </p>
         </div>
         <p className="px-1 pb-1.5 text-[12px] text-[var(--color-text-dim)]">
           {t("phone.connection")}

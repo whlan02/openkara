@@ -4,10 +4,16 @@ import { onlinePreviewQueueId } from "@/playback";
 import { useCatalogStore } from "@/stores/catalog-store";
 import { useLibraryStore } from "@/stores/library-store";
 import { useQueueStore } from "@/stores/queue-store";
+import type { SeparationStatusSnapshot, Song } from "@/types/ipc";
 import { usePhoneRemoteStore } from "./phone-remote-store";
 import { createRemoteActions, isArgumentError } from "./remote-actions";
 import { buildRemoteState, REMOTE_STATE_VERSION } from "./remote-state";
-import { requestOnlineSong, watchSongRequests } from "./song-requests";
+import {
+  dismissRequest,
+  queueLibrarySong,
+  requestOnlineSong,
+  watchSongRequests,
+} from "./song-requests";
 
 function resetStores() {
   useQueueStore.setState({ queue: [], playHistory: [] });
@@ -18,7 +24,57 @@ function resetStores() {
     microphone: null,
   });
   useCatalogStore.setState({ importRun: null, trackStates: {} });
-  useLibraryStore.setState({ separationStatuses: {} });
+  useLibraryStore.setState({ songs: [], separationStatuses: {} });
+}
+
+function librarySong(hash: string, extra: Partial<Song> = {}): Song {
+  return {
+    hash,
+    file_path: "a.mp3",
+    audio_source_kind: "original",
+    cdg_path: null,
+    media_g_container: null,
+    instrumental: false,
+    language: null,
+    title: hash,
+    artist: "A",
+    album: null,
+    duration_ms: 1000,
+    cover_art: null,
+    has_cover_art: false,
+    artwork_thumb_path: null,
+    imported_at: 0,
+    original_ext: "mp3",
+    ...extra,
+  };
+}
+
+function sepStatus(
+  songId: string,
+  state: SeparationStatusSnapshot["state"],
+  percent = 0,
+): SeparationStatusSnapshot {
+  return {
+    song_id: songId,
+    state,
+    percent,
+    cache_hit: false,
+    vocals_path: null,
+    accomp_path: null,
+    drums_path: null,
+    bass_path: null,
+    other_path: null,
+    model_variant: null,
+    error: null,
+  };
+}
+
+function requestStatuses() {
+  return usePhoneRemoteStore.getState().requests.map((item) => ({
+    key: item.key,
+    status: item.status,
+    percent: item.percent,
+  }));
 }
 
 describe("phone remote actions", () => {
@@ -126,6 +182,275 @@ describe("phone song requests", () => {
     expect(
       usePhoneRemoteStore.getState().requests.map((r) => r.remoteId),
     ).toEqual(["2"]);
+    stop();
+  });
+
+  it("holds a library song until separation finishes when the setting is on", async () => {
+    const separate = vi.fn(async (id: string) => sepStatus(id, "running"));
+    const backend = createMockBackend({
+      overrides: { separation: { separate } },
+    });
+    const stop = watchSongRequests(backend);
+    usePhoneRemoteStore.setState({ separateAfterDownload: true });
+    useLibraryStore.setState({ songs: [librarySong("song-1")] });
+
+    queueLibrarySong(backend, "song-1");
+    expect(useQueueStore.getState().queue).toEqual([]);
+    expect(requestStatuses()).toEqual([
+      { key: "song-1", status: "separating", percent: null },
+    ]);
+    expect(separate).toHaveBeenCalledTimes(1);
+
+    useLibraryStore
+      .getState()
+      .updateSeparationStatus(sepStatus("song-1", "running", 40));
+    expect(requestStatuses()[0]).toMatchObject({
+      status: "separating",
+      percent: 40,
+    });
+
+    useLibraryStore
+      .getState()
+      .updateSeparationStatus(sepStatus("song-1", "completed", 100));
+    expect(useQueueStore.getState().queue).toEqual(["song-1"]);
+    expect(usePhoneRemoteStore.getState().requests).toEqual([]);
+    stop();
+  });
+
+  it("still queues when separation fails or is cancelled", async () => {
+    const separate = vi.fn(async (id: string) => sepStatus(id, "running"));
+    const backend = createMockBackend({
+      overrides: { separation: { separate } },
+    });
+    const stop = watchSongRequests(backend);
+    usePhoneRemoteStore.setState({ separateAfterDownload: true });
+
+    queueLibrarySong(backend, "fail-me");
+    useLibraryStore
+      .getState()
+      .updateSeparationStatus(sepStatus("fail-me", "failed"));
+    expect(useQueueStore.getState().queue).toEqual(["fail-me"]);
+
+    useQueueStore.setState({ queue: [] });
+    queueLibrarySong(backend, "cancel-me");
+    useLibraryStore
+      .getState()
+      .updateSeparationStatus(sepStatus("cancel-me", "idle"));
+    expect(useQueueStore.getState().queue).toEqual(["cancel-me"]);
+    stop();
+
+    useQueueStore.setState({ queue: [] });
+    const rejecting = vi.fn(async () => {
+      throw new Error("refused");
+    });
+    const rejectingBackend = createMockBackend({
+      overrides: { separation: { separate: rejecting } },
+    });
+    const stopReject = watchSongRequests(rejectingBackend);
+    usePhoneRemoteStore.setState({ separateAfterDownload: true });
+    queueLibrarySong(rejectingBackend, "reject-me");
+    await vi.waitFor(() =>
+      expect(useQueueStore.getState().queue).toEqual(["reject-me"]),
+    );
+    stopReject();
+  });
+
+  it("starts only one phone-triggered separation at a time", () => {
+    const separate = vi.fn(async (id: string) => sepStatus(id, "running"));
+    const backend = createMockBackend({
+      overrides: { separation: { separate } },
+    });
+    const stop = watchSongRequests(backend);
+    usePhoneRemoteStore.setState({ separateAfterDownload: true });
+
+    queueLibrarySong(backend, "a");
+    queueLibrarySong(backend, "b");
+    expect(separate).toHaveBeenCalledTimes(1);
+    expect(separate).toHaveBeenCalledWith("a");
+    expect(requestStatuses()).toEqual([
+      { key: "a", status: "separating", percent: null },
+      { key: "b", status: "waitingSeparation", percent: null },
+    ]);
+
+    useLibraryStore
+      .getState()
+      .updateSeparationStatus(sepStatus("a", "completed"));
+    expect(useQueueStore.getState().queue).toEqual(["a"]);
+    expect(separate).toHaveBeenCalledTimes(2);
+    expect(separate).toHaveBeenLastCalledWith("b");
+    expect(requestStatuses()).toEqual([
+      { key: "b", status: "separating", percent: null },
+    ]);
+    stop();
+  });
+
+  it("releases waiting songs when the setting is turned off", () => {
+    const separate = vi.fn(async (id: string) => sepStatus(id, "running"));
+    const backend = createMockBackend({
+      overrides: { separation: { separate } },
+    });
+    const stop = watchSongRequests(backend);
+    usePhoneRemoteStore.setState({ separateAfterDownload: true });
+
+    queueLibrarySong(backend, "a");
+    queueLibrarySong(backend, "b");
+    usePhoneRemoteStore.setState({ separateAfterDownload: false });
+
+    expect(useQueueStore.getState().queue).toEqual(["b"]);
+    expect(separate).toHaveBeenCalledTimes(1);
+    stop();
+  });
+
+  it("does not take an earlier failure as the end of a retry", () => {
+    const separate = vi.fn(async (id: string) => sepStatus(id, "running"));
+    const backend = createMockBackend({
+      overrides: { separation: { separate } },
+    });
+    const stop = watchSongRequests(backend);
+    usePhoneRemoteStore.setState({ separateAfterDownload: true });
+    useLibraryStore.setState({
+      separationStatuses: { a: sepStatus("a", "failed") },
+    });
+
+    queueLibrarySong(backend, "a");
+    useLibraryStore
+      .getState()
+      .updateSeparationStatus(sepStatus("other", "running", 10));
+
+    expect(useQueueStore.getState().queue).toEqual([]);
+    stop();
+  });
+
+  it("follows a desktop separation instead of starting another", () => {
+    const separate = vi.fn(async (id: string) => sepStatus(id, "running"));
+    const backend = createMockBackend({
+      overrides: { separation: { separate } },
+    });
+    const stop = watchSongRequests(backend);
+    usePhoneRemoteStore.setState({ separateAfterDownload: true });
+    useLibraryStore.setState({
+      separationStatuses: { "song-1": sepStatus("song-1", "running", 25) },
+    });
+    queueLibrarySong(backend, "song-1");
+    expect(separate).not.toHaveBeenCalled();
+    expect(requestStatuses()).toEqual([
+      { key: "song-1", status: "separating", percent: 25 },
+    ]);
+    stop();
+  });
+
+  it("does not queue a dismissed request", () => {
+    const separate = vi.fn(async (id: string) => sepStatus(id, "running"));
+    const backend = createMockBackend({
+      overrides: { separation: { separate } },
+    });
+    const stop = watchSongRequests(backend);
+    usePhoneRemoteStore.setState({ separateAfterDownload: true });
+
+    queueLibrarySong(backend, "keep");
+    queueLibrarySong(backend, "drop");
+    dismissRequest("keep");
+    expect(useQueueStore.getState().queue).toEqual([]);
+    expect(requestStatuses().map((item) => item.key)).toEqual(["drop"]);
+
+    useLibraryStore
+      .getState()
+      .updateSeparationStatus(sepStatus("keep", "completed"));
+    expect(useQueueStore.getState().queue).toEqual([]);
+    expect(separate).toHaveBeenCalledWith("drop");
+    stop();
+  });
+
+  it("queues as soon as an online import finishes when the setting is off", () => {
+    const separate = vi.fn(async (id: string) => sepStatus(id, "running"));
+    const importTracks = vi.fn(async () => undefined);
+    useCatalogStore.setState({ importTracks });
+    const backend = createMockBackend({
+      overrides: { separation: { separate } },
+    });
+    const stop = watchSongRequests(backend);
+
+    requestOnlineSong({
+      sourceId: "src",
+      remoteId: "1",
+      title: "One",
+      artist: "A",
+    });
+    const first = onlinePreviewQueueId("src", "1");
+    useCatalogStore.setState({
+      trackStates: { [first]: { kind: "imported", song_id: "hash-1" } },
+    });
+    expect(useQueueStore.getState().queue).toEqual(["hash-1"]);
+    expect(separate).not.toHaveBeenCalled();
+    stop();
+  });
+
+  it("waits for separation after an online import when the setting is on", () => {
+    const separate = vi.fn(async (id: string) => sepStatus(id, "running"));
+    const importTracks = vi.fn(async () => undefined);
+    useCatalogStore.setState({ importTracks });
+    const backend = createMockBackend({
+      overrides: { separation: { separate } },
+    });
+    const stop = watchSongRequests(backend);
+    usePhoneRemoteStore.setState({ separateAfterDownload: true });
+
+    requestOnlineSong({
+      sourceId: "src",
+      remoteId: "1",
+      title: "One",
+      artist: "A",
+    });
+    requestOnlineSong({
+      sourceId: "src",
+      remoteId: "2",
+      title: "Two",
+      artist: "B",
+    });
+    const first = onlinePreviewQueueId("src", "1");
+    useCatalogStore.setState({
+      trackStates: { [first]: { kind: "imported", song_id: "hash-1" } },
+    });
+    expect(useQueueStore.getState().queue).toEqual([]);
+    expect(separate).toHaveBeenCalledTimes(1);
+    expect(separate).toHaveBeenCalledWith("hash-1");
+    expect(importTracks).toHaveBeenCalledTimes(2);
+    expect(requestStatuses().map((item) => item.status)).toEqual([
+      "separating",
+      "downloading",
+    ]);
+
+    useLibraryStore
+      .getState()
+      .updateSeparationStatus(sepStatus("hash-1", "completed"));
+    expect(useQueueStore.getState().queue).toEqual(["hash-1"]);
+    stop();
+  });
+
+  it("queues songs that cannot be separated and ignores a second request", async () => {
+    const separate = vi.fn(async (id: string) => sepStatus(id, "running"));
+    const backend = createMockBackend({
+      overrides: { separation: { separate } },
+    });
+    const actions = createRemoteActions(backend);
+    const stop = watchSongRequests(backend);
+    usePhoneRemoteStore.setState({ separateAfterDownload: true });
+    useLibraryStore.setState({
+      songs: [librarySong("cdg", { media_g_container: "zip" })],
+    });
+
+    await actions["request.add"]({ librarySongId: "cdg" });
+    await actions["request.add"]({ librarySongId: "cdg" });
+    expect(useQueueStore.getState().queue).toEqual(["cdg"]);
+    expect(separate).not.toHaveBeenCalled();
+    expect(usePhoneRemoteStore.getState().requests).toEqual([]);
+
+    queueLibrarySong(backend, "plain");
+    queueLibrarySong(backend, "plain");
+    expect(requestStatuses()).toEqual([
+      { key: "plain", status: "separating", percent: null },
+    ]);
+    expect(separate).toHaveBeenCalledTimes(1);
     stop();
   });
 

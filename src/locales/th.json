@@ -1192,6 +1192,11 @@
     "romanize": "โรมาจิ",
     "lyricsSettings": "ตั้งค่าเนื้อเพลง",
     "lyricsOffset": "จังหวะ",
-    "lyricsSize": "ขนาดตัวอักษร"
+    "lyricsSize": "ขนาดตัวอักษร",
+    "separateAfterDownloadHint": "เปิดแล้วจะเข้าคิวหลังแยกเสียงร้อง ปิดแล้วจะเข้าทันทีเมื่อดาวน์โหลดเสร็จ",
+    "statusWaitingDownload": "รอดาวน์โหลด",
+    "statusWaitingSeparation": "รอแยกเสียง",
+    "statusSeparating": "กำลังแยกเสียง {{percent}}%",
+    "statusSeparatingUnknown": "กำลังแยกเสียง…"
   }
 }

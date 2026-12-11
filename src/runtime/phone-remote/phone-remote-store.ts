@@ -1,15 +1,18 @@
 import { create } from "zustand";
 import type { MicrophoneState } from "@/types/ipc";
+import type { PhoneRequestStatus } from "@/types/phone-remote";
 
 const SEPARATE_KEY = "openkara.phoneRemote.separateAfterDownload";
 
-export type SongRequestStatus = "waiting" | "downloading" | "failed";
+export type SongRequestStatus = PhoneRequestStatus;
 
 /** An online song a phone asked for; it joins the queue once imported. */
 export interface SongRequest {
   key: string;
   sourceId: string;
   remoteId: string;
+  /** Library hash once known (after import, or a library request). */
+  songId: string | null;
   title: string;
   artist: string;
   status: SongRequestStatus;

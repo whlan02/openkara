@@ -1193,6 +1193,11 @@
     "romanize": "Romaji",
     "lyricsSettings": "Songtekstinstellingen",
     "lyricsOffset": "Timing",
-    "lyricsSize": "Tekstgrootte"
+    "lyricsSize": "Tekstgrootte",
+    "separateAfterDownloadHint": "Aan: nummers gaan pas na splitsen in de wachtrij. Uit: meteen na het downloaden.",
+    "statusWaitingDownload": "Wachten op download",
+    "statusWaitingSeparation": "Wachten op splitsen",
+    "statusSeparating": "Splitsen {{percent}}%",
+    "statusSeparatingUnknown": "Splitsen…"
   }
 }

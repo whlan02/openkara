@@ -88,7 +88,12 @@ export interface PhoneQueueSong extends PhoneSong {
   separated: boolean;
 }
 
-export type PhoneRequestStatus = "waiting" | "downloading" | "failed";
+export type PhoneRequestStatus =
+  | "waiting"
+  | "downloading"
+  | "waitingSeparation"
+  | "separating"
+  | "failed";
 
 export interface PhoneRequest {
   key: string;

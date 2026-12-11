@@ -1193,6 +1193,11 @@
     "romanize": "Romaji",
     "lyricsSettings": "Lyrics settings",
     "lyricsOffset": "Timing",
-    "lyricsSize": "Text size"
+    "lyricsSize": "Text size",
+    "separateAfterDownloadHint": "When on, songs join the queue after vocals are separated. When off, they join as soon as the download finishes.",
+    "statusWaitingDownload": "Waiting to download",
+    "statusWaitingSeparation": "Waiting to separate",
+    "statusSeparating": "Separating {{percent}}%",
+    "statusSeparatingUnknown": "Separating…"
   }
 }

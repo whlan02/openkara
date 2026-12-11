@@ -1192,6 +1192,11 @@
     "romanize": "Romaji",
     "lyricsSettings": "Pengaturan lirik",
     "lyricsOffset": "Waktu",
-    "lyricsSize": "Ukuran teks"
+    "lyricsSize": "Ukuran teks",
+    "separateAfterDownloadHint": "Jika aktif, lagu masuk antrean setelah vokal dipisah. Jika mati, masuk begitu unduhan selesai.",
+    "statusWaitingDownload": "Menunggu unduhan",
+    "statusWaitingSeparation": "Menunggu pemisahan",
+    "statusSeparating": "Memisahkan {{percent}}%",
+    "statusSeparatingUnknown": "Memisahkan…"
   }
 }

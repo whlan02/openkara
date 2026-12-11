@@ -22,7 +22,9 @@ export function useRowStatus(): (track: PhoneTrack) => RowStatus {
   const byKey = new Map((requests ?? []).map((item) => [item.key, item]));
   const queued = new Set((queue ?? []).map((item) => item.id));
   return (track) => ({
-    request: byKey.get(track.key),
+    request:
+      byKey.get(track.key) ??
+      (track.librarySongId ? byKey.get(track.librarySongId) : undefined),
     queued:
       queued.has(track.key) ||
       (!!track.librarySongId && queued.has(track.librarySongId)),

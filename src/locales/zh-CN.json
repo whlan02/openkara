@@ -1192,6 +1192,11 @@
     "romanize": "罗马音",
     "lyricsSettings": "歌词设置",
     "lyricsOffset": "歌词偏移",
-    "lyricsSize": "歌词字号"
+    "lyricsSize": "歌词字号",
+    "separateAfterDownloadHint": "开着时分好轨才排进已点；关掉就下完直接排",
+    "statusWaitingDownload": "排队等下载",
+    "statusWaitingSeparation": "排队等分轨",
+    "statusSeparating": "分轨中 {{percent}}%",
+    "statusSeparatingUnknown": "分轨中…"
   }
 }

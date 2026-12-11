@@ -1197,6 +1197,11 @@
     "romanize": "Латиница",
     "lyricsSettings": "Настройки текста",
     "lyricsOffset": "Сдвиг",
-    "lyricsSize": "Размер"
+    "lyricsSize": "Размер",
+    "separateAfterDownloadHint": "Если включено, песня попадает в очередь после разделения. Если выключено — сразу после загрузки.",
+    "statusWaitingDownload": "Ожидание загрузки",
+    "statusWaitingSeparation": "Ожидание разделения",
+    "statusSeparating": "Разделение {{percent}}%",
+    "statusSeparatingUnknown": "Разделение…"
   }
 }

@@ -1193,6 +1193,11 @@
     "romanize": "Umschrift",
     "lyricsSettings": "Songtext-Einstellungen",
     "lyricsOffset": "Versatz",
-    "lyricsSize": "Schriftgröße"
+    "lyricsSize": "Schriftgröße",
+    "separateAfterDownloadHint": "Ein: Songs kommen erst nach der Trennung in die Liste. Aus: direkt nach dem Download.",
+    "statusWaitingDownload": "Wartet auf Download",
+    "statusWaitingSeparation": "Wartet auf Trennung",
+    "statusSeparating": "Wird getrennt {{percent}} %",
+    "statusSeparatingUnknown": "Wird getrennt…"
   }
 }

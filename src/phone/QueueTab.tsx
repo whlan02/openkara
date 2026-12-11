@@ -18,19 +18,66 @@ import type { PhoneQueueSong, PhoneRequest } from "@/types/phone-remote";
 import { send, useConnection } from "./connection";
 import { ActionSheet, PageHeader, type SheetAction } from "./parts";
 
+function requestLabel(request: PhoneRequest, t: TFunction) {
+  if (request.status === "failed") return t("catalog.streaming.statusFailed");
+  if (request.status === "waiting") return t("phone.statusWaitingDownload");
+  if (request.status === "waitingSeparation") {
+    return t("phone.statusWaitingSeparation");
+  }
+  if (request.status === "separating") {
+    return request.percent === null
+      ? t("phone.statusSeparatingUnknown")
+      : t("phone.statusSeparating", { percent: request.percent });
+  }
+  return request.percent === null
+    ? t("catalog.streaming.statusDownloadingUnknown")
+    : t("catalog.streaming.statusDownloading", { percent: request.percent });
+}
+
+function barWidth(percent: number | null, idle: boolean) {
+  if (percent === null) return idle ? "0%" : "30%";
+  return `${percent}%`;
+}
+
+function ProgressSegment({
+  label,
+  percent,
+  idle,
+}: {
+  label: string;
+  percent: number | null;
+  idle: boolean;
+}) {
+  return (
+    <span
+      role="progressbar"
+      aria-label={label}
+      aria-valuenow={percent === null ? undefined : percent}
+      className="block h-[3px] min-w-0 flex-1 overflow-hidden rounded-sm bg-[var(--color-border)]"
+    >
+      <span
+        className="block h-full rounded-sm bg-[var(--color-accent)]"
+        style={{ width: barWidth(percent, idle) }}
+      />
+    </span>
+  );
+}
+
 function RequestRow({ request }: { request: PhoneRequest }) {
   const { t } = useTranslation();
-  const label =
-    request.status === "failed"
-      ? t("catalog.streaming.statusFailed")
-      : request.status === "waiting"
-        ? t("catalog.streaming.statusQueued")
-        : request.percent === null
-          ? t("catalog.streaming.statusDownloadingUnknown")
-          : t("catalog.streaming.statusDownloading", {
-              percent: request.percent,
-            });
-  const percent = request.status === "downloading" ? request.percent : 0;
+  const separate = useConnection((s) => !!s.state?.separateAfterDownload);
+  const label = requestLabel(request, t);
+  const download =
+    request.status === "downloading"
+      ? { percent: request.percent, idle: false }
+      : request.status === "waitingSeparation" ||
+          request.status === "separating"
+        ? { percent: 100, idle: false }
+        : { percent: 0, idle: true };
+  const split =
+    request.status === "separating"
+      ? { percent: request.percent, idle: false }
+      : { percent: 0, idle: true };
   return (
     <li className="flex min-h-14 items-center gap-3 px-2 py-1.5">
       <span className="flex size-5 shrink-0 items-center justify-center">
@@ -52,23 +99,19 @@ function RequestRow({ request }: { request: PhoneRequest }) {
           {label}
         </div>
         {request.status !== "failed" ? (
-          <span
-            role="progressbar"
-            aria-label={label}
-            aria-valuenow={percent === null ? undefined : percent}
-            className="mt-1.5 block h-[3px] overflow-hidden rounded-sm bg-[var(--color-border)]"
-          >
-            <span
-              className="block h-full rounded-sm bg-[var(--color-accent)]"
-              style={{
-                width:
-                  percent === null
-                    ? request.status === "waiting"
-                      ? "0%"
-                      : "30%"
-                    : `${percent}%`,
-              }}
+          <span className="mt-1.5 flex gap-0.5">
+            <ProgressSegment
+              label={label}
+              percent={download.percent}
+              idle={download.idle}
             />
+            {separate ? (
+              <ProgressSegment
+                label={label}
+                percent={split.percent}
+                idle={split.idle}
+              />
+            ) : null}
           </span>
         ) : null}
       </div>

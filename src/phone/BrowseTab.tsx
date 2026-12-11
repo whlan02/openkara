@@ -292,7 +292,7 @@ export function BrowseTab({ onOpenSettings }: { onOpenSettings: () => void }) {
     }
     const status = statusOf(track);
     if (status.request?.status === "failed") {
-      send("request.dismiss", { key: track.key });
+      send("request.dismiss", { key: status.request.key });
     }
     if (canRequest(track, status)) void request([track]);
   };

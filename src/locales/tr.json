@@ -1193,6 +1193,11 @@
     "romanize": "Romaji",
     "lyricsSettings": "Söz ayarları",
     "lyricsOffset": "Zamanlama",
-    "lyricsSize": "Yazı boyutu"
+    "lyricsSize": "Yazı boyutu",
+    "separateAfterDownloadHint": "Açıkken şarkılar vokal ayrıldıktan sonra kuyruğa girer. Kapalıyken indirme bitince girer.",
+    "statusWaitingDownload": "İndirme bekleniyor",
+    "statusWaitingSeparation": "Ayırma bekleniyor",
+    "statusSeparating": "Ayrılıyor %{{percent}}",
+    "statusSeparatingUnknown": "Ayrılıyor…"
   }
 }

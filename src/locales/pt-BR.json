@@ -1195,6 +1195,11 @@
     "romanize": "Romaji",
     "lyricsSettings": "Ajustes da letra",
     "lyricsOffset": "Sincronia",
-    "lyricsSize": "Tamanho"
+    "lyricsSize": "Tamanho",
+    "separateAfterDownloadHint": "Quando ligado, as músicas entram na fila depois da separação. Quando desligado, entram assim que o download termina.",
+    "statusWaitingDownload": "Aguardando download",
+    "statusWaitingSeparation": "Aguardando separação",
+    "statusSeparating": "Separando {{percent}}%",
+    "statusSeparatingUnknown": "Separando…"
   }
 }
