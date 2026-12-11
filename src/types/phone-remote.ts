@@ -136,7 +136,7 @@ export interface PhoneRemoteState {
       | readonly [
           number,
           string,
-          readonly (readonly [number, number, string])[] | null,
+          readonly (readonly [number, number, string, string?])[] | null,
         ]
     )[];
     showRomanized: boolean;
