@@ -15,6 +15,7 @@ export interface OnlineRequest {
   remoteId: string;
   title: string;
   artist: string;
+  cover?: string | null;
 }
 
 /** Phone-started `separate()` that is still running after its request was removed. */
@@ -33,6 +34,13 @@ function requestForSong(songId: string) {
   return usePhoneRemoteStore
     .getState()
     .requests.find((item) => item.key === songId || item.songId === songId);
+}
+
+function libraryCover(songId: string): string | null {
+  const song = useLibraryStore
+    .getState()
+    .songs.find((item) => item.hash === songId);
+  return song?.has_cover_art ? `library-${songId}` : null;
 }
 
 function needsSeparation(songId: string) {
@@ -69,6 +77,7 @@ export function queueLibrarySong(backend: Backend, songId: string) {
       artist: info.artist,
       status: "waitingSeparation",
       percent: null,
+      cover: libraryCover(songId),
     },
   ]);
   pumpSeparation(backend);
@@ -87,6 +96,7 @@ export function requestOnlineSong(request: OnlineRequest) {
       songId: null,
       status: "waiting",
       percent: null,
+      cover: request.cover ?? null,
     },
   ]);
   pumpRequests();

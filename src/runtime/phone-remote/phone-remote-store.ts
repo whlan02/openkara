@@ -17,6 +17,8 @@ export interface SongRequest {
   artist: string;
   status: SongRequestStatus;
   percent: number | null;
+  /** Artwork key, served at `/art/<key>`. */
+  cover: string | null;
 }
 
 export interface SongInfo {

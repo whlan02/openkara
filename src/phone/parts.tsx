@@ -146,13 +146,13 @@ export function ActionSheet({
       <button
         type="button"
         aria-label={t("common.close")}
-        className="absolute inset-0 bg-black/60"
+        className="phone-sheet-mask absolute inset-0 bg-black/60"
         onClick={onClose}
       />
       <div
         role="dialog"
         aria-label={title}
-        className="relative rounded-t-2xl border-t border-[var(--color-border)] bg-[var(--color-surface-muted)] px-2 pb-[max(env(safe-area-inset-bottom),12px)] pt-2"
+        className="phone-sheet-panel relative rounded-t-2xl border-t border-[var(--color-border)] bg-[var(--color-surface-muted)] px-2 pb-[max(env(safe-area-inset-bottom),12px)] pt-2"
       >
         <div className="mx-auto mb-2 h-1 w-9 rounded-full bg-[var(--color-border-light)]" />
         <div className="flex items-center gap-3 px-3 pb-2">

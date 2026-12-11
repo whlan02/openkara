@@ -518,6 +518,35 @@ describe("phone song requests", () => {
     expect(state.version).toBe(REMOTE_STATE_VERSION);
     expect(state.queue[0]).toMatchObject({ title: "Nine", artist: "Singer" });
   });
+
+  it("carries cover keys on request snapshots", () => {
+    useLibraryStore.setState({
+      songs: [librarySong("lib-1", { has_cover_art: true })],
+    });
+    usePhoneRemoteStore.setState({ separateAfterDownload: true });
+    queueLibrarySong(createMockBackend(), "lib-1");
+    requestOnlineSong({
+      sourceId: "src",
+      remoteId: "9",
+      title: "Nine",
+      artist: "Singer",
+      cover: "art-9",
+    });
+    const state = buildRemoteState();
+    expect(state.version).toBe(REMOTE_STATE_VERSION);
+    expect(state.requests).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({
+          key: "lib-1",
+          cover: "library-lib-1",
+        }),
+        expect.objectContaining({
+          title: "Nine",
+          cover: "art-9",
+        }),
+      ]),
+    );
+  });
 });
 
 describe("phone remote lyrics snapshot", () => {

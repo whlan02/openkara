@@ -221,7 +221,7 @@ export function PhoneApp() {
   }, [nowOpen]);
 
   return (
-    <div className="flex h-dvh flex-col bg-background text-foreground">
+    <div className="phone-app flex h-dvh flex-col bg-background text-foreground">
       <div
         className="flex min-h-0 flex-1 flex-col"
         aria-hidden={nowOpen || undefined}
@@ -229,13 +229,15 @@ export function PhoneApp() {
         <Banner />
         <Toast />
         <main className="min-h-0 flex-1 overflow-y-auto overscroll-contain">
-          {tab === "browse" ? (
-            <BrowseTab onOpenSettings={() => setSettingsOpen(true)} />
-          ) : null}
-          {tab === "queue" ? (
-            <QueueTab onOpenNow={() => setNowOpen(true)} />
-          ) : null}
-          {tab === "mic" ? <MicTab /> : null}
+          <div key={tab} className="phone-tab-enter">
+            {tab === "browse" ? (
+              <BrowseTab onOpenSettings={() => setSettingsOpen(true)} />
+            ) : null}
+            {tab === "queue" ? (
+              <QueueTab onOpenNow={() => setNowOpen(true)} />
+            ) : null}
+            {tab === "mic" ? <MicTab /> : null}
+          </div>
         </main>
         <div className="shrink-0 pb-[env(safe-area-inset-bottom)] pt-1.5">
           <MiniPlayer onOpen={() => setNowOpen(true)} />
@@ -267,7 +269,7 @@ export function PhoneApp() {
           role="dialog"
           aria-modal="true"
           aria-label={t("phone.tab.now")}
-          className="fixed inset-0 z-40 flex flex-col bg-background pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)]"
+          className="phone-now-enter fixed inset-0 z-40 flex flex-col bg-background pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)]"
         >
           <Banner />
           <NowTab onClose={() => setNowOpen(false)} />

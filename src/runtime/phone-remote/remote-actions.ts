@@ -33,11 +33,16 @@ function requestSong(backend: Backend, args: Args) {
   if (!sourceAllows(source, "import", session)) {
     throw new RemoteArgumentError("this source cannot download songs now");
   }
+  const cover = args.cover;
   requestOnlineSong({
     sourceId,
     remoteId: str(args, "remoteId"),
     title: str(args, "title"),
     artist: typeof args.artist === "string" ? args.artist.slice(0, 256) : "",
+    cover:
+      typeof cover === "string" && cover.length > 0 && cover.length <= 512
+        ? cover
+        : null,
   });
 }
 

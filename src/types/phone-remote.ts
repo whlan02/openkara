@@ -101,6 +101,8 @@ export interface PhoneRequest {
   artist: string;
   status: PhoneRequestStatus;
   percent: number | null;
+  /** Artwork key, served at `/art/<key>`. */
+  cover: string | null;
 }
 
 export interface PhoneMicrophone {

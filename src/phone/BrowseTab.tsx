@@ -46,6 +46,7 @@ function requestArgs(track: PhoneTrack) {
         remoteId: track.remoteId,
         title: track.title,
         artist: track.artist,
+        cover: track.cover,
       };
 }
 

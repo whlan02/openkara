@@ -23,7 +23,7 @@ function RowAction({
   if (status.queued) {
     return (
       <span
-        className={`${pill} border border-[var(--color-border)] text-[var(--color-text-dim)]`}
+        className={`${pill} phone-row-status-in border border-[var(--color-border)] text-[var(--color-text-dim)]`}
       >
         {t("phone.rowQueued")}
       </span>
@@ -35,7 +35,7 @@ function RowAction({
   ) {
     return (
       <span
-        className={`${pill} border border-[var(--color-border)] text-[var(--color-text-dim)]`}
+        className={`${pill} phone-row-status-in border border-[var(--color-border)] text-[var(--color-text-dim)]`}
       >
         {t("phone.rowPending")}
       </span>

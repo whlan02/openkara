@@ -32,13 +32,13 @@ export function SettingsSheet({ onClose }: { onClose: () => void }) {
       <button
         type="button"
         aria-label={t("common.close")}
-        className="absolute inset-0 bg-black/50"
+        className="phone-sheet-mask absolute inset-0 bg-black/50"
         onClick={onClose}
       />
       <div
         role="dialog"
         aria-label={t("phone.settings")}
-        className="relative max-h-[min(88dvh,720px)] overflow-y-auto rounded-t-[20px] bg-[var(--color-surface-muted)] px-4 pb-[max(env(safe-area-inset-bottom),24px)] pt-4"
+        className="phone-sheet-panel relative max-h-[min(88dvh,720px)] overflow-y-auto rounded-t-[20px] bg-[var(--color-surface-muted)] px-4 pb-[max(env(safe-area-inset-bottom),24px)] pt-4"
       >
         <div className="mb-3.5 flex items-center">
           <h1 className="min-w-0 flex-1 text-[20px] font-semibold">
