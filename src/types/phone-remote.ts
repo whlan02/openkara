@@ -82,13 +82,20 @@ export interface PhoneNowPlaying {
   vocals: number;
   accompaniment: number;
   pitch: number;
+  /** Cover-art ambience behind lyrics; off when settings hide it or the song is CDG. */
+  backdrop: boolean;
 }
 
 export interface PhoneQueueSong extends PhoneSong {
   separated: boolean;
 }
 
-export type PhoneRequestStatus = "waiting" | "downloading" | "failed";
+export type PhoneRequestStatus =
+  | "waiting"
+  | "downloading"
+  | "waitingSeparation"
+  | "separating"
+  | "failed";
 
 export interface PhoneRequest {
   key: string;
@@ -96,6 +103,8 @@ export interface PhoneRequest {
   artist: string;
   status: PhoneRequestStatus;
   percent: number | null;
+  /** Artwork key, served at `/art/<key>`. */
+  cover: string | null;
 }
 
 export interface PhoneMicrophone {
@@ -121,7 +130,15 @@ export interface PhoneRemoteState {
   lyrics: {
     songId: string;
     offsetMs: number;
-    lines: (readonly [number, string])[];
+    /** `[time_ms, text]` or `[time_ms, text, words]`; omit/null words if untimed. */
+    lines: (
+      | readonly [number, string]
+      | readonly [
+          number,
+          string,
+          readonly (readonly [number, number, string])[] | null,
+        ]
+    )[];
     showRomanized: boolean;
     romanizing: boolean;
     /** One entry per line while romanization is shown, else empty. */

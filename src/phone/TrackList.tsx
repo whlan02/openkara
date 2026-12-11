@@ -1,74 +1,83 @@
 import { memo, useEffect, useRef } from "react";
-import { AlertCircle, Check, Download, ListPlus } from "lucide-react";
+import { Check } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { StreamingCover } from "@/components/Catalog/StreamingCover";
 import type { PhoneTrack } from "@/types/phone-remote";
 import { formatTime } from "./format";
-import { ProgressRing } from "./parts";
 import { canRequest, type RowStatus, useRowStatus } from "./row-status";
 import { useLongPress } from "./use-long-press";
 
 function RowAction({
   track,
   status,
+  onTap,
 }: {
   track: PhoneTrack;
   status: RowStatus;
+  onTap: (track: PhoneTrack) => void;
 }) {
   const { t } = useTranslation();
-  const icon =
-    "inline-flex size-8 items-center justify-center rounded-full text-[var(--color-text-dim)]";
   const { request } = status;
+  const pill =
+    "inline-flex h-8 min-w-14 shrink-0 items-center justify-center rounded-full px-2.5 text-[13px] font-semibold";
   if (status.queued) {
     return (
       <span
-        role="img"
-        aria-label={t("phone.queued")}
-        className={`${icon} text-[var(--color-success)]`}
+        className={`${pill} phone-row-status-in border border-[var(--color-border)] text-[var(--color-text-dim)]`}
       >
-        <Check size={18} />
+        {t("phone.rowQueued")}
       </span>
     );
   }
-  if (request?.status === "waiting") {
+  if (
+    request?.status === "waiting" ||
+    request?.status === "waitingSeparation"
+  ) {
     return (
-      <ProgressRing
-        percent={null}
-        dim
-        label={t("catalog.streaming.statusQueued")}
-      />
+      <span
+        className={`${pill} phone-row-status-in border border-[var(--color-border)] text-[var(--color-text-dim)]`}
+      >
+        {t("phone.rowPending")}
+      </span>
     );
   }
-  if (request?.status === "downloading") {
+  if (request?.status === "downloading" || request?.status === "separating") {
     return (
-      <ProgressRing
-        percent={request.percent}
-        label={
-          request.percent === null
-            ? t("catalog.streaming.statusDownloadingUnknown")
-            : t("catalog.streaming.statusDownloading", {
-                percent: request.percent,
-              })
-        }
-      />
+      <span
+        className={`${pill} border border-[var(--color-accent)] text-[var(--color-accent)]`}
+      >
+        {request.percent === null
+          ? t("phone.rowPending")
+          : t("phone.rowPercent", { percent: request.percent })}
+      </span>
     );
   }
   if (request?.status === "failed") {
     return (
-      <span
-        role="img"
-        aria-label={t("catalog.streaming.statusFailed")}
-        className={`${icon} text-[var(--color-destructive)]`}
+      <button
+        type="button"
+        onClick={(event) => {
+          event.stopPropagation();
+          onTap(track);
+        }}
+        className={`${pill} border border-[var(--color-destructive)] text-[var(--color-destructive)]`}
       >
-        <AlertCircle size={18} />
-      </span>
+        {t("catalog.streaming.statusFailed")}
+      </button>
     );
   }
   if (!track.available) return null;
   return (
-    <span aria-hidden="true" className={icon}>
-      {track.librarySongId ? <ListPlus size={18} /> : <Download size={18} />}
-    </span>
+    <button
+      type="button"
+      onClick={(event) => {
+        event.stopPropagation();
+        onTap(track);
+      }}
+      className={`${pill} border border-[var(--color-accent)] bg-[var(--color-accent)] text-white`}
+    >
+      {t("phone.request")}
+    </button>
   );
 }
 
@@ -94,23 +103,23 @@ const TrackRow = memo(function TrackRow({
   const selectable = canRequest(track, status);
   const dim = !track.available && !status.queued;
   return (
-    <button
-      type="button"
-      role={selecting ? "checkbox" : undefined}
-      aria-checked={selecting ? checked : undefined}
-      aria-disabled={selecting && !selectable ? true : undefined}
-      {...press.handlers}
-      onClick={() => {
-        if (press.fired.current) return;
-        onTap(track);
-      }}
-      className={`flex h-14 w-full select-none items-center gap-3 rounded-[10px] px-2 text-left [-webkit-touch-callout:none] active:bg-[var(--color-ghost-hover)] ${
+    <div
+      className={`flex h-14 w-full select-none items-center gap-3 rounded-[10px] px-2 [-webkit-touch-callout:none] ${
         checked ? "bg-[var(--color-ghost-hover)]" : ""
       }`}
     >
       {selecting ? (
-        <span
-          aria-hidden="true"
+        <button
+          type="button"
+          role="checkbox"
+          aria-checked={checked}
+          aria-disabled={!selectable ? true : undefined}
+          aria-label={track.title}
+          {...press.handlers}
+          onClick={() => {
+            if (press.fired.current) return;
+            onTap(track);
+          }}
           className={`flex size-5 shrink-0 items-center justify-center rounded-full border ${
             checked
               ? "border-transparent bg-[var(--color-accent)] text-white"
@@ -118,10 +127,16 @@ const TrackRow = memo(function TrackRow({
           } ${selectable ? "" : "opacity-30"}`}
         >
           {checked ? <Check size={13} strokeWidth={3} /> : null}
-        </span>
+        </button>
       ) : null}
-      <div
-        className={`flex min-w-0 flex-1 items-center gap-3 ${dim ? "opacity-30" : ""}`}
+      <button
+        type="button"
+        {...press.handlers}
+        onClick={() => {
+          if (press.fired.current) return;
+          onTap(track);
+        }}
+        className={`flex min-w-0 flex-1 items-center gap-3 text-left active:bg-[var(--color-ghost-hover)] ${dim ? "opacity-30" : ""}`}
       >
         <StreamingCover
           url={track.cover}
@@ -144,11 +159,11 @@ const TrackRow = memo(function TrackRow({
             {formatTime(track.durationMs)}
           </span>
         ) : null}
-      </div>
-      <span className="flex w-8 shrink-0 justify-center">
-        <RowAction track={track} status={status} />
-      </span>
-    </button>
+      </button>
+      {selecting ? null : (
+        <RowAction track={track} status={status} onTap={onTap} />
+      )}
+    </div>
   );
 });
 

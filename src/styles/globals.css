@@ -1081,3 +1081,92 @@
   --color-input: var(--color-border-light);
   --color-ring: var(--color-focus-ring);
 }
+
+/* Phone remote page only (`src/phone`, `.phone-app`). */
+/* In the base layer so a button's own transition utilities still win. */
+@layer base {
+  .phone-app button:not(:disabled):not(.phone-sheet-mask) {
+    transition: scale 160ms ease;
+  }
+  .phone-app button:not(:disabled):not(.phone-sheet-mask):active {
+    scale: 0.97;
+  }
+}
+.phone-app .phone-progress-fill {
+  transition: width 200ms ease;
+}
+.phone-app .phone-tab-enter {
+  animation: phone-tab-in 200ms ease backwards;
+}
+.phone-app .phone-now-enter {
+  animation: fade-in 200ms ease backwards;
+}
+.phone-app .phone-sheet-mask {
+  animation: fade-in 180ms ease backwards;
+}
+.phone-app .phone-sheet-panel {
+  animation: phone-sheet-in 220ms ease backwards;
+}
+.phone-app .phone-row-in {
+  animation: phone-row-in 180ms ease backwards;
+}
+.phone-app .phone-row-status-in {
+  animation: phone-pop-in 180ms ease backwards;
+}
+
+@keyframes phone-tab-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes phone-sheet-in {
+  from {
+    transform: translateY(16px);
+  }
+  to {
+    transform: none;
+  }
+}
+@keyframes phone-row-in {
+  from {
+    opacity: 0;
+    transform: translateY(-8px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes phone-pop-in {
+  from {
+    opacity: 0;
+    transform: scale(0.86);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .phone-app .phone-tab-enter,
+  .phone-app .phone-now-enter,
+  .phone-app .phone-sheet-mask,
+  .phone-app .phone-sheet-panel,
+  .phone-app .phone-row-in,
+  .phone-app .phone-row-status-in {
+    animation: none;
+  }
+  .phone-app button {
+    transition: none;
+    scale: 1 !important;
+  }
+  .phone-app .phone-progress-fill {
+    transition: none;
+  }
+}

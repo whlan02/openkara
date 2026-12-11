@@ -121,56 +121,6 @@ export function LevelSlider({
   );
 }
 
-export function ProgressRing({
-  percent,
-  label,
-  dim,
-}: {
-  percent: number | null;
-  label: string;
-  dim?: boolean;
-}) {
-  const radius = 9;
-  const circumference = 2 * Math.PI * radius;
-  const known = percent !== null;
-  return (
-    <span
-      role="progressbar"
-      aria-label={label}
-      aria-valuenow={known ? percent : undefined}
-      className={`relative inline-flex size-7 items-center justify-center ${dim ? "opacity-50" : ""}`}
-    >
-      <svg
-        viewBox="0 0 24 24"
-        aria-hidden="true"
-        className={`size-7 -rotate-90 ${known ? "" : "animate-spin"}`}
-      >
-        <circle
-          cx="12"
-          cy="12"
-          r={radius}
-          fill="none"
-          strokeWidth="2.5"
-          className="stroke-[var(--color-border-light)]"
-        />
-        <circle
-          cx="12"
-          cy="12"
-          r={radius}
-          fill="none"
-          strokeWidth="2.5"
-          strokeLinecap="round"
-          className="stroke-[var(--color-accent)]"
-          strokeDasharray={circumference}
-          strokeDashoffset={
-            known ? circumference * (1 - percent / 100) : circumference * 0.7
-          }
-        />
-      </svg>
-    </span>
-  );
-}
-
 export interface SheetAction {
   label: string;
   icon: ReactNode;
@@ -196,13 +146,13 @@ export function ActionSheet({
       <button
         type="button"
         aria-label={t("common.close")}
-        className="absolute inset-0 bg-black/60"
+        className="phone-sheet-mask absolute inset-0 bg-black/60"
         onClick={onClose}
       />
       <div
         role="dialog"
         aria-label={title}
-        className="relative rounded-t-2xl border-t border-[var(--color-border)] bg-[var(--color-surface-muted)] px-2 pb-[max(env(safe-area-inset-bottom),12px)] pt-2"
+        className="phone-sheet-panel relative rounded-t-2xl border-t border-[var(--color-border)] bg-[var(--color-surface-muted)] px-2 pb-[max(env(safe-area-inset-bottom),12px)] pt-2"
       >
         <div className="mx-auto mb-2 h-1 w-9 rounded-full bg-[var(--color-border-light)]" />
         <div className="flex items-center gap-3 px-3 pb-2">

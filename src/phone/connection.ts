@@ -3,8 +3,10 @@ import { followComputerLanguage } from "./language";
 import type { PhoneRemoteState } from "@/types/phone-remote";
 
 export const PROTOCOL_VERSION = 1;
-const STATE_VERSION = 1;
+const STATE_VERSION = 5;
 const RECONNECT_MS = 2000;
+/** A drop shorter than this goes unmentioned. */
+const LOST_NOTICE_MS = 2500;
 
 /** Why OpenKara refused the phone, as the socket reports it. */
 export type Refusal = "token" | "busy" | "version" | "format" | "off";
@@ -49,6 +51,21 @@ const pending = new Map<number, (reply: Reply) => void>();
 
 export class CommandError extends Error {}
 
+let retryTimer: ReturnType<typeof setTimeout> | undefined;
+let lostTimer: ReturnType<typeof setTimeout> | undefined;
+
+function reportLostSoon() {
+  lostTimer ??= setTimeout(() => {
+    lostTimer = undefined;
+    useConnection.setState({ status: "lost" });
+  }, LOST_NOTICE_MS);
+}
+
+function cancelLostReport() {
+  clearTimeout(lostTimer);
+  lostTimer = undefined;
+}
+
 function receive(text: string) {
   const message = JSON.parse(text) as {
     type: string;
@@ -59,6 +76,7 @@ function receive(text: string) {
     reason?: Refusal;
   };
   if (message.type === "ready") {
+    cancelLostReport();
     useConnection.setState({ status: "ready", refused: null });
   } else if (message.type === "state") {
     const state = message.state ?? null;
@@ -98,11 +116,31 @@ export function connect() {
     for (const resolve of pending.values()) resolve({ ok: false, result: "" });
     pending.clear();
     const { refused } = useConnection.getState();
-    useConnection.setState({ status: "lost" });
+    if (refused) {
+      cancelLostReport();
+      useConnection.setState({ status: "lost" });
+    } else if (document.visibilityState === "visible") {
+      reportLostSoon();
+    }
     if (refused === "token" || refused === "version") return;
-    setTimeout(connect, refused ? RECONNECT_MS * 5 : RECONNECT_MS);
+    clearTimeout(retryTimer);
+    retryTimer = setTimeout(connect, refused ? RECONNECT_MS * 5 : RECONNECT_MS);
   };
 }
+
+/**
+ * Phone browsers drop the socket of a page in the background. Reconnect the
+ * moment it is back, without announcing a drop the user could not have seen.
+ */
+document.addEventListener("visibilitychange", () => {
+  cancelLostReport();
+  const { status, refused } = useConnection.getState();
+  if (document.visibilityState !== "visible" || socket || refused) return;
+  if (status === "lost") useConnection.setState({ status: "connecting" });
+  reportLostSoon();
+  clearTimeout(retryTimer);
+  connect();
+});
 
 /** Runs one allow-listed action on the computer and resolves with its result. */
 export function command<T = unknown>(
