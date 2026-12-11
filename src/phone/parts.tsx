@@ -121,56 +121,6 @@ export function LevelSlider({
   );
 }
 
-export function ProgressRing({
-  percent,
-  label,
-  dim,
-}: {
-  percent: number | null;
-  label: string;
-  dim?: boolean;
-}) {
-  const radius = 9;
-  const circumference = 2 * Math.PI * radius;
-  const known = percent !== null;
-  return (
-    <span
-      role="progressbar"
-      aria-label={label}
-      aria-valuenow={known ? percent : undefined}
-      className={`relative inline-flex size-7 items-center justify-center ${dim ? "opacity-50" : ""}`}
-    >
-      <svg
-        viewBox="0 0 24 24"
-        aria-hidden="true"
-        className={`size-7 -rotate-90 ${known ? "" : "animate-spin"}`}
-      >
-        <circle
-          cx="12"
-          cy="12"
-          r={radius}
-          fill="none"
-          strokeWidth="2.5"
-          className="stroke-[var(--color-border-light)]"
-        />
-        <circle
-          cx="12"
-          cy="12"
-          r={radius}
-          fill="none"
-          strokeWidth="2.5"
-          strokeLinecap="round"
-          className="stroke-[var(--color-accent)]"
-          strokeDasharray={circumference}
-          strokeDashoffset={
-            known ? circumference * (1 - percent / 100) : circumference * 0.7
-          }
-        />
-      </svg>
-    </span>
-  );
-}
-
 export interface SheetAction {
   label: string;
   icon: ReactNode;

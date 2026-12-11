@@ -3,6 +3,7 @@ import {
   AlertCircle,
   ArrowDown,
   ArrowUp,
+  ChevronRight,
   ChevronsUp,
   EllipsisVertical,
   Play,
@@ -12,15 +13,10 @@ import {
 } from "lucide-react";
 import type { TFunction } from "i18next";
 import { useTranslation } from "react-i18next";
-import { Switch } from "@/components/ui/switch";
+import { StreamingCover } from "@/components/Catalog/StreamingCover";
 import type { PhoneQueueSong, PhoneRequest } from "@/types/phone-remote";
 import { send, useConnection } from "./connection";
-import {
-  ActionSheet,
-  PageHeader,
-  ProgressRing,
-  type SheetAction,
-} from "./parts";
+import { ActionSheet, PageHeader, type SheetAction } from "./parts";
 
 function RequestRow({ request }: { request: PhoneRequest }) {
   const { t } = useTranslation();
@@ -34,18 +30,13 @@ function RequestRow({ request }: { request: PhoneRequest }) {
           : t("catalog.streaming.statusDownloading", {
               percent: request.percent,
             });
+  const percent = request.status === "downloading" ? request.percent : 0;
   return (
-    <li className="flex h-14 items-center gap-3 px-2">
-      <span className="flex size-10 shrink-0 items-center justify-center">
+    <li className="flex min-h-14 items-center gap-3 px-2 py-1.5">
+      <span className="flex size-5 shrink-0 items-center justify-center">
         {request.status === "failed" ? (
           <AlertCircle size={20} className="text-[var(--color-destructive)]" />
-        ) : (
-          <ProgressRing
-            percent={request.status === "downloading" ? request.percent : null}
-            dim={request.status === "waiting"}
-            label={label}
-          />
-        )}
+        ) : null}
       </span>
       <div className="min-w-0 flex-1">
         <div className="truncate text-[15px] font-semibold">
@@ -60,12 +51,32 @@ function RequestRow({ request }: { request: PhoneRequest }) {
         >
           {label}
         </div>
+        {request.status !== "failed" ? (
+          <span
+            role="progressbar"
+            aria-label={label}
+            aria-valuenow={percent === null ? undefined : percent}
+            className="mt-1.5 block h-[3px] overflow-hidden rounded-sm bg-[var(--color-border)]"
+          >
+            <span
+              className="block h-full rounded-sm bg-[var(--color-accent)]"
+              style={{
+                width:
+                  percent === null
+                    ? request.status === "waiting"
+                      ? "0%"
+                      : "30%"
+                    : `${percent}%`,
+              }}
+            />
+          </span>
+        ) : null}
       </div>
       <button
         type="button"
         aria-label={t("phone.dismiss", { title: request.title })}
         onClick={() => send("request.dismiss", { key: request.key })}
-        className="inline-flex size-9 items-center justify-center rounded-full text-[var(--color-text-dim)] active:bg-[var(--color-ghost-hover)]"
+        className="inline-flex size-10 shrink-0 items-center justify-center rounded-full text-[var(--color-text-dim)] active:bg-[var(--color-ghost-hover)]"
       >
         <X size={18} />
       </button>
@@ -84,8 +95,8 @@ function QueueRow({
 }) {
   const { t } = useTranslation();
   return (
-    <li className="flex h-14 items-center gap-3 pl-2">
-      <span className="w-6 shrink-0 text-center text-[13px] tabular-nums text-[var(--color-text-dim)]">
+    <li className="flex h-14 items-center gap-3 pl-4 pr-1">
+      <span className="w-5 shrink-0 text-center text-[13px] tabular-nums text-[var(--color-text-dim)]">
         {index + 1}
       </span>
       <button
@@ -105,6 +116,16 @@ function QueueRow({
           </span>
         </div>
       </button>
+      {index > 0 ? (
+        <button
+          type="button"
+          onClick={() => send("queue.next", { id: song.id })}
+          className="inline-flex h-8 shrink-0 items-center gap-1 rounded-full border border-[var(--color-border)] px-2.5 text-[12px]"
+        >
+          <ChevronsUp size={14} />
+          {t("phone.pinToTop")}
+        </button>
+      ) : null}
       <button
         type="button"
         aria-label={t("phone.songActions", { title: song.title })}
@@ -171,36 +192,53 @@ function songActions(
 const NO_SONGS: PhoneQueueSong[] = [];
 const NO_REQUESTS: PhoneRequest[] = [];
 
-export function QueueTab() {
+export function QueueTab({ onOpenNow }: { onOpenNow: () => void }) {
   const { t } = useTranslation();
   const queue = useConnection((s) => s.state?.queue ?? NO_SONGS);
   const requests = useConnection((s) => s.state?.requests ?? NO_REQUESTS);
-  const separate = useConnection((s) => !!s.state?.separateAfterDownload);
+  const now = useConnection((s) => s.state?.now ?? null);
   const [open, setOpen] = useState<string | null>(null);
   const index = queue.findIndex((song) => song.id === open);
   const song = index >= 0 ? queue[index] : null;
 
   return (
     <div className="pb-6">
-      <PageHeader title={t("queue.upNext")} />
-      {requests.length > 0 ? (
-        <section className="mb-2">
-          <h2 className="px-4 pb-1 text-[13px] font-medium text-[var(--color-text-dim)]">
-            {t("phone.downloading")}
-          </h2>
-          <ul className="px-2">
-            {requests.map((request) => (
-              <RequestRow key={request.key} request={request} />
-            ))}
-          </ul>
-        </section>
+      <PageHeader title={t("phone.tab.queue")} />
+      {now ? (
+        <button
+          type="button"
+          onClick={onOpenNow}
+          className="mx-3 mb-3 flex w-[calc(100%-1.5rem)] items-center gap-3 rounded-2xl bg-[var(--color-surface-muted)] p-3 text-left"
+        >
+          <StreamingCover
+            url={`library-${now.songId}`}
+            size={80}
+            eager
+            className="size-[52px] rounded-[10px]"
+          />
+          <span className="min-w-0 flex-1">
+            <span className="block truncate text-[16px] font-semibold">
+              {now.title}
+            </span>
+            <span className="block truncate text-[12px] text-[var(--color-text-dim)]">
+              {now.artist || t("common.unknownArtist")}
+            </span>
+          </span>
+          <span className="shrink-0 text-[12px] text-[var(--color-accent)]">
+            {t("phone.singingNow")}
+          </span>
+          <ChevronRight
+            size={16}
+            className="shrink-0 text-[var(--color-text-dim)]"
+          />
+        </button>
       ) : null}
       {queue.length === 0 && requests.length === 0 ? (
         <p className="px-6 py-12 text-center text-[var(--color-text-dim)]">
           {t("queue.empty")}
         </p>
       ) : (
-        <ul className="px-2">
+        <ul>
           {queue.map((item, position) => (
             <QueueRow
               key={item.id}
@@ -211,18 +249,18 @@ export function QueueTab() {
           ))}
         </ul>
       )}
-      <label className="mx-4 mt-4 flex items-center gap-3 rounded-2xl border border-[var(--color-border)] bg-[var(--color-surface-muted)] p-4 text-[14px]">
-        <span className="min-w-0 flex-1">
-          {t("settings.phoneRemote.separateAfterDownload")}
-        </span>
-        <Switch
-          size="lg"
-          checked={separate}
-          onCheckedChange={(enabled) =>
-            send("settings.separateAfterDownload", { enabled })
-          }
-        />
-      </label>
+      {requests.length > 0 ? (
+        <section className="mt-2">
+          <h2 className="px-4 pb-1 text-[13px] font-medium text-[var(--color-text-dim)]">
+            {t("phone.preparing")}
+          </h2>
+          <ul className="px-2">
+            {requests.map((request) => (
+              <RequestRow key={request.key} request={request} />
+            ))}
+          </ul>
+        </section>
+      ) : null}
       {song ? (
         <ActionSheet
           title={song.title}

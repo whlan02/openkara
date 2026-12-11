@@ -231,6 +231,41 @@ export function MicTab() {
               </select>
             </label>
           ) : null}
+          <div
+            role="group"
+            aria-label={t("phone.mic.reverbPresets")}
+            className="flex gap-2"
+          >
+            {(
+              [
+                { reverb: 0, label: t("phone.mic.reverbDry") },
+                { reverb: 0.35, label: t("phone.mic.reverbKtv") },
+                { reverb: 0.7, label: t("phone.mic.reverbConcert") },
+              ] as const
+            ).map((preset) => {
+              const active = Math.abs(mic.reverb - preset.reverb) < 0.02;
+              return (
+                <button
+                  key={preset.reverb}
+                  type="button"
+                  aria-pressed={active}
+                  onClick={() =>
+                    send("mic.levels", {
+                      gain: mic.gain,
+                      reverb: preset.reverb,
+                    })
+                  }
+                  className={`h-9 flex-1 rounded-[10px] text-[13px] font-medium ${
+                    active
+                      ? "bg-[var(--color-accent)] text-white"
+                      : "bg-[var(--color-surface)] text-[var(--color-text)]"
+                  }`}
+                >
+                  {preset.label}
+                </button>
+              );
+            })}
+          </div>
           <LevelSlider
             icon={<Volume2 />}
             label={t("settings.microphone.volume")}

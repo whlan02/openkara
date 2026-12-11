@@ -1,7 +1,6 @@
 import { useEffect, useState, type ReactNode } from "react";
 import {
   AlertCircle,
-  Disc3,
   ListMusic,
   Mic,
   Pause,
@@ -17,8 +16,9 @@ import { connect, send, token, useConnection } from "./connection";
 import { MicTab } from "./MicTab";
 import { NowTab } from "./NowTab";
 import { QueueTab } from "./QueueTab";
+import { SettingsSheet } from "./SettingsSheet";
 
-type Tab = "now" | "browse" | "queue" | "mic";
+type Tab = "browse" | "queue" | "mic";
 
 function Banner() {
   const { t } = useTranslation();
@@ -202,6 +202,8 @@ function TabButton({
 export function PhoneApp() {
   const { t } = useTranslation();
   const [tab, setTab] = useState<Tab>(token ? "browse" : "mic");
+  const [nowOpen, setNowOpen] = useState(false);
+  const [settingsOpen, setSettingsOpen] = useState(false);
   const queued = useConnection(
     (s) => (s.state?.queue.length ?? 0) + (s.state?.requests.length ?? 0),
   );
@@ -209,47 +211,71 @@ export function PhoneApp() {
     document.title = "OpenKara";
     connect();
   }, []);
+  useEffect(() => {
+    if (!nowOpen) return;
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setNowOpen(false);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [nowOpen]);
 
   return (
     <div className="flex h-dvh flex-col bg-background text-foreground">
-      <Banner />
-      <Toast />
-      <main className="min-h-0 flex-1 overflow-y-auto overscroll-contain">
-        {tab === "now" ? <NowTab /> : null}
-        {tab === "browse" ? <BrowseTab /> : null}
-        {tab === "queue" ? <QueueTab /> : null}
-        {tab === "mic" ? <MicTab /> : null}
-      </main>
-      <div className="shrink-0 pb-[env(safe-area-inset-bottom)] pt-1.5">
-        {tab !== "now" ? <MiniPlayer onOpen={() => setTab("now")} /> : null}
-        <nav className="flex" aria-label={t("phone.tabs")}>
-          <TabButton
-            active={tab === "now"}
-            icon={<Disc3 />}
-            label={t("phone.tab.now")}
-            onClick={() => setTab("now")}
-          />
-          <TabButton
-            active={tab === "browse"}
-            icon={<Search />}
-            label={t("phone.tab.browse")}
-            onClick={() => setTab("browse")}
-          />
-          <TabButton
-            active={tab === "queue"}
-            icon={<ListMusic />}
-            label={t("phone.tab.queue")}
-            badge={queued}
-            onClick={() => setTab("queue")}
-          />
-          <TabButton
-            active={tab === "mic"}
-            icon={<Mic />}
-            label={t("phone.tab.mic")}
-            onClick={() => setTab("mic")}
-          />
-        </nav>
+      <div
+        className="flex min-h-0 flex-1 flex-col"
+        aria-hidden={nowOpen || undefined}
+      >
+        <Banner />
+        <Toast />
+        <main className="min-h-0 flex-1 overflow-y-auto overscroll-contain">
+          {tab === "browse" ? (
+            <BrowseTab onOpenSettings={() => setSettingsOpen(true)} />
+          ) : null}
+          {tab === "queue" ? (
+            <QueueTab onOpenNow={() => setNowOpen(true)} />
+          ) : null}
+          {tab === "mic" ? <MicTab /> : null}
+        </main>
+        <div className="shrink-0 pb-[env(safe-area-inset-bottom)] pt-1.5">
+          <MiniPlayer onOpen={() => setNowOpen(true)} />
+          <nav className="flex" aria-label={t("phone.tabs")}>
+            <TabButton
+              active={tab === "browse"}
+              icon={<Search />}
+              label={t("phone.tab.browse")}
+              onClick={() => setTab("browse")}
+            />
+            <TabButton
+              active={tab === "queue"}
+              icon={<ListMusic />}
+              label={t("phone.tab.queue")}
+              badge={queued}
+              onClick={() => setTab("queue")}
+            />
+            <TabButton
+              active={tab === "mic"}
+              icon={<Mic />}
+              label={t("phone.tab.mic")}
+              onClick={() => setTab("mic")}
+            />
+          </nav>
+        </div>
       </div>
+      {nowOpen ? (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label={t("phone.tab.now")}
+          className="fixed inset-0 z-40 flex flex-col bg-background pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)]"
+        >
+          <Banner />
+          <NowTab onClose={() => setNowOpen(false)} />
+        </div>
+      ) : null}
+      {settingsOpen ? (
+        <SettingsSheet onClose={() => setSettingsOpen(false)} />
+      ) : null}
     </div>
   );
 }

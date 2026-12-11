@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { ChevronLeft, Search, X } from "lucide-react";
+import { ChevronLeft, Search, Settings, X } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { StreamingCover } from "@/components/Catalog/StreamingCover";
 import { Button } from "@/components/ui/button";
@@ -19,7 +19,6 @@ import {
   useBrowse,
   viewsOf,
 } from "./browse-store";
-import { LanguageButton } from "./LanguageButton";
 import { command, CommandError, send, useConnection } from "./connection";
 import { canRequest, useRowStatus } from "./row-status";
 import { TrackList } from "./TrackList";
@@ -76,7 +75,6 @@ function SourceChips() {
         {(sources ?? []).map((source) => chip(source.id, source.name))}
         {chip(LIBRARY, t("phone.library"))}
       </div>
-      <LanguageButton />
     </div>
   );
 }
@@ -219,9 +217,10 @@ function Notice({ children }: { children: React.ReactNode }) {
 }
 
 /** Pick songs from online sources or the library and put them in the queue. */
-export function BrowseTab() {
+export function BrowseTab({ onOpenSettings }: { onOpenSettings: () => void }) {
   const { t } = useTranslation();
   const ready = useConnection((s) => s.status === "ready");
+  const refused = useConnection((s) => s.refused);
   const showToast = useConnection((s) => s.showToast);
   const setError = useConnection((s) => s.setError);
   const state = useBrowse();
@@ -305,19 +304,35 @@ export function BrowseTab() {
   const allPicked =
     requestable.length > 0 && picked.length === requestable.length;
 
-  const title = isLibrary
-    ? t("phone.library")
-    : (source?.name ?? t("phone.tab.browse"));
   const canSearch = isLibrary || !!source?.search;
+  const linked = ready && !refused;
 
   return (
     <div className="pb-24">
-      <header className="flex min-h-9 items-center px-4 pb-3 pt-4">
-        <h1 className="min-w-0 truncate text-2xl font-semibold tracking-tight">
-          {title}
+      <header className="flex min-h-9 items-center gap-2 px-2 pb-2.5 pl-4 pt-3.5">
+        <h1 className="min-w-0 flex-1 truncate text-2xl font-semibold tracking-tight">
+          {t("phone.tab.browse")}
         </h1>
+        <span className="flex shrink-0 items-center gap-1.5 text-[12px] text-[var(--color-text-dim)]">
+          <span
+            aria-hidden="true"
+            className={`size-1.5 rounded-full ${
+              linked
+                ? "bg-[var(--color-success)]"
+                : "bg-[var(--color-destructive)]"
+            }`}
+          />
+          {linked ? t("phone.connected") : t("phone.disconnected")}
+        </span>
+        <button
+          type="button"
+          aria-label={t("phone.settings")}
+          onClick={onOpenSettings}
+          className="inline-flex size-11 shrink-0 items-center justify-center"
+        >
+          <Settings size={22} />
+        </button>
       </header>
-      <SourceChips />
       {canSearch ? (
         <SearchForm
           placeholder={
@@ -327,6 +342,7 @@ export function BrowseTab() {
           }
         />
       ) : null}
+      <SourceChips />
       {!isLibrary && source && views.length === 0 ? (
         <Notice>{t("phone.signInOnComputer", { name: source.name })}</Notice>
       ) : null}
