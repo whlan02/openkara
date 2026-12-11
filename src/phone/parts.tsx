@@ -90,14 +90,19 @@ export function LevelSlider({
   });
 
   return (
-    <label className="flex items-center gap-3">
-      {icon ? (
-        <span className="flex size-5 shrink-0 items-center justify-center text-[var(--color-text-dim)] [&_svg]:size-[18px]">
-          {icon}
+    // The name sits above the slider: beside it, long translations ran into
+    // the track.
+    <label className="flex flex-col gap-2.5">
+      <span className="flex items-center gap-2 text-[var(--color-text-dim)]">
+        {icon ? (
+          <span className="flex size-5 shrink-0 items-center justify-center [&_svg]:size-[18px]">
+            {icon}
+          </span>
+        ) : null}
+        <span className="min-w-0 flex-1 break-words text-[13px]">{label}</span>
+        <span className="shrink-0 text-[12px] tabular-nums">
+          {format(shown)}
         </span>
-      ) : null}
-      <span className="w-16 shrink-0 text-[13px] text-[var(--color-text-dim)]">
-        {label}
       </span>
       <input
         type="range"
@@ -112,11 +117,8 @@ export function LevelSlider({
           setDraft(next);
           push(next, event.timeStamp);
         }}
-        className="native-slider min-w-0 flex-1"
+        className="native-slider w-full"
       />
-      <span className="w-11 shrink-0 text-right text-[12px] tabular-nums text-[var(--color-text-dim)]">
-        {format(shown)}
-      </span>
     </label>
   );
 }
