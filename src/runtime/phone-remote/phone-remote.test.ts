@@ -3,8 +3,15 @@ import { createMockBackend } from "@/lib/backend/mock-backend";
 import { onlinePreviewQueueId } from "@/playback";
 import { useCatalogStore } from "@/stores/catalog-store";
 import { useLibraryStore } from "@/stores/library-store";
+import { useLyricsStore } from "@/stores/lyrics-store";
+import { usePlayerStore } from "@/stores/player-store";
 import { useQueueStore } from "@/stores/queue-store";
-import type { SeparationStatusSnapshot, Song } from "@/types/ipc";
+import type {
+  LyricLine,
+  PlaybackStateSnapshot,
+  SeparationStatusSnapshot,
+  Song,
+} from "@/types/ipc";
 import { usePhoneRemoteStore } from "./phone-remote-store";
 import { createRemoteActions, isArgumentError } from "./remote-actions";
 import { buildRemoteState, REMOTE_STATE_VERSION } from "./remote-state";
@@ -25,6 +32,53 @@ function resetStores() {
   });
   useCatalogStore.setState({ importRun: null, trackStates: {} });
   useLibraryStore.setState({ songs: [], separationStatuses: {} });
+  usePlayerStore.setState({
+    snapshot: null,
+    positionMs: 0,
+    playingSinceMs: null,
+  });
+  useLyricsStore.setState({
+    songId: null,
+    lines: [],
+    offsetMs: 0,
+    showRomanized: false,
+    isRomanizing: false,
+    romanizedLines: [],
+  });
+}
+
+function playingSnapshot(songId: string): PlaybackStateSnapshot {
+  return {
+    song_id: songId,
+    transport_generation: 1,
+    state: "playing",
+    is_playing: true,
+    position_ms: 0,
+    duration_ms: 10_000,
+    buffered_ms: 10_000,
+    volume: 1,
+    stem_volumes: { vocals: 1, drums: 1, bass: 1, other: 1 },
+    has_stems: false,
+    stem_mode: null,
+    preview_stems: [],
+    pitch_semitones: 0,
+    tempo_rate: 1,
+  };
+}
+
+function lyricLine(
+  text: string,
+  time_ms: number,
+  words: LyricLine["words"] = null,
+): LyricLine {
+  return {
+    time_ms,
+    text,
+    words,
+    bg_words: null,
+    section: null,
+    roman: null,
+  };
 }
 
 function librarySong(hash: string, extra: Partial<Song> = {}): Song {
@@ -463,5 +517,39 @@ describe("phone song requests", () => {
     const state = buildRemoteState();
     expect(state.version).toBe(REMOTE_STATE_VERSION);
     expect(state.queue[0]).toMatchObject({ title: "Nine", artist: "Singer" });
+  });
+});
+
+describe("phone remote lyrics snapshot", () => {
+  beforeEach(resetStores);
+
+  it("carries word timings and omits them when a line has none", () => {
+    usePlayerStore.setState({ snapshot: playingSnapshot("song-1") });
+    useLyricsStore.setState({
+      songId: "song-1",
+      offsetMs: 80,
+      showRomanized: false,
+      isRomanizing: false,
+      romanizedLines: [],
+      lines: [
+        lyricLine("Hello world", 0, [
+          { time_ms: 0, end_ms: 400, text: "Hello" },
+          { time_ms: 400, end_ms: 800, text: "world" },
+        ]),
+        lyricLine("plain", 1000),
+        lyricLine("empty words", 2000, []),
+      ],
+    });
+    const state = buildRemoteState();
+    expect(state.lyrics?.lines[0]).toEqual([
+      0,
+      "Hello world",
+      [
+        [0, 400, "Hello"],
+        [400, 800, "world"],
+      ],
+    ]);
+    expect(state.lyrics?.lines[1]).toEqual([1000, "plain"]);
+    expect(state.lyrics?.lines[2]).toEqual([2000, "empty words"]);
   });
 });

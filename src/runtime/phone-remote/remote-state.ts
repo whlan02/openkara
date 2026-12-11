@@ -11,7 +11,7 @@ import { useSettingsStore } from "@/stores/settings-store";
 import { type SongInfo, usePhoneRemoteStore } from "./phone-remote-store";
 
 /** Bump with the phone page when the snapshot shape changes. */
-export const REMOTE_STATE_VERSION = 2;
+export const REMOTE_STATE_VERSION = 3;
 
 export function songInfo(id: string): SongInfo {
   const song = useLibraryStore
@@ -62,7 +62,17 @@ function lyrics(songId: string | null) {
   return {
     songId,
     offsetMs: state.offsetMs,
-    lines: state.lines.map((line) => [line.time_ms, line.text] as const),
+    lines: state.lines.map((line) => {
+      const words = line.words;
+      if (!words || words.length === 0) {
+        return [line.time_ms, line.text] as const;
+      }
+      return [
+        line.time_ms,
+        line.text,
+        words.map((word) => [word.time_ms, word.end_ms, word.text] as const),
+      ] as const;
+    }),
     showRomanized: state.showRomanized,
     romanizing: state.isRomanizing,
     roman: state.showRomanized

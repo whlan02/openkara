@@ -126,7 +126,15 @@ export interface PhoneRemoteState {
   lyrics: {
     songId: string;
     offsetMs: number;
-    lines: (readonly [number, string])[];
+    /** `[time_ms, text]` or `[time_ms, text, words]`; omit/null words if untimed. */
+    lines: (
+      | readonly [number, string]
+      | readonly [
+          number,
+          string,
+          readonly (readonly [number, number, string])[] | null,
+        ]
+    )[];
     showRomanized: boolean;
     romanizing: boolean;
     /** One entry per line while romanization is shown, else empty. */
