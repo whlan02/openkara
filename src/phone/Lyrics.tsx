@@ -1,6 +1,7 @@
 import {
   useCallback,
   useEffect,
+  useMemo,
   useRef,
   useState,
   type CSSProperties,
@@ -15,6 +16,7 @@ import {
   displayWordText,
   wordTokenGap,
 } from "@/components/Lyrics/lyric-line-typography";
+import { resolveWordRomans } from "@/components/Lyrics/lyric-word-romans";
 import type { PhoneRemoteState } from "@/types/phone-remote";
 import { currentPositionMs, send, useConnection } from "./connection";
 import { useClock } from "./use-clock";
@@ -22,7 +24,7 @@ import { useClock } from "./use-clock";
 const FOLLOW_PAUSE_MS = 4000;
 
 type RemoteLine = NonNullable<PhoneRemoteState["lyrics"]>["lines"][number];
-type WordTiming = readonly [number, number, string];
+type WordTiming = readonly [number, number, string, string?];
 
 function lineWords(line: RemoteLine): readonly WordTiming[] | null {
   const words = line[2];
@@ -33,6 +35,7 @@ function lineWords(line: RemoteLine): readonly WordTiming[] | null {
 function LineText({
   text,
   words,
+  roman,
   fill,
   offsetMs,
   playing,
@@ -40,6 +43,7 @@ function LineText({
 }: {
   text: string;
   words: readonly WordTiming[] | null;
+  roman: string | null;
   fill: boolean;
   offsetMs: number;
   playing: boolean;
@@ -47,7 +51,24 @@ function LineText({
 }) {
   const lineRef = useRef<HTMLSpanElement>(null);
   const wordElsRef = useRef<HTMLElement[]>([]);
+  const romanElsRef = useRef<Array<HTMLElement | null>>([]);
   const karaokeRef = useRef<KaraokeFillController | null>(null);
+  // Same alignment as the desktop; null falls back to one line under the text.
+  const wordRomans = useMemo(
+    () =>
+      words && roman
+        ? resolveWordRomans(
+            words.map(([time_ms, end_ms, text, wordRoman]) => ({
+              time_ms,
+              end_ms,
+              text,
+              roman: wordRoman,
+            })),
+            roman,
+          )
+        : null,
+    [words, roman],
+  );
 
   useEffect(() => {
     if (!fill || !words) {
@@ -69,6 +90,7 @@ function LineText({
       container,
       words.map(([time_ms, end_ms]) => ({ time_ms, end_ms })),
       wordEls,
+      romanElsRef.current,
     );
     const apply = () => {
       karaokeRef.current?.update(currentPositionMs() - offsetMs, playing);
@@ -85,12 +107,12 @@ function LineText({
       cancelAnimationFrame(raf);
       karaokeRef.current?.deactivateLine();
     };
-  }, [fill, offsetMs, playing, words]);
+  }, [fill, offsetMs, playing, wordRomans, words]);
 
   useEffect(() => {
     if (!fill || playing) return;
     karaokeRef.current?.update(currentPositionMs() - offsetMs, false);
-  }, [fill, offsetMs, playing, snapshotPositionMs, words]);
+  }, [fill, offsetMs, playing, snapshotPositionMs, wordRomans, words]);
 
   useEffect(
     () => () => {
@@ -100,11 +122,23 @@ function LineText({
     [],
   );
 
+  const lineRoman =
+    roman && !wordRomans ? (
+      <span className="block text-[0.72em] font-normal opacity-75">
+        {roman}
+      </span>
+    ) : null;
+
   if (!words) {
-    return <>{text || "♪"}</>;
+    return (
+      <>
+        {text || "♪"}
+        {lineRoman}
+      </>
+    );
   }
 
-  return (
+  const wordLine = (
     <span
       ref={lineRef}
       data-karaoke-line={fill ? "true" : undefined}
@@ -121,22 +155,43 @@ function LineText({
       {words.map(([timeMs, endMs, wordText], idx) => {
         const gap = wordTokenGap(wordText, words[idx + 1]?.[2]);
         const glyph = displayWordText(wordText);
+        const wordRoman = wordRomans?.[idx];
         return (
           <span key={`${timeMs}-${endMs}-${idx}`}>
-            <span
-              ref={(el) => {
-                if (el) wordElsRef.current[idx] = el;
-              }}
-              data-karaoke-fill={fill ? "true" : undefined}
-              className="relative inline-block"
-            >
-              {glyph}
+            <span className="inline-flex flex-col items-center align-bottom">
+              <span
+                ref={(el) => {
+                  if (el) wordElsRef.current[idx] = el;
+                }}
+                data-karaoke-fill={fill ? "true" : undefined}
+                className="relative inline-block"
+              >
+                {glyph}
+              </span>
+              {wordRoman ? (
+                <span
+                  ref={(el) => {
+                    romanElsRef.current[idx] = el;
+                  }}
+                  data-karaoke-roman-fill={fill ? "true" : undefined}
+                  className="inline-block px-[0.15em] text-[max(0.6em,10px)] leading-normal font-normal whitespace-nowrap opacity-75"
+                >
+                  {wordRoman}
+                </span>
+              ) : null}
             </span>
             {gap}
           </span>
         );
       })}
     </span>
+  );
+
+  return (
+    <>
+      {wordLine}
+      {lineRoman}
+    </>
   );
 }
 
@@ -254,16 +309,12 @@ export function Lyrics() {
             <LineText
               text={text}
               words={words}
+              roman={lyrics?.roman[index] ?? null}
               fill={index === current && words !== null}
               offsetMs={offsetMs}
               playing={playing}
               snapshotPositionMs={snapshotPositionMs}
             />
-            {lyrics?.roman[index] ? (
-              <span className="block text-[0.72em] font-normal opacity-75">
-                {lyrics.roman[index]}
-              </span>
-            ) : null}
           </button>
         );
       })}

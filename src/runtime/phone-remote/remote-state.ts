@@ -80,7 +80,11 @@ function lyrics(songId: string | null) {
       return [
         line.time_ms,
         line.text,
-        words.map((word) => [word.time_ms, word.end_ms, word.text] as const),
+        words.map((word) =>
+          word.roman
+            ? ([word.time_ms, word.end_ms, word.text, word.roman] as const)
+            : ([word.time_ms, word.end_ms, word.text] as const),
+        ),
       ] as const;
     }),
     showRomanized: state.showRomanized,
