@@ -1,5 +1,7 @@
+import { useEffect, useState } from "react";
 import { ChevronDown, Music2 } from "lucide-react";
 import { useTranslation } from "react-i18next";
+import { usePlatform } from "@/platform";
 import { useConnection } from "./connection";
 import { Lyrics } from "./Lyrics";
 import {
@@ -8,6 +10,77 @@ import {
   Progress,
   Transport,
 } from "./NowControls";
+
+/** Blurred cover behind the fullscreen now-singing view; matches desktop stage ambience. */
+export function NowCoverBackdrop() {
+  const platform = usePlatform();
+  const now = useConnection((s) => s.state?.now ?? null);
+  const songId = now?.backdrop ? now.songId : null;
+  const src = songId
+    ? platform.resolveFileSrc(`library-${songId}`, "source-art")
+    : null;
+  const [readySrc, setReadySrc] = useState<string | null>(null);
+  const [opaque, setOpaque] = useState(false);
+
+  useEffect(() => {
+    if (!src) {
+      setReadySrc(null);
+      setOpaque(false);
+      return;
+    }
+    let cancelled = false;
+    const img = new Image();
+    img.onload = () => {
+      if (cancelled) return;
+      const reduce = window.matchMedia(
+        "(prefers-reduced-motion: reduce)",
+      ).matches;
+      setReadySrc(src);
+      if (reduce) {
+        setOpaque(true);
+        return;
+      }
+      setOpaque(false);
+      requestAnimationFrame(() => {
+        requestAnimationFrame(() => {
+          if (!cancelled) setOpaque(true);
+        });
+      });
+    };
+    img.onerror = () => {
+      if (!cancelled) {
+        setReadySrc(null);
+        setOpaque(false);
+      }
+    };
+    img.src = src;
+    return () => {
+      cancelled = true;
+    };
+  }, [src]);
+
+  if (!readySrc) return null;
+  return (
+    <div
+      className="pointer-events-none absolute inset-0 overflow-hidden"
+      aria-hidden="true"
+      data-native-stage-backdrop="true"
+    >
+      <div
+        className="absolute inset-[-6%] scale-[1.06] bg-center bg-cover transition-opacity duration-300 motion-reduce:transition-none"
+        style={{
+          backgroundImage: `url(${readySrc})`,
+          opacity: opaque ? "var(--ambience-backdrop-opacity)" : 0,
+          filter: "var(--ambience-backdrop-filter)",
+        }}
+      />
+      <div
+        className="absolute inset-0 bg-[var(--ambience-scrim)] transition-opacity duration-300 motion-reduce:transition-none"
+        style={{ opacity: opaque ? 1 : 0 }}
+      />
+    </div>
+  );
+}
 
 export function NowTab({ onClose }: { onClose: () => void }) {
   const { t } = useTranslation();

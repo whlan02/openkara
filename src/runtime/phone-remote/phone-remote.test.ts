@@ -2,10 +2,12 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { createMockBackend } from "@/lib/backend/mock-backend";
 import { onlinePreviewQueueId } from "@/playback";
 import { useCatalogStore } from "@/stores/catalog-store";
+import { useCdgStore } from "@/stores/cdg-store";
 import { useLibraryStore } from "@/stores/library-store";
 import { useLyricsStore } from "@/stores/lyrics-store";
 import { usePlayerStore } from "@/stores/player-store";
 import { useQueueStore } from "@/stores/queue-store";
+import { useSettingsStore } from "@/stores/settings-store";
 import type {
   LyricLine,
   PlaybackStateSnapshot,
@@ -23,6 +25,8 @@ import {
 } from "./song-requests";
 
 function resetStores() {
+  useSettingsStore.setState({ coverArtBackdrop: true });
+  useCdgStore.getState().clear();
   useQueueStore.setState({ queue: [], playHistory: [] });
   usePhoneRemoteStore.setState({
     requests: [],
@@ -506,6 +510,12 @@ describe("phone song requests", () => {
     ]);
     expect(separate).toHaveBeenCalledTimes(1);
     stop();
+  });
+
+  it("sets now.backdrop false when cover art backdrop is disabled", () => {
+    usePlayerStore.setState({ snapshot: playingSnapshot("song-1") });
+    useSettingsStore.setState({ coverArtBackdrop: false });
+    expect(buildRemoteState().now?.backdrop).toBe(false);
   });
 
   it("publishes titles of requested songs in the state", () => {

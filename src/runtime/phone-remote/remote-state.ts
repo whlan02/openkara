@@ -2,7 +2,9 @@ import { visibleRomanizedText } from "@/lib/lyrics-roman-visibility";
 import { isOnlinePreviewQueueId, selectCurrentPositionMs } from "@/playback";
 import i18next from "@/lib/i18n";
 import { songDisplayTitle } from "@/lib/song-display";
+import { songHasCdgMedia } from "@/lib/song-media";
 import { useCatalogStore } from "@/stores/catalog-store";
+import { useCdgStore } from "@/stores/cdg-store";
 import { useLibraryStore } from "@/stores/library-store";
 import { useLyricsStore } from "@/stores/lyrics-store";
 import { usePlayerStore } from "@/stores/player-store";
@@ -11,7 +13,7 @@ import { useSettingsStore } from "@/stores/settings-store";
 import { type SongInfo, usePhoneRemoteStore } from "./phone-remote-store";
 
 /** Bump with the phone page when the snapshot shape changes. */
-export const REMOTE_STATE_VERSION = 4;
+export const REMOTE_STATE_VERSION = 5;
 
 export function songInfo(id: string): SongInfo {
   const song = useLibraryStore
@@ -39,6 +41,13 @@ function nowPlaying() {
   const songId = snapshot?.song_id ?? null;
   if (!snapshot || !songId) return null;
   const stems = snapshot.stem_volumes;
+  const song = useLibraryStore
+    .getState()
+    .songs.find((item) => item.hash === songId);
+  const backdrop =
+    useSettingsStore.getState().coverArtBackdrop &&
+    !useCdgStore.getState().hasCdg &&
+    !songHasCdgMedia(song);
   return {
     songId,
     ...songInfo(songId),
@@ -53,6 +62,7 @@ function nowPlaying() {
     vocals: stems.vocals,
     accompaniment: Math.max(stems.drums, stems.bass, stems.other),
     pitch: snapshot.pitch_semitones,
+    backdrop,
   };
 }
 

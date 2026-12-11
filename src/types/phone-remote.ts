@@ -82,6 +82,8 @@ export interface PhoneNowPlaying {
   vocals: number;
   accompaniment: number;
   pitch: number;
+  /** Cover-art ambience behind lyrics; off when settings hide it or the song is CDG. */
+  backdrop: boolean;
 }
 
 export interface PhoneQueueSong extends PhoneSong {

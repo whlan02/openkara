@@ -14,7 +14,7 @@ import { StreamingCover } from "@/components/Catalog/StreamingCover";
 import { BrowseTab } from "./BrowseTab";
 import { connect, send, token, useConnection } from "./connection";
 import { MicTab } from "./MicTab";
-import { NowTab } from "./NowTab";
+import { NowCoverBackdrop, NowTab } from "./NowTab";
 import { QueueTab } from "./QueueTab";
 import { SettingsSheet } from "./SettingsSheet";
 
@@ -269,10 +269,13 @@ export function PhoneApp() {
           role="dialog"
           aria-modal="true"
           aria-label={t("phone.tab.now")}
-          className="phone-now-enter fixed inset-0 z-40 flex flex-col bg-background pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)]"
+          className="phone-now-enter fixed inset-0 z-40 flex flex-col overflow-hidden bg-background pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)]"
         >
-          <Banner />
-          <NowTab onClose={() => setNowOpen(false)} />
+          <NowCoverBackdrop />
+          <div className="relative z-10 flex min-h-0 flex-1 flex-col">
+            <Banner />
+            <NowTab onClose={() => setNowOpen(false)} />
+          </div>
         </div>
       ) : null}
       {settingsOpen ? (

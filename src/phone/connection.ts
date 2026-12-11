@@ -3,7 +3,7 @@ import { followComputerLanguage } from "./language";
 import type { PhoneRemoteState } from "@/types/phone-remote";
 
 export const PROTOCOL_VERSION = 1;
-const STATE_VERSION = 4;
+const STATE_VERSION = 5;
 const RECONNECT_MS = 2000;
 
 /** Why OpenKara refused the phone, as the socket reports it. */

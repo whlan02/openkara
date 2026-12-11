@@ -4,6 +4,7 @@ import { useBackend } from "@/lib/backend";
 import i18next from "@/lib/i18n";
 import { message } from "@/stores/catalog/types";
 import { useCatalogStore } from "@/stores/catalog-store";
+import { useCdgStore } from "@/stores/cdg-store";
 import { useLibraryStore } from "@/stores/library-store";
 import { useLyricsStore } from "@/stores/lyrics-store";
 import { usePlayerStore } from "@/stores/player-store";
@@ -103,7 +104,14 @@ export function usePhoneRemoteRuntime(enabled: boolean) {
           schedule();
       }),
       useSettingsStore.subscribe((state, previous) => {
-        if (state.lyricsFontStep !== previous.lyricsFontStep) schedule();
+        if (
+          state.lyricsFontStep !== previous.lyricsFontStep ||
+          state.coverArtBackdrop !== previous.coverArtBackdrop
+        )
+          schedule();
+      }),
+      useCdgStore.subscribe((state, previous) => {
+        if (state.hasCdg !== previous.hasCdg) schedule();
       }),
       useLibraryStore.subscribe((state, previous) => {
         if (
